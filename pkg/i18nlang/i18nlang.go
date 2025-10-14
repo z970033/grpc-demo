@@ -1,0 +1,138 @@
+package i18nlang
+
+import (
+	"context"
+	"strings"
+	"sync/atomic"
+	"time"
+)
+
+// ---------- 初始化----------
+
+// Service 是你 I18nService 需要符合的最小介面。
+// 你的 application.IService 只要有這個方法即可被注入。
+type Service interface {
+	GetI18NLanguage(ctx context.Context, logicMsg, lang string) string
+}
+
+type Tool struct {
+	svc     Service
+	timeout time.Duration
+}
+
+// 初始化，預先注入 i18nService
+func New(svc Service, opts ...Option) *Tool {
+	t := &Tool{svc: svc, timeout: 3 * time.Second} // 預設 3s 超時
+	for _, o := range opts {
+		o(t)
+	}
+	return t
+}
+
+// ---------- 全域預設語系 ----------
+
+// 用 atomic.Value 來存取目前全域語系
+var defaultLang atomic.Value // string
+
+// 預設en
+func init() { defaultLang.Store("en") }
+
+// WithLang 將語系放入 defaultLang
+func WithLang(lang string) {
+	if lang == "" {
+		lang = "en"
+	}
+	defaultLang.Store(lang)
+}
+
+// GetLang 取目前語系
+func GetLang() string {
+	return defaultLang.Load().(string)
+}
+
+// ---------- 工具 ----------
+
+type Option func(*Tool)
+
+func WithTimeout(d time.Duration) Option { return func(t *Tool) { t.timeout = d } }
+
+func (t *Tool) StrReplace(langKey string, parts ...[]string) string {
+	// 取DB字典檔 ❗️這裡先用DDD架構的連線DBmodel，如果還不想連語系DB，可先寫死subject回傳
+	ctx, cancel := context.WithTimeout(context.Background(), t.timeout)
+	defer cancel()
+	subject := t.svc.GetI18NLanguage(ctx, langKey, GetLang())
+
+	// 字典檔不存在 or 替換標籤與替換字元數量不對
+	if subject == "" || len(parts) != 2 {
+		return subject
+	}
+
+	// 取替換標籤與替換字元
+	tokens := parts[0]
+	replacements := parts[1]
+	if len(tokens) == 0 || len(replacements) == 0 || len(tokens) != len(replacements) {
+		// 替換設定錯誤
+		return subject
+	}
+	return strReplaceSequentialToken(subject, tokens, replacements)
+
+}
+
+// 替換字元
+//
+//	tokens = 替換標籤 (ex: []string{"%s", "%e", "%d"})
+//	replacements = 替換字元 (ex: []string{"tag1", "tag2", "tag3"})
+func strReplaceSequentialToken(subject string, tokens, replacements []string) string {
+	if len(tokens) == 0 || len(replacements) == 0 || len(tokens) != len(replacements) {
+		return subject
+	}
+
+	// 先建立最終的替換結果，使用 strings.Builder 來累積
+	var final strings.Builder
+
+	// 預估結果長度，減少記憶體重新配置次數
+	final.Grow(len(subject))
+
+	// copy原本的字串，來替換
+	rest := subject
+
+	// 迴圈尋找並替換
+	for i := 0; i < len(tokens); i++ {
+		// 目前的 token(替代字元)
+		tok := tokens[i]
+		if tok == "" {
+			continue // 跳過空 token，避免 Index=0 的無限迴圈
+		}
+
+		// 剩下字串中找 目前的 token
+		pos := strings.Index(rest, tok)
+
+		// 剩下的字串沒有token替代字元了
+		if pos < 0 {
+			// 後面期待的 token 找不到了，直接把剩下的字串寫回
+			final.WriteString(rest)
+			return final.String()
+		}
+
+		// 先寫 token 前面的部分
+		final.WriteString(rest[:pos])
+
+		// 寫入替換字串（若替換值不足，就保留原 token）
+		if i < len(replacements) {
+			// 有對應的替換字串
+			final.WriteString(replacements[i])
+		} else {
+			// 沒有對應的替換字串，保留原佔位符
+			final.WriteString(tok)
+		}
+
+		// 往 token 之後繼續掃
+		rest = rest[pos+len(tok):]
+	}
+
+	// 寫回最後一段殘餘
+	final.WriteString(rest)
+
+	// 回傳結果
+	return final.String()
+}
