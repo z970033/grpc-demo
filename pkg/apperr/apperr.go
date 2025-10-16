@@ -17,7 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// 「應用層錯誤」的標準格式
+// Error 「應用層錯誤」的標準格式
 type Error struct {
 	Code string // 錯誤代碼
 	Msg  string // 錯誤訊息
@@ -37,7 +37,7 @@ func New(code, msg string) error {
 	return &Error{Code: code, Msg: msg, File: file, Line: line}
 }
 
-// New 一個應用層錯誤 + panic 中斷
+// ResErrToPanic New 一個應用層錯誤 + panic 中斷
 // 以「客制化 panic」的方式中止流程，交由攔截器 recover 後統一轉換
 // ⚠️ 注意：不要在獨立 goroutine 中使用（攔截器接不到該 panic）
 // ⚠️ 建議在 logic層 ~ domain 層之間使用，連線底層核心不使用
@@ -46,8 +46,8 @@ func ResErrToPanic(code, msg string) {
 	panic(Error{Code: code, Msg: msg, File: file, Line: line, Stack: debug.Stack()})
 }
 
-// 解析 「handler服務」 的 error code/message錯誤：
-func ExtractHandlerErr(err error) (code, msg, File string, Line int) {
+// ExtractHandlerErr 解析 「handler服務」 的 error code/message錯誤：
+func ExtractHandlerErr(err error) (code, msg, file string, line int) {
 	var e *Error
 	if errors.As(err, &e) {
 		return e.Code, e.Msg, e.File, e.Line
@@ -57,8 +57,8 @@ func ExtractHandlerErr(err error) (code, msg, File string, Line int) {
 	return "---錯誤代碼 客製err 01---", err.Error(), "", 0
 }
 
-// 解析 「來自其他 RPC」 的 error code/message錯誤：
-func ExtractOtherRpcErr(err error) (code, msg string) {
+// ExtractOtherRPCErr 解析 「來自其他 RPC」 的 error code/message錯誤：
+func ExtractOtherRPCErr(err error) (code, msg string) {
 	code = "---錯誤代碼 客製err 02---"
 
 	// 無法解析其他rpc回傳err，回傳預設
@@ -81,7 +81,7 @@ func ExtractOtherRpcErr(err error) (code, msg string) {
 	return code, msg
 }
 
-// 轉成 gRPC status -> gateway接收用
+// ToGrpcStatus 轉成 gRPC status -> gateway接收用
 /*
   呼叫grpcurl回傳範例：
 	ERROR:
@@ -116,9 +116,12 @@ func ToGrpcStatus(err error, fallback codes.Code) error {
 		if with, werr := st.WithDetails(di); werr == nil {
 			st = with
 		}
+
+		//nolint:wrapcheck // need to return grpc status directly
 		return st.Err()
 	}
 
 	// 其他一般 error
+	//nolint:wrapcheck // need to return grpc status directly
 	return status.New(fallback, err.Error()).Err()
 }

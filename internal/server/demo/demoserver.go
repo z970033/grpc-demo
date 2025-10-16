@@ -7,9 +7,9 @@ package server
 import (
 	"context"
 
-	"grpc-demo/rpc/demo/internal/logic/demo"
-	"grpc-demo/rpc/demo/internal/svc"
-	"grpc-demo/rpc/demo/pd"
+	demologic "grpc-demo/internal/logic/demo"
+	"grpc-demo/internal/svc"
+	__ "grpc-demo/pb"
 )
 
 type DemoServer struct {

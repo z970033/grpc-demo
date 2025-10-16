@@ -3,8 +3,8 @@ package demologic
 import (
 	"context"
 
-	"grpc-demo/rpc/demo/internal/svc"
-	"grpc-demo/rpc/demo/pd"
+	"grpc-demo/internal/svc"
+	__ "grpc-demo/pb"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -26,6 +26,8 @@ func NewGetDemoListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDe
 // 取得getdemo 列表
 func (l *GetDemoListLogic) GetDemoList(in *__.GetDemoListRequest) (*__.GetDemoListResponse, error) {
 	// todo: add your logic here and delete this line
+	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
+	l.Infof("Request: %+v", in)
 
 	return &__.GetDemoListResponse{}, nil
 }

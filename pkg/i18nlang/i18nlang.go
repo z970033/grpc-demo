@@ -15,17 +15,19 @@ type Service interface {
 	GetI18NLanguage(ctx context.Context, logicMsg, lang string) string
 }
 
+// Tool 是 i18nlang 的主要物件
 type Tool struct {
 	svc     Service
 	timeout time.Duration
 }
 
-// 初始化，預先注入 i18nService
+// New 初始化，預先注入 i18nService
 func New(svc Service, opts ...Option) *Tool {
 	t := &Tool{svc: svc, timeout: 3 * time.Second} // 預設 3s 超時
 	for _, o := range opts {
 		o(t)
 	}
+
 	return t
 }
 
@@ -42,24 +44,34 @@ func WithLang(lang string) {
 	if lang == "" {
 		lang = "en"
 	}
+
 	defaultLang.Store(lang)
 }
 
 // GetLang 取目前語系
 func GetLang() string {
-	return defaultLang.Load().(string)
+	if v, ok := defaultLang.Load().(string); ok {
+		return v
+	}
+
+	return ""
 }
 
 // ---------- 工具 ----------
 
+// Option 定義可選參數
 type Option func(*Tool)
 
+// WithTimeout 設定 DB 存取的 timeout 時間
 func WithTimeout(d time.Duration) Option { return func(t *Tool) { t.timeout = d } }
 
+// StrReplace 取字典檔，並做字串替換
 func (t *Tool) StrReplace(langKey string, parts ...[]string) string {
 	// 取DB字典檔 ❗️這裡先用DDD架構的連線DBmodel，如果還不想連語系DB，可先寫死subject回傳
 	ctx, cancel := context.WithTimeout(context.Background(), t.timeout)
+
 	defer cancel()
+
 	subject := t.svc.GetI18NLanguage(ctx, langKey, GetLang())
 
 	// 字典檔不存在 or 替換標籤與替換字元數量不對
@@ -69,13 +81,14 @@ func (t *Tool) StrReplace(langKey string, parts ...[]string) string {
 
 	// 取替換標籤與替換字元
 	tokens := parts[0]
+
 	replacements := parts[1]
 	if len(tokens) == 0 || len(replacements) == 0 || len(tokens) != len(replacements) {
 		// 替換設定錯誤
 		return subject
 	}
-	return strReplaceSequentialToken(subject, tokens, replacements)
 
+	return strReplaceSequentialToken(subject, tokens, replacements)
 }
 
 // 替換字元

@@ -18,7 +18,7 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req interface{},
-		info *grpc.UnaryServerInfo,
+		_ *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (resp interface{}, err error) {
 		// 取語系、並注入到ctx
@@ -32,13 +32,16 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 			if r := recover(); r != nil {
 				// ★ 用 type switch 分流「預期性的業務中止」與「非預期系統異常」
 				switch v := r.(type) {
-
 				// 回傳：轉成 gRPC status（後續再由 gateway 轉固定 JSON）
 				case apperr.Error:
 					// ★ 預期的「業務中止」
 					logc.Error(ctx, "Interceptor (internal) panic 捕獲  error code:", v.Code, ", 錯誤訊息:", v.Msg, ", 錯誤位置:", fmt.Sprintf("%s:%d", v.File, v.Line))
 
 					resp = nil
+
+					// 取字典檔DB
+					// ❌ 暫不使用 ❌
+					// userMsg := getI18nLang(ctx, i18nSvc, v.Msg)
 
 					// 錯誤返回gateway
 					err = apperr.ToGrpcStatus(apperr.New(v.Code, v.Msg), codes.InvalidArgument)

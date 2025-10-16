@@ -3,12 +3,13 @@ package main
 import (
 	"flag"
 	"fmt"
+	"runtime/debug"
 
-	"grpc-demo/rpc/demo/internal/config"
-	"grpc-demo/rpc/demo/internal/interceptor"
-	demoServer "grpc-demo/rpc/demo/internal/server/demo"
-	"grpc-demo/rpc/demo/internal/svc"
-	__ "grpc-demo/rpc/demo/pd"
+	"grpc-demo/internal/config"
+	"grpc-demo/internal/interceptor"
+	demoServer "grpc-demo/internal/server/demo"
+	"grpc-demo/internal/svc"
+	__ "grpc-demo/pb"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -39,6 +40,19 @@ func main() {
 
 	defer s.Stop()
 
-	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)
+	fmt.Printf("Starting rpc server at %s (go-zero %s)...\n", c.ListenOn, getGoZeroVersion())
 	s.Start()
+}
+
+// 取得當前 go-zero 版本
+func getGoZeroVersion() string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range info.Deps {
+			if dep.Path == "github.com/zeromicro/go-zero" {
+				return dep.Version
+			}
+		}
+	}
+
+	return "unknown"
 }
