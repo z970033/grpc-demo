@@ -9,12 +9,14 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
+// GetDemoListLogic 負責處理對應業務邏輯。
 type GetDemoListLogic struct {
 	ctx    context.Context
 	svcCtx *svc.ServiceContext
 	logx.Logger
 }
 
+// NewGetDemoListLogic 建立並回傳 GetDemoListLogic 的實例。
 func NewGetDemoListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDemoListLogic {
 	return &GetDemoListLogic{
 		ctx:    ctx,
@@ -23,7 +25,7 @@ func NewGetDemoListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDe
 	}
 }
 
-// 取得getdemo 列表
+// GetDemoList 取得getdemo 列表
 func (l *GetDemoListLogic) GetDemoList(in *__.GetDemoListRequest) (*__.GetDemoListResponse, error) {
 	// todo: add your logic here and delete this line
 	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
