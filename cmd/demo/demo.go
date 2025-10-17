@@ -35,6 +35,10 @@ func main() {
 		}
 	})
 
+	// 檢查 Metadata ＆ 阻擋非法請求
+	s.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())
+	// log 初始化
+	s.AddUnaryInterceptors(interceptor.LoggingInterceptor())
 	// ❗️新增returnInterceptor攔截器
 	s.AddUnaryInterceptors(interceptor.ReturnInterceptor())
 
