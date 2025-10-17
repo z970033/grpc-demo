@@ -3,7 +3,6 @@ package demologic
 import (
 	"context"
 
-	"grpc-demo/base/log"
 	"grpc-demo/internal/svc"
 	__ "grpc-demo/pb"
 
@@ -32,7 +31,11 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
 	l.Infof("Request: %+v", in)
 
-	log.AddInfoLog(l.ctx, "test")
+	// 檢查 Demo 的錯誤
+	//nolint:wrapcheck // demo用所以不做錯誤處理
+	if err := l.svcCtx.DemoRepo.Demo(l.ctx, 1); err != nil {
+		return nil, err
+	}
 
 	return &__.GetDemoDetailResponse{}, nil
 }

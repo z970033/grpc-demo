@@ -13,6 +13,8 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
+	"github.com/zeromicro/go-zero/core/stat"
+	"github.com/zeromicro/go-zero/core/stores/sqlx"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -26,6 +28,13 @@ func main() {
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 	ctx := svc.NewServiceContext(c)
+
+	// 設定統計報告上報器為 nil
+	// 意思是關閉 go-zero 的統計收集與上報功能
+	stat.SetReporter(nil)
+
+	// 關閉 SQL log
+	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		__.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))

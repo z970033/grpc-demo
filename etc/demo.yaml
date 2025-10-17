@@ -18,3 +18,8 @@ Middlewares:
 DevServer:
   Enabled: true
   Port: 18080
+
+# 資料庫設定
+DataBase:
+  commissionM: root:root@tcp(127.0.0.1:3306)/CommissionDB?parseTime=true
+  commissionS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/CommissionDB?parseTime=true
