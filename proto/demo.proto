@@ -2,7 +2,7 @@
 syntax = "proto3";
 
 package demo; // ✅ proto package（建議與 RPC 服務同名）
-option go_package = "./";  // ✅ 指定 Go 套件路徑
+option go_package = "./pd";  // ✅ 指定 Go 套件路徑
 
 // 取得getdemo 詳細設定 - 帶入
 message GetDemoDetailRequest {
@@ -42,9 +42,9 @@ message GetDemoListData {
 }
 
 service demo {
-  // 取得getdemo 詳情
+  // GetDemoDetail 取得getdemo 詳情
   rpc GetDemoDetail(GetDemoDetailRequest) returns(GetDemoDetailResponse);
 
-  // 取得getdemo 列表
+  // GetDemoList 取得getdemo 列表
   rpc GetDemoList(GetDemoListRequest) returns(GetDemoListResponse);
 }
