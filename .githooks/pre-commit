@@ -9,29 +9,37 @@ has_errors=0
 allgofiles=$(git diff --cached --name-only --diff-filter=ACM | grep '.go$')
 
 gofiles=()
+gofiles_for_imports=()
 godirs=()
+
 for allfile in ${allgofiles[@]}; do
-	# 過濾vendor的
-	# 過濾prootobuf自動生產的文件
-	if [[ $allfile == "vendor"* || $allfile == *".pb.go" ]]; then
-		continue
-	fi
+    # 過濾 vendor
+    # 過濾 protobuf 自動生成的文件
+    if [[ $allfile == "vendor"* || $allfile == *".pb.go" ]]; then
+        continue
+    fi
 
-	gofiles+=("$allfile")
+    gofiles+=("$allfile")
 
-	# 去除重複資料夾
-	existdir=0
-	dir=$(echo "$allfile" | xargs -n1 dirname | sort -u)
-	for somedir in ${godirs[@]}; do
-		if [[ $dir == $somedir ]]; then
-			existdir=1
-			break
-		fi
-	done
+	# 專門給 go-zero 用的
+    # 只給 goimports 用的陣列，排除 internal/server/
+    if [[ $allfile != internal/server/* ]]; then
+        gofiles_for_imports+=("$allfile")
+    fi
 
-	if [[ $existdir -eq 0 ]]; then
-		godirs+=("$dir")
-	fi
+    # 去除重複資料夾
+    existdir=0
+    dir=$(echo "$allfile" | xargs -n1 dirname | sort -u)
+    for somedir in ${godirs[@]}; do
+        if [[ $dir == $somedir ]]; then
+            existdir=1
+            break
+        fi
+    done
+
+    if [[ $existdir -eq 0 ]]; then
+        godirs+=("$dir")
+    fi
 done
 
 [ -z "$gofiles" ] && exit 0
@@ -49,7 +57,7 @@ fi
 
 # goimports 自動導入包
 if goimports >/dev/null 2>&1; then # 檢查是否有安裝
-	unimports=$(goimports -l ${gofiles[@]})
+	unimports=$(goimports -l "${gofiles_for_imports[@]}")
 	if [ -n "$unimports" ]; then
 		echo >&2 "goimports FAIL:\nRun following command:"
 		for f in ${unimports[@]}; do
