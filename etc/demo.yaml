@@ -1,6 +1,20 @@
 Name: demo.rpc
-ListenOn: 0.0.0.0:8080
-Etcd:
-  Hosts:
-  - 127.0.0.1:2379
-  Key: demo.rpc
+ListenOn: 0.0.0.0:8081
+
+# Etcd:
+#   Hosts:
+#   - 127.0.0.1:2379
+#   Key: demo.rpc
+
+# 添加以下配置來關閉統計日誌
+Log:
+  Stat: false
+
+# 關閉統計攔截器
+Middlewares:
+  Stat: false
+
+# 檢康檢查
+DevServer:
+  Enabled: true
+  Port: 18080
