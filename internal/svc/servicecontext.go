@@ -1,6 +1,7 @@
 package svc
 
 import (
+	"grpc-demo/base/redis"
 	"grpc-demo/base/sqlx"
 	"grpc-demo/internal/config"
 	repoInterface "grpc-demo/internal/interface/repository"
@@ -8,11 +9,20 @@ import (
 	"grpc-demo/internal/repository"
 )
 
-// ServiceContext 定義服務的上下文結構
-type ServiceContext struct {
-	Config   config.Config // 服務的設定資訊
-	DemoRepo repoInterface.DemoRepository
-}
+type (
+	// ServiceContext 定義服務的上下文結構
+	ServiceContext struct {
+		Config   config.Config // 服務的設定資訊
+		DemoRepo repoInterface.DemoRepository
+		Redis    *RedisGroup
+	}
+
+	// RedisGroup redis群組
+	RedisGroup struct {
+		Feedback redis.MSConn
+		Local    redis.MSConn
+	}
+)
 
 // NewServiceContext 建立並回傳 ServiceContext 實例
 //
@@ -30,8 +40,17 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 初始化 Repository
 	demoRepo := repository.NewDemoRepository(agCommRoundModel)
 
+	// 初始化 Redis 群組
+	redisGroup := &RedisGroup{
+		Feedback: redis.BaseMustNewRedis(c.RedisCfg.FeedbackM),
+		Local:    redis.BaseMustNewRedis(c.RedisCfg.LocalM).WithSlave(c.RedisCfg.LocalM),
+		// 只建立slave
+		// Local: redis.BaseMustNewRedis(c.RedisCfg.LocalM),
+	}
+
 	return &ServiceContext{
 		Config:   c,
 		DemoRepo: demoRepo,
+		Redis:    redisGroup,
 	}
 }

@@ -37,5 +37,20 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 		return nil, err
 	}
 
+	_, err := l.svcCtx.Redis.Local.GetCtx(l.ctx, "demo")
+	if err != nil {
+		l.Error("做錯誤處理")
+	}
+
+	err = l.svcCtx.Redis.Feedback.SetCtx(l.ctx, "demo", "drmo-test")
+	if err != nil {
+		l.Error("做錯誤處理")
+	}
+
+	_, err = l.svcCtx.Redis.Feedback.DelCtx(l.ctx, "demo")
+	if err != nil {
+		l.Error("做錯誤處理")
+	}
+
 	return &__.GetDemoDetailResponse{}, nil
 }

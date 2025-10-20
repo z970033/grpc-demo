@@ -23,3 +23,12 @@ DevServer:
 DataBase:
   commissionM: root:root@tcp(127.0.0.1:3306)/CommissionDB?parseTime=true
   commissionS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/CommissionDB?parseTime=true
+
+# redis 設定
+RedisCfg:
+    FeedbackM:
+      Host: 35.201.197.213:9383
+      DB: 5
+      NonBlock: false
+    LocalM:
+      Host: 127.0.0.1:6379

@@ -19,7 +19,7 @@ var (
 )
 
 func getClient(r *BaseRedis) (*red.Client, error) {
-	key := fmt.Sprintf("%s|db=%d", r.Addr, r.DB)
+	key := fmt.Sprintf("%s|db=%d|source=%s", r.Addr, r.DB, r.Source)
 
 	val, err := clientManager.GetResource(key, func() (io.Closer, error) {
 		var tlsConfig *tls.Config
