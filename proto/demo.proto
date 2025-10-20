@@ -2,7 +2,7 @@
 syntax = "proto3";
 
 package demo; // ✅ proto package（建議與 RPC 服務同名）
-option go_package = "./pd";  // ✅ 指定 Go 套件路徑
+option go_package = "./pb";  // ✅ 指定 Go 套件路徑
 
 // 取得getdemo 詳細設定 - 帶入
 message GetDemoDetailRequest {
