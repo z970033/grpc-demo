@@ -1,0 +1,169 @@
+package redis
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync/atomic"
+
+	red "github.com/redis/go-redis/v9"
+	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/stores/redis"
+)
+
+var _ MSConn = (*MS)(nil)
+
+type (
+	// MS 表示一個帶有 Master/Slave 切換能力的 Redis 客戶端
+	MS struct {
+		master           *BaseRedis  // Master Redis
+		slave            *BaseRedis  // Slave Redis
+		onlySlave        bool        // 是否僅使用 Slave
+		enableAutoSwitch bool        // 是否允許自動切換 Master/Slave
+		forceMasterOnce  atomic.Bool // 本次操作是否強制使用 Master
+	}
+
+	// MSConn 定義 MS 的介面，包含 Conn 基本操作及自動切換控制
+	MSConn interface {
+		Conn
+		SetAutoSwitch(enabled bool) // 設定是否啟用自動切換
+		UseMasterOnce()             // 本次操作強制使用 Master
+	}
+)
+
+// WithSlave 設置 Slave Redis，並啟用自動切換
+func (s *MS) WithSlave(conf BaseRedisConf, opts ...BaseOption) *MS {
+	if s.master == nil {
+		panic("尚未設置master，不能使用此func")
+	}
+
+	redisS, err := BaseNewRedis(conf, opts...)
+	logx.Must(err)
+
+	redisS.Source = roleSlave
+
+	s.slave = redisS
+
+	// 有 slave 了才開啟自動切換
+	s.enableAutoSwitch = true
+
+	return s
+}
+
+// autoSwitch 根據預設類型及自動切換設置，決定使用 Master 或 Slave
+func (s *MS) autoSwitch(defaultType redisRole) (redis.RedisNode, error) {
+	source := roleMaster
+
+	// 若未強制使用 Master，且允許自動切換，則可能使用 Slave
+	if !s.forceMasterOnce.Swap(false) && s.enableAutoSwitch && defaultType == roleSlave && s.slave != nil {
+		source = roleSlave
+	}
+
+	if s.onlySlave && defaultType == roleMaster {
+		panic(fmt.Sprintf(
+			"autoSwitch 違規: 預設類型=%s, onlySlave=%t, 最終路由=%s",
+			defaultType, s.onlySlave, source,
+		))
+	}
+
+	return s.checkConn(source)
+}
+
+// SetAutoSwitch 設定是否啟用 Master/Slave 自動切換
+func (s *MS) SetAutoSwitch(enabled bool) {
+	if enabled && s.slave == nil {
+		panic("尚未設置slave，無法開啟自動切換")
+	}
+
+	if !enabled && s.onlySlave {
+		panic("尚未設置master，無法關閉自動切換")
+	}
+
+	s.enableAutoSwitch = enabled
+}
+
+// UseMasterOnce 本次操作強制使用 Master
+func (s *MS) UseMasterOnce() {
+	if s.onlySlave {
+		panic("尚未設置master，不能使用此func")
+	}
+
+	s.forceMasterOnce.Store(true) // 原子設置
+}
+
+// checkConn 根據角色取得對應 Redis 連線
+func (s *MS) checkConn(source redisRole) (redis.RedisNode, error) {
+	if source == roleSlave {
+		return getRedis(s.slave)
+	}
+
+	return getRedis(s.master)
+}
+
+// SetCtx 設定 key 的值，支援 context
+func (s *MS) SetCtx(ctx context.Context, key, value string) error {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return err
+	}
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return conn.Set(ctx, key, value, 0).Err()
+}
+
+// GetCtx 取得 key 的值，支援 context
+func (s *MS) GetCtx(ctx context.Context, key string) (string, error) {
+	conn, err := s.autoSwitch(roleSlave)
+	if err != nil {
+		return "", err
+	}
+
+	val, err := conn.Get(ctx, key).Result()
+	if errors.Is(err, red.Nil) {
+		return "", nil
+	}
+
+	if err != nil {
+		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+		return "", err
+	}
+
+	return val, nil
+}
+
+// DelCtx 刪除一個或多個 key，返回刪除數量，支援 context
+func (s *MS) DelCtx(ctx context.Context, keys ...string) (int, error) {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return 0, err
+	}
+
+	v, err := conn.Del(ctx, keys...).Result()
+	if err != nil {
+		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+		return 0, err
+	}
+
+	return int(v), nil
+}
+
+// TxPipeline returns a Redis transaction pipeline for executing multiple commands atomically.
+func (s *MS) TxPipeline() (pipe redis.Pipeliner, err error) {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return nil, err
+	}
+
+	return conn.TxPipeline(), nil
+}
+
+// GetOptions 回傳底層 go-redis client 的 Options
+func (s *MS) GetOptions() (*red.Options, error) {
+	// 測試中，還需要調整
+	client, err := getClient(s.master)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.Options(), nil
+}
