@@ -32,7 +32,7 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 	l.Infof("Request: %+v", in)
 
 	// 檢查 Demo 的錯誤
-	//nolint:wrapcheck // demo用所以不做錯誤處理
+	//nolint:wrapcheck // demo用所以先不做錯誤處理
 	if err := l.svcCtx.DemoRepo.Demo(l.ctx, 1); err != nil {
 		return nil, err
 	}
@@ -51,6 +51,9 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 	if err != nil {
 		l.Error("做錯誤處理")
 	}
+
+	//nolint:errcheck // demo用所以先不做錯誤處理
+	_, _ = l.svcCtx.API.Durian.GetSessionByUserID(l.ctx, int(in.Tid))
 
 	return &__.GetDemoDetailResponse{}, nil
 }

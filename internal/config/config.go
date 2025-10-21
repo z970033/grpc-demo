@@ -1,6 +1,7 @@
 package config
 
 import (
+	"grpc-demo/base/api"
 	"grpc-demo/base/redis"
 
 	"github.com/zeromicro/go-zero/zrpc"
@@ -21,5 +22,10 @@ type Config struct {
 	RedisCfg struct {
 		FeedbackM redis.BaseRedisConf
 		LocalM    redis.BaseRedisConf
+	}
+
+	// api 的相關設定
+	API struct {
+		Durian api.BaseAPIConf
 	}
 }

@@ -32,3 +32,12 @@ RedisCfg:
       NonBlock: false
     LocalM:
       Host: 127.0.0.1:6379
+
+# API 設定
+Api:
+  Durian:
+    Name: Durian
+    Url: http://34.81.235.201
+    Host: "gcp.pid.rd5"
+    Headers:
+      test: aaa

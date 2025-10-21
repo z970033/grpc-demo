@@ -4,6 +4,7 @@ import (
 	"grpc-demo/base/redis"
 	"grpc-demo/base/sqlx"
 	"grpc-demo/internal/config"
+	"grpc-demo/internal/external"
 	repoInterface "grpc-demo/internal/interface/repository"
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
@@ -15,12 +16,18 @@ type (
 		Config   config.Config // 服務的設定資訊
 		DemoRepo repoInterface.DemoRepository
 		Redis    *RedisGroup
+		API      *APIGroup
 	}
 
 	// RedisGroup redis群組
 	RedisGroup struct {
 		Feedback redis.MSConn
 		Local    redis.MSConn
+	}
+
+	// APIGroup API群組
+	APIGroup struct {
+		Durian *external.DurianClient
 	}
 )
 
@@ -48,9 +55,15 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		// Local: redis.BaseMustNewRedis(c.RedisCfg.LocalM),
 	}
 
+	// 初始化 API 群組
+	apiGroup := &APIGroup{
+		Durian: external.NewDurianClient(c.API.Durian),
+	}
+
 	return &ServiceContext{
 		Config:   c,
 		DemoRepo: demoRepo,
 		Redis:    redisGroup,
+		API:      apiGroup,
 	}
 }
