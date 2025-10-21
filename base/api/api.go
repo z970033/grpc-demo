@@ -1,0 +1,312 @@
+package api
+
+import (
+	"context"
+	"crypto/tls"
+	"encoding/json"
+	"fmt"
+	"grpc-demo/base/log"
+	"net"
+	"net/http"
+	"net/url"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/go-resty/resty/v2"
+	"github.com/zeromicro/go-zero/core/logc"
+)
+
+type (
+	// BaseAPIConf 定義 API 基礎設定
+	BaseAPIConf struct {
+		Name string
+		URL  string
+		Host string
+		//nolint:staticcheck // optional、default 是 go-zero 框架使用
+		Port string `json:",optional,default="`
+		//nolint:staticcheck // 同上
+		Timeout time.Duration `json:",default=5s"`
+		Headers map[string]string
+		//nolint:staticcheck // 同上
+		Proxy string `json:",optional,default="` // 預設空字串，不走 proxy
+		//nolint:staticcheck // 同上
+		TLSInsecure bool `json:",default=true"` // 預設跳過憑證驗證
+	}
+
+	// BaseClient 封裝 resty.Client，提供統一的 API 呼叫介面與設定
+	BaseClient struct {
+		client *resty.Client
+	}
+
+	// Client 定義 API 呼叫介面
+	Client interface {
+		SetHeader(key, value string)
+		Get(ctx context.Context, url string, query map[string]string) (*resty.Response, error)
+		PostRaw(ctx context.Context, url string, body any) (*resty.Response, error)
+		PostForm(ctx context.Context, url string, form map[string]string) (*resty.Response, error)
+		PutRaw(ctx context.Context, url string, body any) (*resty.Response, error)
+		PutForm(ctx context.Context, url string, form map[string]string) (*resty.Response, error)
+		DeleteRaw(ctx context.Context, url string, body any) (*resty.Response, error)
+		DeleteForm(ctx context.Context, url string, form map[string]string) (*resty.Response, error)
+	}
+
+	ctxKey string
+)
+
+const (
+	logCtxKey ctxKey = "logCtx"
+)
+
+var _ Client = (*BaseClient)(nil)
+
+// NewBase 建立新的 BaseClient 實例，並依據 BaseAPIConf 初始化連線與設定
+//
+//nolint:gocritic // cfg 為設定檔，刻意使用值傳遞確保不可變
+func NewBase(cfg BaseAPIConf) *BaseClient {
+	// Transport 配置
+	transport := &http.Transport{
+		Proxy: func(_ *http.Request) (*url.URL, error) {
+			if cfg.Proxy != "" {
+				return url.Parse(cfg.Proxy)
+			}
+			return nil, nil
+		},
+		// #nosec G402 // 允許測試環境跳過憑證驗證
+		TLSClientConfig: &tls.Config{
+			InsecureSkipVerify: cfg.TLSInsecure, // 是否跳過憑證驗證
+		},
+		DialContext: (&net.Dialer{
+			Timeout:   30 * time.Second,
+			KeepAlive: 30 * time.Second,
+		}).DialContext,
+		ForceAttemptHTTP2: true,
+		MaxIdleConns:      100,
+		IdleConnTimeout:   90 * time.Second,
+	}
+
+	// 自訂 http.Client
+	hc := &http.Client{
+		Timeout:   cfg.Timeout,
+		Transport: transport,
+	}
+
+	baseURL := cfg.URL
+
+	// 如果有 port，就補上
+	if cfg.Port != "" && !strings.Contains(baseURL, ":"+cfg.Port) {
+		baseURL = fmt.Sprintf("%s:%s", baseURL, cfg.Port)
+	}
+
+	// 建立 Resty client
+	client := resty.NewWithClient(hc).
+		SetBaseURL(baseURL).
+		SetHeaders(cfg.Headers).
+		SetTimeout(5 * time.Second)
+
+	// 如果 cfg.Host 有值，每個 request 都覆寫 req.Host
+	if cfg.Host != "" {
+		client.OnBeforeRequest(func(_ *resty.Client, r *resty.Request) error {
+			r.SetHeader("Host", cfg.Host)
+			return nil
+		})
+	}
+
+	client.OnAfterResponse(func(_ *resty.Client, r *resty.Response) error {
+		var ctx context.Context
+
+		cost := time.Since(r.Request.Time) // 請求花費時間
+
+		// 若該 ctx 是 background 或沒有 log key，再從 logCtx 取
+		if logCtxVal := r.Request.Context().Value(logCtxKey); logCtxVal != nil {
+			if logCtx, ok := logCtxVal.(context.Context); ok {
+				ctx = logCtx
+			}
+		}
+
+		var params string
+		// GET 的 query 參數
+		if r.Request.Method == http.MethodGet {
+			params = r.Request.RawRequest.URL.RawQuery
+		} else {
+			// POST/PUT/PATCH 的 body
+			if r.Request.Body != nil {
+				switch b := r.Request.Body.(type) {
+				case []byte:
+					params = string(b)
+				case string:
+					params = b
+				default:
+					// 嘗試轉 JSON
+					if jsonBytes, err := json.Marshal(b); err == nil {
+						params = string(jsonBytes)
+					}
+				}
+			} else if len(r.Request.FormData) > 0 {
+				// 當使用 SetFormData() 時
+				formMap := make(map[string]string)
+
+				for k, v := range r.Request.FormData {
+					if len(v) > 0 {
+						formMap[k] = v[0]
+					}
+				}
+
+				if jsonBytes, err := json.Marshal(formMap); err == nil {
+					params = string(jsonBytes)
+				}
+			}
+		}
+
+		// 這邊取 Content-Type header
+		contentType := r.Request.Header.Get("Content-Type")
+		if contentType == "" {
+			contentType = "(none)"
+		}
+
+		_, file, line, ok := runtime.Caller(6)
+		caller := "unknown:0"
+
+		if ok {
+			caller = fmt.Sprintf("%s:%d", file, line)
+		}
+
+		entry := &log.APIEntry{
+			BaseLogEntry: log.BaseLogEntry{
+				Type:        "Api",
+				Content:     fmt.Sprintf("[Method] %s | [Content-Type] %s", r.Request.Method, contentType),
+				Timestamp:   time.Now(),
+				DurationSec: cost.Seconds(),
+			},
+			URL:    r.Request.URL,
+			Status: r.StatusCode(),
+			Param:  params,
+			Caller: caller,
+		}
+
+		log.AddLog(ctx, entry)
+
+		return nil
+	})
+
+	return &BaseClient{client: client}
+}
+
+// SetHeader 設定 BaseClient 的預設 HTTP Header
+func (b *BaseClient) SetHeader(key, value string) {
+	if b == nil || b.client == nil {
+		return
+	}
+
+	b.client.SetHeader(key, value)
+}
+
+func (b *BaseClient) newRequest(ctx context.Context) *resty.Request {
+	return b.client.R().SetContext(context.WithValue(context.Background(), logCtxKey, ctx))
+}
+
+// Get 封裝 GET 請求
+func (b *BaseClient) Get(ctx context.Context, targetURL string, query map[string]string) (*resty.Response, error) {
+	req := b.newRequest(ctx)
+
+	if len(query) > 0 {
+		req.SetQueryParams(query) // 將 map 轉成 ?key=value&key2=value2
+	}
+
+	resp, err := req.Get(targetURL)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return resp, err
+}
+
+// PostRaw 發送 JSON (raw body)
+func (b *BaseClient) PostRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx).
+		SetHeader("Content-Type", "application/json").
+		SetBody(body)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Post(targetURL)
+}
+
+// PostForm 發送 x-www-form-urlencoded 表單
+func (b *BaseClient) PostForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx).
+		SetHeader("Content-Type", "application/x-www-form-urlencoded").
+		SetFormData(form)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Post(targetURL)
+}
+
+// PutRaw 執行 PUT 請求，傳送原始 JSON 或字串內容
+func (b *BaseClient) PutRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx).
+		SetBody(body)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Put(targetURL)
+}
+
+// PutForm 執行 PUT 請求，使用表單格式傳送資料
+func (b *BaseClient) PutForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx).
+		SetHeader("Content-Type", "application/x-www-form-urlencoded").
+		SetFormData(form)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Put(targetURL)
+}
+
+// DeleteRaw 執行 DELETE 請求，傳送原始 JSON 或字串內容
+func (b *BaseClient) DeleteRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx)
+	if body != nil {
+		req.SetBody(body)
+	}
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Delete(targetURL)
+}
+
+// DeleteForm 執行 DELETE 請求，使用表單格式傳送資料
+func (b *BaseClient) DeleteForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
+	req := b.client.R().
+		SetContext(ctx).
+		SetHeader("Content-Type", "application/x-www-form-urlencoded")
+	if form != nil {
+		req.SetFormData(form)
+	}
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return req.Delete(targetURL)
+}
+
+// ParseResponse 解析 HTTP 回應內容，並可將 JSON 反序列化成指定結構
+func (b *BaseClient) ParseResponse(resp *resty.Response, out any) error {
+	if resp == nil {
+		return fmt.Errorf("nil response")
+	}
+
+	if err := json.Unmarshal(resp.Body(), out); err != nil {
+		return fmt.Errorf("failed to unmarshal response: %w", err)
+	}
+
+	return nil
+}
+
+// ResultToJSONLog 將任意資料轉成單行 JSON 並用 logc.Info 輸出
+func (b *BaseClient) ResultToJSONLog(ctx context.Context, v any) {
+	jsonData, err := json.Marshal(v)
+	if err != nil {
+		logc.Errorf(ctx, "failed to marshal: %v", err)
+		return
+	}
+
+	logc.Info(ctx, string(jsonData))
+}
