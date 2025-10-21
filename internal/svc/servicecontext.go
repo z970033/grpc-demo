@@ -8,15 +8,17 @@ import (
 	repoInterface "grpc-demo/internal/interface/repository"
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
+	"grpc-demo/pkg/i18nlang"
 )
 
 type (
 	// ServiceContext 定義服務的上下文結構
 	ServiceContext struct {
-		Config   config.Config // 服務的設定資訊
-		DemoRepo repoInterface.DemoRepository
-		Redis    *RedisGroup
-		API      *APIGroup
+		Config       config.Config // 服務的設定資訊
+		DemoRepo     repoInterface.DemoRepository
+		Redis        *RedisGroup
+		API          *APIGroup
+		I18nLangTool *i18nlang.Tool // 提供給 logic 層的字典檔工具
 	}
 
 	// RedisGroup redis群組
@@ -35,6 +37,15 @@ type (
 //
 //nolint:gocritic // go-zero 預設設計，安全可忽略 hugeParam
 func NewServiceContext(c config.Config) *ServiceContext {
+	// 建立bbCommon資料庫連線 & 包裝
+	bbCommonDBConn := sqlx.NewBaseMysqlConn(c.DataBase.BbCommonM).WithSlave(c.DataBase.BbCommonS)
+
+	// 建立 bbCommon Model
+	bbCommonModel := model.NewLanguageModel(bbCommonDBConn)
+
+	// 初始化 Repository 實作 i18nlang.Service
+	i18nRepo := repository.NewLanguageRepository(bbCommonModel)
+
 	// 建立Mysql資料庫連線 & 包裝
 	commissionDBConn := sqlx.NewBaseMysqlConn(c.DataBase.CommissionM).WithSlave(c.DataBase.CommissionS)
 
@@ -61,9 +72,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	}
 
 	return &ServiceContext{
-		Config:   c,
-		DemoRepo: demoRepo,
-		Redis:    redisGroup,
-		API:      apiGroup,
+		Config:       c,
+		DemoRepo:     demoRepo,
+		Redis:        redisGroup,
+		API:          apiGroup,
+		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具
 	}
 }

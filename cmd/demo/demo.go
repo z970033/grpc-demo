@@ -48,7 +48,7 @@ func main() {
 	s.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())
 	// log 初始化
 	s.AddUnaryInterceptors(interceptor.LoggingInterceptor())
-	// ❗️新增returnInterceptor攔截器
+	// 回傳 API資料
 	s.AddUnaryInterceptors(interceptor.ReturnInterceptor())
 
 	defer s.Stop()

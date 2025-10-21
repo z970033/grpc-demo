@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/debug"
+	"strings"
 
 	"grpc-demo/pkg/apperr"
 	"grpc-demo/pkg/i18nlang"
@@ -12,8 +13,10 @@ import (
 	"github.com/zeromicro/go-zero/core/logc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 )
 
+// ReturnInterceptor gRPC 回傳攔截器
 func ReturnInterceptor() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
@@ -21,11 +24,11 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		_ *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (resp interface{}, err error) {
-		// 取語系、並注入到ctx
-		// lang := getLang(ctx)
+		// 取gateway來的語系
+		lang := getLangValue(ctx)
 
-		// 塞目前語系
-		i18nlang.WithLang("tw")
+		// 將語系注入到工具包ctx
+		i18nlang.WithLang(lang)
 
 		// 客製panic、未預期panic
 		defer func() {
@@ -38,10 +41,6 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 					logc.Error(ctx, "Interceptor (internal) panic 捕獲  error code:", v.Code, ", 錯誤訊息:", v.Msg, ", 錯誤位置:", fmt.Sprintf("%s:%d", v.File, v.Line))
 
 					resp = nil
-
-					// 取字典檔DB
-					// ❌ 暫不使用 ❌
-					// userMsg := getI18nLang(ctx, i18nSvc, v.Msg)
 
 					// 錯誤返回gateway
 					err = apperr.ToGrpcStatus(apperr.New(v.Code, v.Msg), codes.InvalidArgument)
@@ -59,11 +58,6 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		}()
 
 		logc.Info(ctx, "進入 Interceptor")
-		// ❗️❗️❗️ 如果是組合訊息 ，那其實不需要再撈db >>> 是否加上撈字典檔的開關
-
-		// ❗把一級rpc client刪掉看看 -c =force
-		// ❗引用2級rpc 是不是都只能import
-		// ❗️ code review
 
 		// 呼叫下一層
 		resp, err = handler(ctx, req)
@@ -83,4 +77,19 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		// 成功結果到gateway
 		return resp, err
 	}
+}
+
+// getLangValue 取得gateway傳來的語系
+func getLangValue(ctx context.Context) string {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return "en"
+	}
+
+	// Gateway 轉進來的 key 會是 x-gw-lang
+	if vals := md.Get("x-gw-lang"); len(vals) > 0 && vals[0] != "" {
+		return strings.ToLower(vals[0])
+	}
+
+	return "en"
 }

@@ -55,5 +55,17 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 	//nolint:errcheck // demo用所以先不做錯誤處理
 	_, _ = l.svcCtx.API.Durian.GetSessionByUserID(l.ctx, int(in.Tid))
 
+	// 字典檔 套用範例1 (取字典檔，並帶入error response)
+	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOGIN_AGREEMENT")
+	// apperr.ResErrToPanic("自行輸入錯誤代碼", msg)
+
+	// 字典檔 套用範例2 (取字典檔＋帶入%替代字元，並帶入error response)
+	// replacements := [][]string{
+	//  {"%s", "%e", "%s", "%e"},         // 替代字元
+	//  {"tag1", "tag2", "tag3", "tag4"}, // 替代字元
+	// }
+	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOTTERY_SHOW_EXPLAIN", replacements...)
+	// apperr.ResErrToPanic("自行輸入錯誤代碼", msg)
+
 	return &__.GetDemoDetailResponse{}, nil
 }

@@ -67,7 +67,7 @@ func WithTimeout(d time.Duration) Option { return func(t *Tool) { t.timeout = d 
 
 // StrReplace 取字典檔，並做字串替換
 func (t *Tool) StrReplace(langKey string, parts ...[]string) string {
-	// 取DB字典檔 ❗️這裡先用DDD架構的連線DBmodel，如果還不想連語系DB，可先寫死subject回傳
+	// 取DB字典檔
 	ctx, cancel := context.WithTimeout(context.Background(), t.timeout)
 
 	defer cancel()

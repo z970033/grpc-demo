@@ -16,6 +16,8 @@ type Config struct {
 	DataBase struct {
 		CommissionM string
 		CommissionS string
+		BbCommonM   string
+		BbCommonS   string
 	}
 
 	// redis 的相關設定
