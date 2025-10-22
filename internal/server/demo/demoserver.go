@@ -7,14 +7,14 @@ package server
 import (
 	"context"
 
-	demologic "grpc-demo/internal/logic/demo"
+	"grpc-demo/internal/logic/demo"
 	"grpc-demo/internal/svc"
-	__ "grpc-demo/pb"
+	"grpc-demo/pb/demo"
 )
 
 type DemoServer struct {
 	svcCtx *svc.ServiceContext
-	__.UnimplementedDemoServer
+	demo.UnimplementedDemoServer
 }
 
 func NewDemoServer(svcCtx *svc.ServiceContext) *DemoServer {
@@ -23,14 +23,14 @@ func NewDemoServer(svcCtx *svc.ServiceContext) *DemoServer {
 	}
 }
 
-// 取得getdemo 詳情
-func (s *DemoServer) GetDemoDetail(ctx context.Context, in *__.GetDemoDetailRequest) (*__.GetDemoDetailResponse, error) {
+// GetDemoDetail 取得getdemo 詳情
+func (s *DemoServer) GetDemoDetail(ctx context.Context, in *demo.GetDemoDetailRequest) (*demo.GetDemoDetailResponse, error) {
 	l := demologic.NewGetDemoDetailLogic(ctx, s.svcCtx)
 	return l.GetDemoDetail(in)
 }
 
-// 取得getdemo 列表
-func (s *DemoServer) GetDemoList(ctx context.Context, in *__.GetDemoListRequest) (*__.GetDemoListResponse, error) {
+// GetDemoList 取得getdemo 列表
+func (s *DemoServer) GetDemoList(ctx context.Context, in *demo.GetDemoListRequest) (*demo.GetDemoListResponse, error) {
 	l := demologic.NewGetDemoListLogic(ctx, s.svcCtx)
 	return l.GetDemoList(in)
 }

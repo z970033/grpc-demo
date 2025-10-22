@@ -9,7 +9,7 @@ import (
 	"grpc-demo/internal/interceptor"
 	demoServer "grpc-demo/internal/server/demo"
 	"grpc-demo/internal/svc"
-	__ "grpc-demo/pb"
+	"grpc-demo/pb/demo"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -37,7 +37,7 @@ func main() {
 	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		__.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))
+		demo.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)
