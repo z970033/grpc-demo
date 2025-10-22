@@ -6,6 +6,7 @@ import (
 	"grpc-demo/internal/svc"
 	__ "grpc-demo/pb"
 
+	"github.com/zeromicro/go-zero/core/logc"
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
@@ -31,29 +32,9 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *__.GetDemoDetailRequest) (*__.Get
 	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
 	l.Infof("Request: %+v", in)
 
-	// 檢查 Demo 的錯誤
-	//nolint:wrapcheck // demo用所以先不做錯誤處理
-	if err := l.svcCtx.DemoRepo.Demo(l.ctx, 1); err != nil {
-		return nil, err
+	if _, err := l.svcCtx.DemoService.CallrServiceTest(l.ctx); err != nil {
+		logc.Error(l.ctx, err)
 	}
-
-	_, err := l.svcCtx.Redis.Local.GetCtx(l.ctx, "demo")
-	if err != nil {
-		l.Error("做錯誤處理")
-	}
-
-	err = l.svcCtx.Redis.Feedback.SetCtx(l.ctx, "demo", "drmo-test")
-	if err != nil {
-		l.Error("做錯誤處理")
-	}
-
-	_, err = l.svcCtx.Redis.Feedback.DelCtx(l.ctx, "demo")
-	if err != nil {
-		l.Error("做錯誤處理")
-	}
-
-	//nolint:errcheck // demo用所以先不做錯誤處理
-	_, _ = l.svcCtx.API.Durian.GetSessionByUserID(l.ctx, int(in.Tid))
 
 	// 字典檔 套用範例1 (取字典檔，並帶入error response)
 	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOGIN_AGREEMENT")

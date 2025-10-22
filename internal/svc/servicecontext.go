@@ -3,9 +3,10 @@ package svc
 import (
 	"grpc-demo/base/redis"
 	"grpc-demo/base/sqlx"
+	"grpc-demo/internal/application"
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/external"
-	repoInterface "grpc-demo/internal/interface/repository"
+	appInterace "grpc-demo/internal/interface/application"
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
 	"grpc-demo/pkg/i18nlang"
@@ -15,9 +16,7 @@ type (
 	// ServiceContext 定義服務的上下文結構
 	ServiceContext struct {
 		Config       config.Config // 服務的設定資訊
-		DemoRepo     repoInterface.DemoRepository
-		Redis        *RedisGroup
-		API          *APIGroup
+		DemoService  appInterace.DemoService
 		I18nLangTool *i18nlang.Tool // 提供給 logic 層的字典檔工具
 	}
 
@@ -55,27 +54,21 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 建立Model
 	agCommRoundModel := model.NewAgCommRoundModel(commissionDBConn)
 
+	// 初始化 Redis
+	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.LocalM)
+
+	// 初始化 API
+	durianAPI := external.NewDurianClient(c.API.Durian)
+
 	// 初始化 Repository
-	demoRepo := repository.NewDemoRepository(agCommRoundModel)
+	demoRepo := repository.NewDemoRepository(agCommRoundModel, feedbackRedis, durianAPI)
 
-	// 初始化 Redis 群組
-	redisGroup := &RedisGroup{
-		Feedback: redis.BaseMustNewRedis(c.RedisCfg.FeedbackM),
-		Local:    redis.BaseMustNewRedis(c.RedisCfg.LocalM).WithSlave(c.RedisCfg.LocalM),
-		// 只建立slave
-		// Local: redis.BaseMustNewRedis(c.RedisCfg.LocalM),
-	}
-
-	// 初始化 API 群組
-	apiGroup := &APIGroup{
-		Durian: external.NewDurianClient(c.API.Durian),
-	}
+	// 初始化 Service
+	demoService := application.NewDemoServier(demoRepo)
 
 	return &ServiceContext{
 		Config:       c,
-		DemoRepo:     demoRepo,
-		Redis:        redisGroup,
-		API:          apiGroup,
+		DemoService:  demoService,
 		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具
 	}
 }
