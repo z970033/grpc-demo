@@ -1,0 +1,74 @@
+package svc
+
+import (
+	"grpc-demo/base/redis"
+	"grpc-demo/base/sqlx"
+	"grpc-demo/internal/application"
+	"grpc-demo/internal/config"
+	"grpc-demo/internal/external"
+	appInterace "grpc-demo/internal/interface/application"
+	"grpc-demo/internal/model"
+	"grpc-demo/internal/repository"
+	"grpc-demo/pkg/i18nlang"
+)
+
+type (
+	// ServiceContext 定義服務的上下文結構
+	ServiceContext struct {
+		Config       config.Config // 服務的設定資訊
+		DemoService  appInterace.DemoService
+		I18nLangTool *i18nlang.Tool // 提供給 logic 層的字典檔工具
+	}
+
+	// RedisGroup redis群組
+	RedisGroup struct {
+		Feedback redis.MSConn
+		Local    redis.MSConn
+	}
+
+	// APIGroup API群組
+	APIGroup struct {
+		Durian *external.DurianClient
+	}
+)
+
+// NewServiceContext 建立並回傳 ServiceContext 實例
+//
+//nolint:gocritic // go-zero 預設設計，安全可忽略 hugeParam
+func NewServiceContext(c config.Config) *ServiceContext {
+	// 建立bbCommon資料庫連線 & 包裝
+	bbCommonDBConn := sqlx.NewBaseMysqlConn(c.DataBase.BbCommonM).WithSlave(c.DataBase.BbCommonS)
+
+	// 建立 bbCommon Model
+	bbCommonModel := model.NewLanguageModel(bbCommonDBConn)
+
+	// 初始化 Repository 實作 i18nlang.Service
+	i18nRepo := repository.NewLanguageRepository(bbCommonModel)
+
+	// 建立Mysql資料庫連線 & 包裝
+	commissionDBConn := sqlx.NewBaseMysqlConn(c.DataBase.CommissionM).WithSlave(c.DataBase.CommissionS)
+
+	// 只建立slave
+	// commissionDBConn := sqlx.NewBaseMysqlSlaveConn(c.DataBase.CommissionS)
+
+	// 建立Model
+	agCommRoundModel := model.NewAgCommRoundModel(commissionDBConn)
+
+	// 初始化 Redis
+	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.LocalM)
+
+	// 初始化 API
+	durianAPI := external.NewDurianClient(c.API.Durian)
+
+	// 初始化 Repository
+	demoRepo := repository.NewDemoRepository(agCommRoundModel, feedbackRedis, durianAPI)
+
+	// 初始化 Service
+	demoService := application.NewDemoServier(demoRepo)
+
+	return &ServiceContext{
+		Config:       c,
+		DemoService:  demoService,
+		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具
+	}
+}
