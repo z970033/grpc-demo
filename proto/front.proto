@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package front;
+
+option go_package = "./pb/front";
+
+message Request {
+  string ping = 1;
+}
+
+message Response {
+  string pong = 1;
+}
+
+service DemoTest {
+  // Ping 測試ping
+  rpc Ping(Request) returns (Response);
+  rpc Ping2(Request) returns (Response);
+}

@@ -4,9 +4,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v6.33.0
-// source: proto/demo.proto
+// source: proto/back/back.proto
 
-package demo
+package back
 
 import (
 	context "context"
@@ -21,8 +21,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Demo_GetDemoDetail_FullMethodName = "/demo.demo/GetDemoDetail"
-	Demo_GetDemoList_FullMethodName   = "/demo.demo/GetDemoList"
+	Demo_GetDemoDetail_FullMethodName = "/back.Demo/GetDemoDetail"
+	Demo_GetDemoList_FullMethodName   = "/back.Demo/GetDemoList"
 )
 
 // DemoClient is the client API for Demo service.
@@ -148,7 +148,7 @@ func _Demo_GetDemoList_Handler(srv interface{}, ctx context.Context, dec func(in
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var Demo_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "demo.demo",
+	ServiceName: "back.Demo",
 	HandlerType: (*DemoServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -161,5 +161,5 @@ var Demo_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "proto/demo.proto",
+	Metadata: "proto/back/back.proto",
 }

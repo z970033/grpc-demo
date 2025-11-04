@@ -4,9 +4,9 @@
 // versions:
 // 	protoc-gen-go v1.36.7
 // 	protoc        v6.33.0
-// source: proto/demo.proto
+// source: proto/back/back.proto
 
-package demo
+package back
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -33,7 +33,7 @@ type GetDemoDetailRequest struct {
 
 func (x *GetDemoDetailRequest) Reset() {
 	*x = GetDemoDetailRequest{}
-	mi := &file_proto_demo_proto_msgTypes[0]
+	mi := &file_proto_back_back_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -45,7 +45,7 @@ func (x *GetDemoDetailRequest) String() string {
 func (*GetDemoDetailRequest) ProtoMessage() {}
 
 func (x *GetDemoDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[0]
+	mi := &file_proto_back_back_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58,7 +58,7 @@ func (x *GetDemoDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoDetailRequest.ProtoReflect.Descriptor instead.
 func (*GetDemoDetailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{0}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetDemoDetailRequest) GetTid() int64 {
@@ -78,7 +78,7 @@ type GetDemoDetailResponse struct {
 
 func (x *GetDemoDetailResponse) Reset() {
 	*x = GetDemoDetailResponse{}
-	mi := &file_proto_demo_proto_msgTypes[1]
+	mi := &file_proto_back_back_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -90,7 +90,7 @@ func (x *GetDemoDetailResponse) String() string {
 func (*GetDemoDetailResponse) ProtoMessage() {}
 
 func (x *GetDemoDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[1]
+	mi := &file_proto_back_back_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -103,7 +103,7 @@ func (x *GetDemoDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoDetailResponse.ProtoReflect.Descriptor instead.
 func (*GetDemoDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{1}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetDemoDetailResponse) GetData() []*DemoData {
@@ -133,7 +133,7 @@ type DemoData struct {
 
 func (x *DemoData) Reset() {
 	*x = DemoData{}
-	mi := &file_proto_demo_proto_msgTypes[2]
+	mi := &file_proto_back_back_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -145,7 +145,7 @@ func (x *DemoData) String() string {
 func (*DemoData) ProtoMessage() {}
 
 func (x *DemoData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[2]
+	mi := &file_proto_back_back_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -158,7 +158,7 @@ func (x *DemoData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DemoData.ProtoReflect.Descriptor instead.
 func (*DemoData) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{2}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *DemoData) GetTitle() map[string]string {
@@ -247,7 +247,7 @@ type GetDemoListRequest struct {
 
 func (x *GetDemoListRequest) Reset() {
 	*x = GetDemoListRequest{}
-	mi := &file_proto_demo_proto_msgTypes[3]
+	mi := &file_proto_back_back_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -259,7 +259,7 @@ func (x *GetDemoListRequest) String() string {
 func (*GetDemoListRequest) ProtoMessage() {}
 
 func (x *GetDemoListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[3]
+	mi := &file_proto_back_back_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -272,7 +272,7 @@ func (x *GetDemoListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListRequest.ProtoReflect.Descriptor instead.
 func (*GetDemoListRequest) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{3}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{3}
 }
 
 // 取得getdemo 列表 - 主回傳
@@ -285,7 +285,7 @@ type GetDemoListResponse struct {
 
 func (x *GetDemoListResponse) Reset() {
 	*x = GetDemoListResponse{}
-	mi := &file_proto_demo_proto_msgTypes[4]
+	mi := &file_proto_back_back_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -297,7 +297,7 @@ func (x *GetDemoListResponse) String() string {
 func (*GetDemoListResponse) ProtoMessage() {}
 
 func (x *GetDemoListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[4]
+	mi := &file_proto_back_back_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -310,7 +310,7 @@ func (x *GetDemoListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListResponse.ProtoReflect.Descriptor instead.
 func (*GetDemoListResponse) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{4}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetDemoListResponse) GetData() []*GetDemoListData {
@@ -331,7 +331,7 @@ type GetDemoListData struct {
 
 func (x *GetDemoListData) Reset() {
 	*x = GetDemoListData{}
-	mi := &file_proto_demo_proto_msgTypes[5]
+	mi := &file_proto_back_back_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -343,7 +343,7 @@ func (x *GetDemoListData) String() string {
 func (*GetDemoListData) ProtoMessage() {}
 
 func (x *GetDemoListData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_proto_msgTypes[5]
+	mi := &file_proto_back_back_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -356,7 +356,7 @@ func (x *GetDemoListData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListData.ProtoReflect.Descriptor instead.
 func (*GetDemoListData) Descriptor() ([]byte, []int) {
-	return file_proto_demo_proto_rawDescGZIP(), []int{5}
+	return file_proto_back_back_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetDemoListData) GetTid() int64 {
@@ -373,32 +373,32 @@ func (x *GetDemoListData) GetTitle() string {
 	return ""
 }
 
-var File_proto_demo_proto protoreflect.FileDescriptor
+var File_proto_back_back_proto protoreflect.FileDescriptor
 
-const file_proto_demo_proto_rawDesc = "" +
+const file_proto_back_back_proto_rawDesc = "" +
 	"\n" +
-	"\x10proto/demo.proto\x12\x04demo\"(\n" +
+	"\x15proto/back/back.proto\x12\x04back\"(\n" +
 	"\x14GetDemoDetailRequest\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\";\n" +
 	"\x15GetDemoDetailResponse\x12\"\n" +
-	"\x04data\x18\x04 \x03(\v2\x0e.demo.DemoDataR\x04data\"\x9e\n" +
+	"\x04data\x18\x04 \x03(\v2\x0e.back.DemoDataR\x04data\"\x9e\n" +
 	"\n" +
 	"\bDemoData\x12/\n" +
-	"\x05title\x18\x01 \x03(\v2\x19.demo.DemoData.TitleEntryR\x05title\x12?\n" +
-	"\vuse_picture\x18\x02 \x03(\v2\x1e.demo.DemoData.UsePictureEntryR\n" +
+	"\x05title\x18\x01 \x03(\v2\x19.back.DemoData.TitleEntryR\x05title\x12?\n" +
+	"\vuse_picture\x18\x02 \x03(\v2\x1e.back.DemoData.UsePictureEntryR\n" +
 	"usePicture\x125\n" +
-	"\acontent\x18\x03 \x03(\v2\x1b.demo.DemoData.ContentEntryR\acontent\x12/\n" +
-	"\x05image\x18\x04 \x03(\v2\x19.demo.DemoData.ImageEntryR\x05image\x12,\n" +
-	"\x04open\x18\x05 \x03(\v2\x18.demo.DemoData.OpenEntryR\x04open\x12B\n" +
-	"\fwindow_width\x18\x06 \x03(\v2\x1f.demo.DemoData.WindowWidthEntryR\vwindowWidth\x12E\n" +
-	"\rwindow_height\x18\a \x03(\v2 .demo.DemoData.WindowHeightEntryR\fwindowHeight\x12>\n" +
+	"\acontent\x18\x03 \x03(\v2\x1b.back.DemoData.ContentEntryR\acontent\x12/\n" +
+	"\x05image\x18\x04 \x03(\v2\x19.back.DemoData.ImageEntryR\x05image\x12,\n" +
+	"\x04open\x18\x05 \x03(\v2\x18.back.DemoData.OpenEntryR\x04open\x12B\n" +
+	"\fwindow_width\x18\x06 \x03(\v2\x1f.back.DemoData.WindowWidthEntryR\vwindowWidth\x12E\n" +
+	"\rwindow_height\x18\a \x03(\v2 .back.DemoData.WindowHeightEntryR\fwindowHeight\x12>\n" +
 	"\n" +
-	"recurrence\x18\b \x03(\v2\x1e.demo.DemoData.RecurrenceEntryR\n" +
+	"recurrence\x18\b \x03(\v2\x1e.back.DemoData.RecurrenceEntryR\n" +
 	"recurrence\x12/\n" +
-	"\x05color\x18\t \x03(\v2\x19.demo.DemoData.ColorEntryR\x05color\x12A\n" +
+	"\x05color\x18\t \x03(\v2\x19.back.DemoData.ColorEntryR\x05color\x12A\n" +
 	"\vopportunity\x18\n" +
-	" \x03(\v2\x1f.demo.DemoData.OpportunityEntryR\vopportunity\x12/\n" +
-	"\x05place\x18\v \x03(\v2\x19.demo.DemoData.PlaceEntryR\x05place\x1a8\n" +
+	" \x03(\v2\x1f.back.DemoData.OpportunityEntryR\vopportunity\x12/\n" +
+	"\x05place\x18\v \x03(\v2\x19.back.DemoData.PlaceEntryR\x05place\x1a8\n" +
 	"\n" +
 	"TitleEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -438,64 +438,64 @@ const file_proto_demo_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x14\n" +
 	"\x12GetDemoListRequest\"@\n" +
 	"\x13GetDemoListResponse\x12)\n" +
-	"\x04data\x18\x04 \x03(\v2\x15.demo.GetDemoListDataR\x04data\"9\n" +
+	"\x04data\x18\x04 \x03(\v2\x15.back.GetDemoListDataR\x04data\"9\n" +
 	"\x0fGetDemoListData\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title2\x94\x01\n" +
-	"\x04demo\x12H\n" +
-	"\rGetDemoDetail\x12\x1a.demo.GetDemoDetailRequest\x1a\x1b.demo.GetDemoDetailResponse\x12B\n" +
-	"\vGetDemoList\x12\x18.demo.GetDemoListRequest\x1a\x19.demo.GetDemoListResponseB\vZ\t./pb/demob\x06proto3"
+	"\x04Demo\x12H\n" +
+	"\rGetDemoDetail\x12\x1a.back.GetDemoDetailRequest\x1a\x1b.back.GetDemoDetailResponse\x12B\n" +
+	"\vGetDemoList\x12\x18.back.GetDemoListRequest\x1a\x19.back.GetDemoListResponseB\vZ\t./pb/backb\x06proto3"
 
 var (
-	file_proto_demo_proto_rawDescOnce sync.Once
-	file_proto_demo_proto_rawDescData []byte
+	file_proto_back_back_proto_rawDescOnce sync.Once
+	file_proto_back_back_proto_rawDescData []byte
 )
 
-func file_proto_demo_proto_rawDescGZIP() []byte {
-	file_proto_demo_proto_rawDescOnce.Do(func() {
-		file_proto_demo_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_demo_proto_rawDesc), len(file_proto_demo_proto_rawDesc)))
+func file_proto_back_back_proto_rawDescGZIP() []byte {
+	file_proto_back_back_proto_rawDescOnce.Do(func() {
+		file_proto_back_back_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_back_back_proto_rawDesc), len(file_proto_back_back_proto_rawDesc)))
 	})
-	return file_proto_demo_proto_rawDescData
+	return file_proto_back_back_proto_rawDescData
 }
 
-var file_proto_demo_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
-var file_proto_demo_proto_goTypes = []any{
-	(*GetDemoDetailRequest)(nil),  // 0: demo.GetDemoDetailRequest
-	(*GetDemoDetailResponse)(nil), // 1: demo.GetDemoDetailResponse
-	(*DemoData)(nil),              // 2: demo.DemoData
-	(*GetDemoListRequest)(nil),    // 3: demo.GetDemoListRequest
-	(*GetDemoListResponse)(nil),   // 4: demo.GetDemoListResponse
-	(*GetDemoListData)(nil),       // 5: demo.GetDemoListData
-	nil,                           // 6: demo.DemoData.TitleEntry
-	nil,                           // 7: demo.DemoData.UsePictureEntry
-	nil,                           // 8: demo.DemoData.ContentEntry
-	nil,                           // 9: demo.DemoData.ImageEntry
-	nil,                           // 10: demo.DemoData.OpenEntry
-	nil,                           // 11: demo.DemoData.WindowWidthEntry
-	nil,                           // 12: demo.DemoData.WindowHeightEntry
-	nil,                           // 13: demo.DemoData.RecurrenceEntry
-	nil,                           // 14: demo.DemoData.ColorEntry
-	nil,                           // 15: demo.DemoData.OpportunityEntry
-	nil,                           // 16: demo.DemoData.PlaceEntry
+var file_proto_back_back_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_back_back_proto_goTypes = []any{
+	(*GetDemoDetailRequest)(nil),  // 0: back.GetDemoDetailRequest
+	(*GetDemoDetailResponse)(nil), // 1: back.GetDemoDetailResponse
+	(*DemoData)(nil),              // 2: back.DemoData
+	(*GetDemoListRequest)(nil),    // 3: back.GetDemoListRequest
+	(*GetDemoListResponse)(nil),   // 4: back.GetDemoListResponse
+	(*GetDemoListData)(nil),       // 5: back.GetDemoListData
+	nil,                           // 6: back.DemoData.TitleEntry
+	nil,                           // 7: back.DemoData.UsePictureEntry
+	nil,                           // 8: back.DemoData.ContentEntry
+	nil,                           // 9: back.DemoData.ImageEntry
+	nil,                           // 10: back.DemoData.OpenEntry
+	nil,                           // 11: back.DemoData.WindowWidthEntry
+	nil,                           // 12: back.DemoData.WindowHeightEntry
+	nil,                           // 13: back.DemoData.RecurrenceEntry
+	nil,                           // 14: back.DemoData.ColorEntry
+	nil,                           // 15: back.DemoData.OpportunityEntry
+	nil,                           // 16: back.DemoData.PlaceEntry
 }
-var file_proto_demo_proto_depIdxs = []int32{
-	2,  // 0: demo.GetDemoDetailResponse.data:type_name -> demo.DemoData
-	6,  // 1: demo.DemoData.title:type_name -> demo.DemoData.TitleEntry
-	7,  // 2: demo.DemoData.use_picture:type_name -> demo.DemoData.UsePictureEntry
-	8,  // 3: demo.DemoData.content:type_name -> demo.DemoData.ContentEntry
-	9,  // 4: demo.DemoData.image:type_name -> demo.DemoData.ImageEntry
-	10, // 5: demo.DemoData.open:type_name -> demo.DemoData.OpenEntry
-	11, // 6: demo.DemoData.window_width:type_name -> demo.DemoData.WindowWidthEntry
-	12, // 7: demo.DemoData.window_height:type_name -> demo.DemoData.WindowHeightEntry
-	13, // 8: demo.DemoData.recurrence:type_name -> demo.DemoData.RecurrenceEntry
-	14, // 9: demo.DemoData.color:type_name -> demo.DemoData.ColorEntry
-	15, // 10: demo.DemoData.opportunity:type_name -> demo.DemoData.OpportunityEntry
-	16, // 11: demo.DemoData.place:type_name -> demo.DemoData.PlaceEntry
-	5,  // 12: demo.GetDemoListResponse.data:type_name -> demo.GetDemoListData
-	0,  // 13: demo.demo.GetDemoDetail:input_type -> demo.GetDemoDetailRequest
-	3,  // 14: demo.demo.GetDemoList:input_type -> demo.GetDemoListRequest
-	1,  // 15: demo.demo.GetDemoDetail:output_type -> demo.GetDemoDetailResponse
-	4,  // 16: demo.demo.GetDemoList:output_type -> demo.GetDemoListResponse
+var file_proto_back_back_proto_depIdxs = []int32{
+	2,  // 0: back.GetDemoDetailResponse.data:type_name -> back.DemoData
+	6,  // 1: back.DemoData.title:type_name -> back.DemoData.TitleEntry
+	7,  // 2: back.DemoData.use_picture:type_name -> back.DemoData.UsePictureEntry
+	8,  // 3: back.DemoData.content:type_name -> back.DemoData.ContentEntry
+	9,  // 4: back.DemoData.image:type_name -> back.DemoData.ImageEntry
+	10, // 5: back.DemoData.open:type_name -> back.DemoData.OpenEntry
+	11, // 6: back.DemoData.window_width:type_name -> back.DemoData.WindowWidthEntry
+	12, // 7: back.DemoData.window_height:type_name -> back.DemoData.WindowHeightEntry
+	13, // 8: back.DemoData.recurrence:type_name -> back.DemoData.RecurrenceEntry
+	14, // 9: back.DemoData.color:type_name -> back.DemoData.ColorEntry
+	15, // 10: back.DemoData.opportunity:type_name -> back.DemoData.OpportunityEntry
+	16, // 11: back.DemoData.place:type_name -> back.DemoData.PlaceEntry
+	5,  // 12: back.GetDemoListResponse.data:type_name -> back.GetDemoListData
+	0,  // 13: back.Demo.GetDemoDetail:input_type -> back.GetDemoDetailRequest
+	3,  // 14: back.Demo.GetDemoList:input_type -> back.GetDemoListRequest
+	1,  // 15: back.Demo.GetDemoDetail:output_type -> back.GetDemoDetailResponse
+	4,  // 16: back.Demo.GetDemoList:output_type -> back.GetDemoListResponse
 	15, // [15:17] is the sub-list for method output_type
 	13, // [13:15] is the sub-list for method input_type
 	13, // [13:13] is the sub-list for extension type_name
@@ -503,26 +503,26 @@ var file_proto_demo_proto_depIdxs = []int32{
 	0,  // [0:13] is the sub-list for field type_name
 }
 
-func init() { file_proto_demo_proto_init() }
-func file_proto_demo_proto_init() {
-	if File_proto_demo_proto != nil {
+func init() { file_proto_back_back_proto_init() }
+func file_proto_back_back_proto_init() {
+	if File_proto_back_back_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_demo_proto_rawDesc), len(file_proto_demo_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_back_back_proto_rawDesc), len(file_proto_back_back_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_proto_demo_proto_goTypes,
-		DependencyIndexes: file_proto_demo_proto_depIdxs,
-		MessageInfos:      file_proto_demo_proto_msgTypes,
+		GoTypes:           file_proto_back_back_proto_goTypes,
+		DependencyIndexes: file_proto_back_back_proto_depIdxs,
+		MessageInfos:      file_proto_back_back_proto_msgTypes,
 	}.Build()
-	File_proto_demo_proto = out.File
-	file_proto_demo_proto_goTypes = nil
-	file_proto_demo_proto_depIdxs = nil
+	File_proto_back_back_proto = out.File
+	file_proto_back_back_proto_goTypes = nil
+	file_proto_back_back_proto_depIdxs = nil
 }

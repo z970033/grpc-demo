@@ -1,10 +1,10 @@
-package demologic
+package backdemologic
 
 import (
 	"context"
 
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/demo"
+	"grpc-demo/pb/back"
 
 	"github.com/zeromicro/go-zero/core/logc"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -27,7 +27,7 @@ func NewGetDemoDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Get
 }
 
 // GetDemoDetail 取得getdemo 詳情
-func (l *GetDemoDetailLogic) GetDemoDetail(in *demo.GetDemoDetailRequest) (*demo.GetDemoDetailResponse, error) {
+func (l *GetDemoDetailLogic) GetDemoDetail(in *back.GetDemoDetailRequest) (*back.GetDemoDetailResponse, error) {
 	// todo: add your logic here and delete this line
 	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
 	l.Infof("Request: %+v", in)
@@ -48,5 +48,5 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *demo.GetDemoDetailRequest) (*demo
 	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOTTERY_SHOW_EXPLAIN", replacements...)
 	// apperr.ResErrToPanic("自行輸入錯誤代碼", msg)
 
-	return &demo.GetDemoDetailResponse{}, nil
+	return &back.GetDemoDetailResponse{}, nil
 }

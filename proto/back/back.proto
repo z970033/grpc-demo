@@ -1,0 +1,53 @@
+// rpc直接套好統一回傳格式
+syntax = "proto3";
+
+package back; // ✅ proto package（建議與 RPC 服務同名）
+
+option go_package = "./pb/back"; // ✅ 指定 Go 套件路徑
+
+// 取得getdemo 詳細設定 - 帶入
+message GetDemoDetailRequest {
+  int64 tid = 1;
+}
+
+// 取得getdemo 詳細設定 - 主回傳
+message GetDemoDetailResponse {
+  repeated DemoData data = 4; // Data回傳
+}
+
+// 取得getdemo  詳細設定 - Data回傳
+message DemoData {
+  map<string, string> title = 1; // 直接 key: zh-tw/zh-cn/en
+  map<string, string> use_picture = 2;
+  map<string, string> content = 3;
+  map<string, string> image = 4;
+  map<string, string> open = 5;
+  map<string, string> window_width = 6;
+  map<string, string> window_height = 7;
+  map<string, string> recurrence = 8;
+  map<string, string> color = 9;
+  map<string, string> opportunity = 10;
+  map<string, string> place = 11;
+}
+
+// 取得getdemo 列表 - 帶入
+message GetDemoListRequest {}
+
+// 取得getdemo 列表 - 主回傳
+message GetDemoListResponse {
+  repeated GetDemoListData data = 4; // Data回傳
+}
+
+// 取得getdemo 列表 - Data回傳
+message GetDemoListData {
+  int64 tid = 1; // 編號
+  string title = 2; // 標題
+}
+
+service Demo {
+  // GetDemoDetail 取得getdemo 詳情
+  rpc GetDemoDetail(GetDemoDetailRequest) returns (GetDemoDetailResponse);
+
+  // GetDemoList 取得getdemo 列表
+  rpc GetDemoList(GetDemoListRequest) returns (GetDemoListResponse);
+}

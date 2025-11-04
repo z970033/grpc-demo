@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package common;
+option go_package="./pb/common";
+
+message Request {
+  string ping = 1;
+}
+
+message Response {
+  string pong = 1;
+}
+
+service Common {
+  // Ping 測試ping
+  rpc Ping(Request) returns(Response);
+}
