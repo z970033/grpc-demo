@@ -12,12 +12,12 @@ import (
 // GetDemoListLogic 負責處理對應業務邏輯。
 type GetDemoListLogic struct {
 	ctx    context.Context
-	svcCtx *svc.ServiceContext
+	svcCtx *svc.DemoServiceContext
 	logx.Logger
 }
 
 // NewGetDemoListLogic 建立並回傳 GetDemoListLogic 的實例。
-func NewGetDemoListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDemoListLogic {
+func NewGetDemoListLogic(ctx context.Context, svcCtx *svc.DemoServiceContext) *GetDemoListLogic {
 	return &GetDemoListLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,

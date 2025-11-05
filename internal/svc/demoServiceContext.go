@@ -13,8 +13,8 @@ import (
 )
 
 type (
-	// ServiceContext 定義服務的上下文結構
-	ServiceContext struct {
+	// DemoServiceContext 定義服務的上下文結構
+	DemoServiceContext struct {
 		Config       config.Config // 服務的設定資訊
 		DemoService  appInterace.DemoService
 		I18nLangTool *i18nlang.Tool // 提供給 logic 層的字典檔工具
@@ -35,7 +35,7 @@ type (
 // NewServiceContext 建立並回傳 ServiceContext 實例
 //
 //nolint:gocritic // go-zero 預設設計，安全可忽略 hugeParam
-func NewServiceContext(c config.Config) *ServiceContext {
+func NewDemoServiceContext(c config.Config) *DemoServiceContext {
 	// 建立bbCommon資料庫連線 & 包裝
 	bbCommonDBConn := sqlx.NewBaseMysqlConn(c.DataBase.BbCommonM).WithSlave(c.DataBase.BbCommonS)
 
@@ -66,7 +66,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 初始化 Service
 	demoService := application.NewDemoServier(demoRepo)
 
-	return &ServiceContext{
+	return &DemoServiceContext{
 		Config:       c,
 		DemoService:  demoService,
 		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具

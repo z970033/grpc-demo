@@ -27,7 +27,7 @@ func main() {
 
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
-	ctx := svc.NewServiceContext(c)
+	ctx := svc.NewDemoServiceContext(c)
 
 	// 設定統計報告上報器為 nil
 	// 意思是關閉 go-zero 的統計收集與上報功能

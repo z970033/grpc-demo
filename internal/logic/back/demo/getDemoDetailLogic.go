@@ -13,12 +13,12 @@ import (
 // GetDemoDetailLogic 負責處理對應業務邏輯。
 type GetDemoDetailLogic struct {
 	ctx    context.Context
-	svcCtx *svc.ServiceContext
+	svcCtx *svc.DemoServiceContext
 	logx.Logger
 }
 
 // NewGetDemoDetailLogic 建立並回傳 GetDemoDetailLogic 的實例。
-func NewGetDemoDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDemoDetailLogic {
+func NewGetDemoDetailLogic(ctx context.Context, svcCtx *svc.DemoServiceContext) *GetDemoDetailLogic {
 	return &GetDemoDetailLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,

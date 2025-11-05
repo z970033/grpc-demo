@@ -13,11 +13,11 @@ import (
 )
 
 type DemoServer struct {
-	svcCtx *svc.ServiceContext
+	svcCtx *svc.DemoServiceContext
 	back.UnimplementedDemoServer
 }
 
-func NewDemoServer(svcCtx *svc.ServiceContext) *DemoServer {
+func NewDemoServer(svcCtx *svc.DemoServiceContext) *DemoServer {
 	return &DemoServer{
 		svcCtx: svcCtx,
 	}
