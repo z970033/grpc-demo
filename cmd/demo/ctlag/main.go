@@ -7,9 +7,9 @@ import (
 
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/interceptor"
-	demoServer "grpc-demo/internal/server/back/demo"
+	demoServer "grpc-demo/internal/server/demo/ctlag"
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/back"
+	"grpc-demo/pb/demo/ctlag"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -26,7 +26,7 @@ func main() {
 	flag.Parse()
 
 	var c config.Config
-	conf.MustLoad(*configFile, &c)
+	conf.MustLoad(*configFile, &c, conf.UseEnv())
 	ctx := svc.NewDemoServiceContext(c)
 
 	// 設定統計報告上報器為 nil
@@ -37,7 +37,7 @@ func main() {
 	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		back.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))
+		ctlag.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)
