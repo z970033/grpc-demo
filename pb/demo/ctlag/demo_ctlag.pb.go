@@ -380,28 +380,28 @@ var File_proto_demo_demo_ctlag_proto protoreflect.FileDescriptor
 const file_proto_demo_demo_ctlag_proto_rawDesc = "" +
 	"\n" +
 	"\x1bproto/demo/demo_ctlag.proto\x12\n" +
-	"demo.ctlag\"(\n" +
+	"demo_ctlag\"(\n" +
 	"\x14GetDemoDetailRequest\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\"A\n" +
 	"\x15GetDemoDetailResponse\x12(\n" +
-	"\x04data\x18\x01 \x03(\v2\x14.demo.ctlag.DemoDataR\x04data\"\xe0\n" +
+	"\x04data\x18\x01 \x03(\v2\x14.demo_ctlag.DemoDataR\x04data\"\xe0\n" +
 	"\n" +
 	"\bDemoData\x125\n" +
-	"\x05title\x18\x01 \x03(\v2\x1f.demo.ctlag.DemoData.TitleEntryR\x05title\x12E\n" +
-	"\vuse_picture\x18\x02 \x03(\v2$.demo.ctlag.DemoData.UsePictureEntryR\n" +
+	"\x05title\x18\x01 \x03(\v2\x1f.demo_ctlag.DemoData.TitleEntryR\x05title\x12E\n" +
+	"\vuse_picture\x18\x02 \x03(\v2$.demo_ctlag.DemoData.UsePictureEntryR\n" +
 	"usePicture\x12;\n" +
-	"\acontent\x18\x03 \x03(\v2!.demo.ctlag.DemoData.ContentEntryR\acontent\x125\n" +
-	"\x05image\x18\x04 \x03(\v2\x1f.demo.ctlag.DemoData.ImageEntryR\x05image\x122\n" +
-	"\x04open\x18\x05 \x03(\v2\x1e.demo.ctlag.DemoData.OpenEntryR\x04open\x12H\n" +
-	"\fwindow_width\x18\x06 \x03(\v2%.demo.ctlag.DemoData.WindowWidthEntryR\vwindowWidth\x12K\n" +
-	"\rwindow_height\x18\a \x03(\v2&.demo.ctlag.DemoData.WindowHeightEntryR\fwindowHeight\x12D\n" +
+	"\acontent\x18\x03 \x03(\v2!.demo_ctlag.DemoData.ContentEntryR\acontent\x125\n" +
+	"\x05image\x18\x04 \x03(\v2\x1f.demo_ctlag.DemoData.ImageEntryR\x05image\x122\n" +
+	"\x04open\x18\x05 \x03(\v2\x1e.demo_ctlag.DemoData.OpenEntryR\x04open\x12H\n" +
+	"\fwindow_width\x18\x06 \x03(\v2%.demo_ctlag.DemoData.WindowWidthEntryR\vwindowWidth\x12K\n" +
+	"\rwindow_height\x18\a \x03(\v2&.demo_ctlag.DemoData.WindowHeightEntryR\fwindowHeight\x12D\n" +
 	"\n" +
-	"recurrence\x18\b \x03(\v2$.demo.ctlag.DemoData.RecurrenceEntryR\n" +
+	"recurrence\x18\b \x03(\v2$.demo_ctlag.DemoData.RecurrenceEntryR\n" +
 	"recurrence\x125\n" +
-	"\x05color\x18\t \x03(\v2\x1f.demo.ctlag.DemoData.ColorEntryR\x05color\x12G\n" +
+	"\x05color\x18\t \x03(\v2\x1f.demo_ctlag.DemoData.ColorEntryR\x05color\x12G\n" +
 	"\vopportunity\x18\n" +
-	" \x03(\v2%.demo.ctlag.DemoData.OpportunityEntryR\vopportunity\x125\n" +
-	"\x05place\x18\v \x03(\v2\x1f.demo.ctlag.DemoData.PlaceEntryR\x05place\x1a8\n" +
+	" \x03(\v2%.demo_ctlag.DemoData.OpportunityEntryR\vopportunity\x125\n" +
+	"\x05place\x18\v \x03(\v2\x1f.demo_ctlag.DemoData.PlaceEntryR\x05place\x1a8\n" +
 	"\n" +
 	"TitleEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -441,13 +441,13 @@ const file_proto_demo_demo_ctlag_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x14\n" +
 	"\x12GetDemoListRequest\"F\n" +
 	"\x13GetDemoListResponse\x12/\n" +
-	"\x04data\x18\x01 \x03(\v2\x1b.demo.ctlag.GetDemoListDataR\x04data\"9\n" +
+	"\x04data\x18\x01 \x03(\v2\x1b.demo_ctlag.GetDemoListDataR\x04data\"9\n" +
 	"\x0fGetDemoListData\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title2\xac\x01\n" +
 	"\x04Demo\x12T\n" +
-	"\rGetDemoDetail\x12 .demo.ctlag.GetDemoDetailRequest\x1a!.demo.ctlag.GetDemoDetailResponse\x12N\n" +
-	"\vGetDemoList\x12\x1e.demo.ctlag.GetDemoListRequest\x1a\x1f.demo.ctlag.GetDemoListResponseB\x11Z\x0f./pb/demo/ctlagb\x06proto3"
+	"\rGetDemoDetail\x12 .demo_ctlag.GetDemoDetailRequest\x1a!.demo_ctlag.GetDemoDetailResponse\x12N\n" +
+	"\vGetDemoList\x12\x1e.demo_ctlag.GetDemoListRequest\x1a\x1f.demo_ctlag.GetDemoListResponseB\x11Z\x0f./pb/demo/ctlagb\x06proto3"
 
 var (
 	file_proto_demo_demo_ctlag_proto_rawDescOnce sync.Once
@@ -463,42 +463,42 @@ func file_proto_demo_demo_ctlag_proto_rawDescGZIP() []byte {
 
 var file_proto_demo_demo_ctlag_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_proto_demo_demo_ctlag_proto_goTypes = []any{
-	(*GetDemoDetailRequest)(nil),  // 0: demo.ctlag.GetDemoDetailRequest
-	(*GetDemoDetailResponse)(nil), // 1: demo.ctlag.GetDemoDetailResponse
-	(*DemoData)(nil),              // 2: demo.ctlag.DemoData
-	(*GetDemoListRequest)(nil),    // 3: demo.ctlag.GetDemoListRequest
-	(*GetDemoListResponse)(nil),   // 4: demo.ctlag.GetDemoListResponse
-	(*GetDemoListData)(nil),       // 5: demo.ctlag.GetDemoListData
-	nil,                           // 6: demo.ctlag.DemoData.TitleEntry
-	nil,                           // 7: demo.ctlag.DemoData.UsePictureEntry
-	nil,                           // 8: demo.ctlag.DemoData.ContentEntry
-	nil,                           // 9: demo.ctlag.DemoData.ImageEntry
-	nil,                           // 10: demo.ctlag.DemoData.OpenEntry
-	nil,                           // 11: demo.ctlag.DemoData.WindowWidthEntry
-	nil,                           // 12: demo.ctlag.DemoData.WindowHeightEntry
-	nil,                           // 13: demo.ctlag.DemoData.RecurrenceEntry
-	nil,                           // 14: demo.ctlag.DemoData.ColorEntry
-	nil,                           // 15: demo.ctlag.DemoData.OpportunityEntry
-	nil,                           // 16: demo.ctlag.DemoData.PlaceEntry
+	(*GetDemoDetailRequest)(nil),  // 0: demo_ctlag.GetDemoDetailRequest
+	(*GetDemoDetailResponse)(nil), // 1: demo_ctlag.GetDemoDetailResponse
+	(*DemoData)(nil),              // 2: demo_ctlag.DemoData
+	(*GetDemoListRequest)(nil),    // 3: demo_ctlag.GetDemoListRequest
+	(*GetDemoListResponse)(nil),   // 4: demo_ctlag.GetDemoListResponse
+	(*GetDemoListData)(nil),       // 5: demo_ctlag.GetDemoListData
+	nil,                           // 6: demo_ctlag.DemoData.TitleEntry
+	nil,                           // 7: demo_ctlag.DemoData.UsePictureEntry
+	nil,                           // 8: demo_ctlag.DemoData.ContentEntry
+	nil,                           // 9: demo_ctlag.DemoData.ImageEntry
+	nil,                           // 10: demo_ctlag.DemoData.OpenEntry
+	nil,                           // 11: demo_ctlag.DemoData.WindowWidthEntry
+	nil,                           // 12: demo_ctlag.DemoData.WindowHeightEntry
+	nil,                           // 13: demo_ctlag.DemoData.RecurrenceEntry
+	nil,                           // 14: demo_ctlag.DemoData.ColorEntry
+	nil,                           // 15: demo_ctlag.DemoData.OpportunityEntry
+	nil,                           // 16: demo_ctlag.DemoData.PlaceEntry
 }
 var file_proto_demo_demo_ctlag_proto_depIdxs = []int32{
-	2,  // 0: demo.ctlag.GetDemoDetailResponse.data:type_name -> demo.ctlag.DemoData
-	6,  // 1: demo.ctlag.DemoData.title:type_name -> demo.ctlag.DemoData.TitleEntry
-	7,  // 2: demo.ctlag.DemoData.use_picture:type_name -> demo.ctlag.DemoData.UsePictureEntry
-	8,  // 3: demo.ctlag.DemoData.content:type_name -> demo.ctlag.DemoData.ContentEntry
-	9,  // 4: demo.ctlag.DemoData.image:type_name -> demo.ctlag.DemoData.ImageEntry
-	10, // 5: demo.ctlag.DemoData.open:type_name -> demo.ctlag.DemoData.OpenEntry
-	11, // 6: demo.ctlag.DemoData.window_width:type_name -> demo.ctlag.DemoData.WindowWidthEntry
-	12, // 7: demo.ctlag.DemoData.window_height:type_name -> demo.ctlag.DemoData.WindowHeightEntry
-	13, // 8: demo.ctlag.DemoData.recurrence:type_name -> demo.ctlag.DemoData.RecurrenceEntry
-	14, // 9: demo.ctlag.DemoData.color:type_name -> demo.ctlag.DemoData.ColorEntry
-	15, // 10: demo.ctlag.DemoData.opportunity:type_name -> demo.ctlag.DemoData.OpportunityEntry
-	16, // 11: demo.ctlag.DemoData.place:type_name -> demo.ctlag.DemoData.PlaceEntry
-	5,  // 12: demo.ctlag.GetDemoListResponse.data:type_name -> demo.ctlag.GetDemoListData
-	0,  // 13: demo.ctlag.Demo.GetDemoDetail:input_type -> demo.ctlag.GetDemoDetailRequest
-	3,  // 14: demo.ctlag.Demo.GetDemoList:input_type -> demo.ctlag.GetDemoListRequest
-	1,  // 15: demo.ctlag.Demo.GetDemoDetail:output_type -> demo.ctlag.GetDemoDetailResponse
-	4,  // 16: demo.ctlag.Demo.GetDemoList:output_type -> demo.ctlag.GetDemoListResponse
+	2,  // 0: demo_ctlag.GetDemoDetailResponse.data:type_name -> demo_ctlag.DemoData
+	6,  // 1: demo_ctlag.DemoData.title:type_name -> demo_ctlag.DemoData.TitleEntry
+	7,  // 2: demo_ctlag.DemoData.use_picture:type_name -> demo_ctlag.DemoData.UsePictureEntry
+	8,  // 3: demo_ctlag.DemoData.content:type_name -> demo_ctlag.DemoData.ContentEntry
+	9,  // 4: demo_ctlag.DemoData.image:type_name -> demo_ctlag.DemoData.ImageEntry
+	10, // 5: demo_ctlag.DemoData.open:type_name -> demo_ctlag.DemoData.OpenEntry
+	11, // 6: demo_ctlag.DemoData.window_width:type_name -> demo_ctlag.DemoData.WindowWidthEntry
+	12, // 7: demo_ctlag.DemoData.window_height:type_name -> demo_ctlag.DemoData.WindowHeightEntry
+	13, // 8: demo_ctlag.DemoData.recurrence:type_name -> demo_ctlag.DemoData.RecurrenceEntry
+	14, // 9: demo_ctlag.DemoData.color:type_name -> demo_ctlag.DemoData.ColorEntry
+	15, // 10: demo_ctlag.DemoData.opportunity:type_name -> demo_ctlag.DemoData.OpportunityEntry
+	16, // 11: demo_ctlag.DemoData.place:type_name -> demo_ctlag.DemoData.PlaceEntry
+	5,  // 12: demo_ctlag.GetDemoListResponse.data:type_name -> demo_ctlag.GetDemoListData
+	0,  // 13: demo_ctlag.Demo.GetDemoDetail:input_type -> demo_ctlag.GetDemoDetailRequest
+	3,  // 14: demo_ctlag.Demo.GetDemoList:input_type -> demo_ctlag.GetDemoListRequest
+	1,  // 15: demo_ctlag.Demo.GetDemoDetail:output_type -> demo_ctlag.GetDemoDetailResponse
+	4,  // 16: demo_ctlag.Demo.GetDemoList:output_type -> demo_ctlag.GetDemoListResponse
 	15, // [15:17] is the sub-list for method output_type
 	13, // [13:15] is the sub-list for method input_type
 	13, // [13:13] is the sub-list for extension type_name

@@ -23,8 +23,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Demo_GetDemoDetail_FullMethodName = "/demo.ctlag.Demo/GetDemoDetail"
-	Demo_GetDemoList_FullMethodName   = "/demo.ctlag.Demo/GetDemoList"
+	Demo_GetDemoDetail_FullMethodName = "/demo_ctlag.Demo/GetDemoDetail"
+	Demo_GetDemoList_FullMethodName   = "/demo_ctlag.Demo/GetDemoList"
 )
 
 // DemoClient is the client API for Demo service.
@@ -150,7 +150,7 @@ func _Demo_GetDemoList_Handler(srv interface{}, ctx context.Context, dec func(in
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var Demo_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "demo.ctlag.Demo",
+	ServiceName: "demo_ctlag.Demo",
 	HandlerType: (*DemoServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
