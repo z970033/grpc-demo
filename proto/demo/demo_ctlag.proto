@@ -14,7 +14,7 @@ message GetDemoDetailRequest {
 
 // 取得getdemo 詳細設定 - 主回傳
 message GetDemoDetailResponse {
-  repeated DemoData data = 4; // Data回傳
+  repeated DemoData data = 1; // Data回傳
 }
 
 // 取得getdemo  詳細設定 - Data回傳
@@ -37,7 +37,7 @@ message GetDemoListRequest {}
 
 // 取得getdemo 列表 - 主回傳
 message GetDemoListResponse {
-  repeated GetDemoListData data = 4; // Data回傳
+  repeated GetDemoListData data = 1; // Data回傳
 }
 
 // 取得getdemo 列表 - Data回傳
