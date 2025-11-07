@@ -25,7 +25,7 @@ var configFile = flag.String("f", "etc/demo.yaml", "the config file")
 func main() {
 	flag.Parse()
 
-	var c config.Config
+	var c config.DemoConfig
 	conf.MustLoad(*configFile, &c, conf.UseEnv())
 	ctx := svc.NewDemoServiceContext(c)
 

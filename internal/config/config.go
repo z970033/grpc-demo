@@ -7,8 +7,8 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 )
 
-// Config 定義 RPC 服務的設定結構
-type Config struct {
+// DemoConfig 定義 Demo RPC 服務的設定結構
+type DemoConfig struct {
 	// go-zero 的 RPC 伺服器設定
 	zrpc.RpcServerConf
 
