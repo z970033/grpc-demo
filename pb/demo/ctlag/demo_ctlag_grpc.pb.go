@@ -4,7 +4,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v6.33.0
-// source: proto/demo/ctlag.proto
+// source: proto/demo/demo_ctlag.proto
 
 package ctlag
 
@@ -21,8 +21,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Demo_GetDemoDetail_FullMethodName = "/ctlag.Demo/GetDemoDetail"
-	Demo_GetDemoList_FullMethodName   = "/ctlag.Demo/GetDemoList"
+	Demo_GetDemoDetail_FullMethodName = "/demo.ctlag.Demo/GetDemoDetail"
+	Demo_GetDemoList_FullMethodName   = "/demo.ctlag.Demo/GetDemoList"
 )
 
 // DemoClient is the client API for Demo service.
@@ -148,7 +148,7 @@ func _Demo_GetDemoList_Handler(srv interface{}, ctx context.Context, dec func(in
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var Demo_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "ctlag.Demo",
+	ServiceName: "demo.ctlag.Demo",
 	HandlerType: (*DemoServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -161,5 +161,5 @@ var Demo_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "proto/demo/ctlag.proto",
+	Metadata: "proto/demo/demo_ctlag.proto",
 }

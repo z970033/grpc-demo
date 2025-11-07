@@ -4,7 +4,7 @@
 // versions:
 // 	protoc-gen-go v1.36.7
 // 	protoc        v6.33.0
-// source: proto/demo/ctlag.proto
+// source: proto/demo/demo_ctlag.proto
 
 package ctlag
 
@@ -33,7 +33,7 @@ type GetDemoDetailRequest struct {
 
 func (x *GetDemoDetailRequest) Reset() {
 	*x = GetDemoDetailRequest{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[0]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -45,7 +45,7 @@ func (x *GetDemoDetailRequest) String() string {
 func (*GetDemoDetailRequest) ProtoMessage() {}
 
 func (x *GetDemoDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[0]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58,7 +58,7 @@ func (x *GetDemoDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoDetailRequest.ProtoReflect.Descriptor instead.
 func (*GetDemoDetailRequest) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{0}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetDemoDetailRequest) GetTid() int64 {
@@ -78,7 +78,7 @@ type GetDemoDetailResponse struct {
 
 func (x *GetDemoDetailResponse) Reset() {
 	*x = GetDemoDetailResponse{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[1]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -90,7 +90,7 @@ func (x *GetDemoDetailResponse) String() string {
 func (*GetDemoDetailResponse) ProtoMessage() {}
 
 func (x *GetDemoDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[1]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -103,7 +103,7 @@ func (x *GetDemoDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoDetailResponse.ProtoReflect.Descriptor instead.
 func (*GetDemoDetailResponse) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{1}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetDemoDetailResponse) GetData() []*DemoData {
@@ -133,7 +133,7 @@ type DemoData struct {
 
 func (x *DemoData) Reset() {
 	*x = DemoData{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[2]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -145,7 +145,7 @@ func (x *DemoData) String() string {
 func (*DemoData) ProtoMessage() {}
 
 func (x *DemoData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[2]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -158,7 +158,7 @@ func (x *DemoData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DemoData.ProtoReflect.Descriptor instead.
 func (*DemoData) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{2}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *DemoData) GetTitle() map[string]string {
@@ -247,7 +247,7 @@ type GetDemoListRequest struct {
 
 func (x *GetDemoListRequest) Reset() {
 	*x = GetDemoListRequest{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[3]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -259,7 +259,7 @@ func (x *GetDemoListRequest) String() string {
 func (*GetDemoListRequest) ProtoMessage() {}
 
 func (x *GetDemoListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[3]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -272,7 +272,7 @@ func (x *GetDemoListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListRequest.ProtoReflect.Descriptor instead.
 func (*GetDemoListRequest) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{3}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{3}
 }
 
 // 取得getdemo 列表 - 主回傳
@@ -285,7 +285,7 @@ type GetDemoListResponse struct {
 
 func (x *GetDemoListResponse) Reset() {
 	*x = GetDemoListResponse{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[4]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -297,7 +297,7 @@ func (x *GetDemoListResponse) String() string {
 func (*GetDemoListResponse) ProtoMessage() {}
 
 func (x *GetDemoListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[4]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -310,7 +310,7 @@ func (x *GetDemoListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListResponse.ProtoReflect.Descriptor instead.
 func (*GetDemoListResponse) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{4}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetDemoListResponse) GetData() []*GetDemoListData {
@@ -331,7 +331,7 @@ type GetDemoListData struct {
 
 func (x *GetDemoListData) Reset() {
 	*x = GetDemoListData{}
-	mi := &file_proto_demo_ctlag_proto_msgTypes[5]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -343,7 +343,7 @@ func (x *GetDemoListData) String() string {
 func (*GetDemoListData) ProtoMessage() {}
 
 func (x *GetDemoListData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_demo_ctlag_proto_msgTypes[5]
+	mi := &file_proto_demo_demo_ctlag_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -356,7 +356,7 @@ func (x *GetDemoListData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDemoListData.ProtoReflect.Descriptor instead.
 func (*GetDemoListData) Descriptor() ([]byte, []int) {
-	return file_proto_demo_ctlag_proto_rawDescGZIP(), []int{5}
+	return file_proto_demo_demo_ctlag_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetDemoListData) GetTid() int64 {
@@ -373,32 +373,33 @@ func (x *GetDemoListData) GetTitle() string {
 	return ""
 }
 
-var File_proto_demo_ctlag_proto protoreflect.FileDescriptor
+var File_proto_demo_demo_ctlag_proto protoreflect.FileDescriptor
 
-const file_proto_demo_ctlag_proto_rawDesc = "" +
+const file_proto_demo_demo_ctlag_proto_rawDesc = "" +
 	"\n" +
-	"\x16proto/demo/ctlag.proto\x12\x05ctlag\"(\n" +
+	"\x1bproto/demo/demo_ctlag.proto\x12\n" +
+	"demo.ctlag\"(\n" +
 	"\x14GetDemoDetailRequest\x12\x10\n" +
-	"\x03tid\x18\x01 \x01(\x03R\x03tid\"<\n" +
-	"\x15GetDemoDetailResponse\x12#\n" +
-	"\x04data\x18\x04 \x03(\v2\x0f.ctlag.DemoDataR\x04data\"\xa9\n" +
+	"\x03tid\x18\x01 \x01(\x03R\x03tid\"A\n" +
+	"\x15GetDemoDetailResponse\x12(\n" +
+	"\x04data\x18\x04 \x03(\v2\x14.demo.ctlag.DemoDataR\x04data\"\xe0\n" +
 	"\n" +
-	"\bDemoData\x120\n" +
-	"\x05title\x18\x01 \x03(\v2\x1a.ctlag.DemoData.TitleEntryR\x05title\x12@\n" +
-	"\vuse_picture\x18\x02 \x03(\v2\x1f.ctlag.DemoData.UsePictureEntryR\n" +
-	"usePicture\x126\n" +
-	"\acontent\x18\x03 \x03(\v2\x1c.ctlag.DemoData.ContentEntryR\acontent\x120\n" +
-	"\x05image\x18\x04 \x03(\v2\x1a.ctlag.DemoData.ImageEntryR\x05image\x12-\n" +
-	"\x04open\x18\x05 \x03(\v2\x19.ctlag.DemoData.OpenEntryR\x04open\x12C\n" +
-	"\fwindow_width\x18\x06 \x03(\v2 .ctlag.DemoData.WindowWidthEntryR\vwindowWidth\x12F\n" +
-	"\rwindow_height\x18\a \x03(\v2!.ctlag.DemoData.WindowHeightEntryR\fwindowHeight\x12?\n" +
+	"\bDemoData\x125\n" +
+	"\x05title\x18\x01 \x03(\v2\x1f.demo.ctlag.DemoData.TitleEntryR\x05title\x12E\n" +
+	"\vuse_picture\x18\x02 \x03(\v2$.demo.ctlag.DemoData.UsePictureEntryR\n" +
+	"usePicture\x12;\n" +
+	"\acontent\x18\x03 \x03(\v2!.demo.ctlag.DemoData.ContentEntryR\acontent\x125\n" +
+	"\x05image\x18\x04 \x03(\v2\x1f.demo.ctlag.DemoData.ImageEntryR\x05image\x122\n" +
+	"\x04open\x18\x05 \x03(\v2\x1e.demo.ctlag.DemoData.OpenEntryR\x04open\x12H\n" +
+	"\fwindow_width\x18\x06 \x03(\v2%.demo.ctlag.DemoData.WindowWidthEntryR\vwindowWidth\x12K\n" +
+	"\rwindow_height\x18\a \x03(\v2&.demo.ctlag.DemoData.WindowHeightEntryR\fwindowHeight\x12D\n" +
 	"\n" +
-	"recurrence\x18\b \x03(\v2\x1f.ctlag.DemoData.RecurrenceEntryR\n" +
-	"recurrence\x120\n" +
-	"\x05color\x18\t \x03(\v2\x1a.ctlag.DemoData.ColorEntryR\x05color\x12B\n" +
+	"recurrence\x18\b \x03(\v2$.demo.ctlag.DemoData.RecurrenceEntryR\n" +
+	"recurrence\x125\n" +
+	"\x05color\x18\t \x03(\v2\x1f.demo.ctlag.DemoData.ColorEntryR\x05color\x12G\n" +
 	"\vopportunity\x18\n" +
-	" \x03(\v2 .ctlag.DemoData.OpportunityEntryR\vopportunity\x120\n" +
-	"\x05place\x18\v \x03(\v2\x1a.ctlag.DemoData.PlaceEntryR\x05place\x1a8\n" +
+	" \x03(\v2%.demo.ctlag.DemoData.OpportunityEntryR\vopportunity\x125\n" +
+	"\x05place\x18\v \x03(\v2\x1f.demo.ctlag.DemoData.PlaceEntryR\x05place\x1a8\n" +
 	"\n" +
 	"TitleEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -436,66 +437,66 @@ const file_proto_demo_ctlag_proto_rawDesc = "" +
 	"PlaceEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x14\n" +
-	"\x12GetDemoListRequest\"A\n" +
-	"\x13GetDemoListResponse\x12*\n" +
-	"\x04data\x18\x04 \x03(\v2\x16.ctlag.GetDemoListDataR\x04data\"9\n" +
+	"\x12GetDemoListRequest\"F\n" +
+	"\x13GetDemoListResponse\x12/\n" +
+	"\x04data\x18\x04 \x03(\v2\x1b.demo.ctlag.GetDemoListDataR\x04data\"9\n" +
 	"\x0fGetDemoListData\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title2\x98\x01\n" +
-	"\x04Demo\x12J\n" +
-	"\rGetDemoDetail\x12\x1b.ctlag.GetDemoDetailRequest\x1a\x1c.ctlag.GetDemoDetailResponse\x12D\n" +
-	"\vGetDemoList\x12\x19.ctlag.GetDemoListRequest\x1a\x1a.ctlag.GetDemoListResponseB\x11Z\x0f./pb/demo/ctlagb\x06proto3"
+	"\x05title\x18\x02 \x01(\tR\x05title2\xac\x01\n" +
+	"\x04Demo\x12T\n" +
+	"\rGetDemoDetail\x12 .demo.ctlag.GetDemoDetailRequest\x1a!.demo.ctlag.GetDemoDetailResponse\x12N\n" +
+	"\vGetDemoList\x12\x1e.demo.ctlag.GetDemoListRequest\x1a\x1f.demo.ctlag.GetDemoListResponseB\x11Z\x0f./pb/demo/ctlagb\x06proto3"
 
 var (
-	file_proto_demo_ctlag_proto_rawDescOnce sync.Once
-	file_proto_demo_ctlag_proto_rawDescData []byte
+	file_proto_demo_demo_ctlag_proto_rawDescOnce sync.Once
+	file_proto_demo_demo_ctlag_proto_rawDescData []byte
 )
 
-func file_proto_demo_ctlag_proto_rawDescGZIP() []byte {
-	file_proto_demo_ctlag_proto_rawDescOnce.Do(func() {
-		file_proto_demo_ctlag_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_demo_ctlag_proto_rawDesc), len(file_proto_demo_ctlag_proto_rawDesc)))
+func file_proto_demo_demo_ctlag_proto_rawDescGZIP() []byte {
+	file_proto_demo_demo_ctlag_proto_rawDescOnce.Do(func() {
+		file_proto_demo_demo_ctlag_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_demo_demo_ctlag_proto_rawDesc), len(file_proto_demo_demo_ctlag_proto_rawDesc)))
 	})
-	return file_proto_demo_ctlag_proto_rawDescData
+	return file_proto_demo_demo_ctlag_proto_rawDescData
 }
 
-var file_proto_demo_ctlag_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
-var file_proto_demo_ctlag_proto_goTypes = []any{
-	(*GetDemoDetailRequest)(nil),  // 0: ctlag.GetDemoDetailRequest
-	(*GetDemoDetailResponse)(nil), // 1: ctlag.GetDemoDetailResponse
-	(*DemoData)(nil),              // 2: ctlag.DemoData
-	(*GetDemoListRequest)(nil),    // 3: ctlag.GetDemoListRequest
-	(*GetDemoListResponse)(nil),   // 4: ctlag.GetDemoListResponse
-	(*GetDemoListData)(nil),       // 5: ctlag.GetDemoListData
-	nil,                           // 6: ctlag.DemoData.TitleEntry
-	nil,                           // 7: ctlag.DemoData.UsePictureEntry
-	nil,                           // 8: ctlag.DemoData.ContentEntry
-	nil,                           // 9: ctlag.DemoData.ImageEntry
-	nil,                           // 10: ctlag.DemoData.OpenEntry
-	nil,                           // 11: ctlag.DemoData.WindowWidthEntry
-	nil,                           // 12: ctlag.DemoData.WindowHeightEntry
-	nil,                           // 13: ctlag.DemoData.RecurrenceEntry
-	nil,                           // 14: ctlag.DemoData.ColorEntry
-	nil,                           // 15: ctlag.DemoData.OpportunityEntry
-	nil,                           // 16: ctlag.DemoData.PlaceEntry
+var file_proto_demo_demo_ctlag_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_demo_demo_ctlag_proto_goTypes = []any{
+	(*GetDemoDetailRequest)(nil),  // 0: demo.ctlag.GetDemoDetailRequest
+	(*GetDemoDetailResponse)(nil), // 1: demo.ctlag.GetDemoDetailResponse
+	(*DemoData)(nil),              // 2: demo.ctlag.DemoData
+	(*GetDemoListRequest)(nil),    // 3: demo.ctlag.GetDemoListRequest
+	(*GetDemoListResponse)(nil),   // 4: demo.ctlag.GetDemoListResponse
+	(*GetDemoListData)(nil),       // 5: demo.ctlag.GetDemoListData
+	nil,                           // 6: demo.ctlag.DemoData.TitleEntry
+	nil,                           // 7: demo.ctlag.DemoData.UsePictureEntry
+	nil,                           // 8: demo.ctlag.DemoData.ContentEntry
+	nil,                           // 9: demo.ctlag.DemoData.ImageEntry
+	nil,                           // 10: demo.ctlag.DemoData.OpenEntry
+	nil,                           // 11: demo.ctlag.DemoData.WindowWidthEntry
+	nil,                           // 12: demo.ctlag.DemoData.WindowHeightEntry
+	nil,                           // 13: demo.ctlag.DemoData.RecurrenceEntry
+	nil,                           // 14: demo.ctlag.DemoData.ColorEntry
+	nil,                           // 15: demo.ctlag.DemoData.OpportunityEntry
+	nil,                           // 16: demo.ctlag.DemoData.PlaceEntry
 }
-var file_proto_demo_ctlag_proto_depIdxs = []int32{
-	2,  // 0: ctlag.GetDemoDetailResponse.data:type_name -> ctlag.DemoData
-	6,  // 1: ctlag.DemoData.title:type_name -> ctlag.DemoData.TitleEntry
-	7,  // 2: ctlag.DemoData.use_picture:type_name -> ctlag.DemoData.UsePictureEntry
-	8,  // 3: ctlag.DemoData.content:type_name -> ctlag.DemoData.ContentEntry
-	9,  // 4: ctlag.DemoData.image:type_name -> ctlag.DemoData.ImageEntry
-	10, // 5: ctlag.DemoData.open:type_name -> ctlag.DemoData.OpenEntry
-	11, // 6: ctlag.DemoData.window_width:type_name -> ctlag.DemoData.WindowWidthEntry
-	12, // 7: ctlag.DemoData.window_height:type_name -> ctlag.DemoData.WindowHeightEntry
-	13, // 8: ctlag.DemoData.recurrence:type_name -> ctlag.DemoData.RecurrenceEntry
-	14, // 9: ctlag.DemoData.color:type_name -> ctlag.DemoData.ColorEntry
-	15, // 10: ctlag.DemoData.opportunity:type_name -> ctlag.DemoData.OpportunityEntry
-	16, // 11: ctlag.DemoData.place:type_name -> ctlag.DemoData.PlaceEntry
-	5,  // 12: ctlag.GetDemoListResponse.data:type_name -> ctlag.GetDemoListData
-	0,  // 13: ctlag.Demo.GetDemoDetail:input_type -> ctlag.GetDemoDetailRequest
-	3,  // 14: ctlag.Demo.GetDemoList:input_type -> ctlag.GetDemoListRequest
-	1,  // 15: ctlag.Demo.GetDemoDetail:output_type -> ctlag.GetDemoDetailResponse
-	4,  // 16: ctlag.Demo.GetDemoList:output_type -> ctlag.GetDemoListResponse
+var file_proto_demo_demo_ctlag_proto_depIdxs = []int32{
+	2,  // 0: demo.ctlag.GetDemoDetailResponse.data:type_name -> demo.ctlag.DemoData
+	6,  // 1: demo.ctlag.DemoData.title:type_name -> demo.ctlag.DemoData.TitleEntry
+	7,  // 2: demo.ctlag.DemoData.use_picture:type_name -> demo.ctlag.DemoData.UsePictureEntry
+	8,  // 3: demo.ctlag.DemoData.content:type_name -> demo.ctlag.DemoData.ContentEntry
+	9,  // 4: demo.ctlag.DemoData.image:type_name -> demo.ctlag.DemoData.ImageEntry
+	10, // 5: demo.ctlag.DemoData.open:type_name -> demo.ctlag.DemoData.OpenEntry
+	11, // 6: demo.ctlag.DemoData.window_width:type_name -> demo.ctlag.DemoData.WindowWidthEntry
+	12, // 7: demo.ctlag.DemoData.window_height:type_name -> demo.ctlag.DemoData.WindowHeightEntry
+	13, // 8: demo.ctlag.DemoData.recurrence:type_name -> demo.ctlag.DemoData.RecurrenceEntry
+	14, // 9: demo.ctlag.DemoData.color:type_name -> demo.ctlag.DemoData.ColorEntry
+	15, // 10: demo.ctlag.DemoData.opportunity:type_name -> demo.ctlag.DemoData.OpportunityEntry
+	16, // 11: demo.ctlag.DemoData.place:type_name -> demo.ctlag.DemoData.PlaceEntry
+	5,  // 12: demo.ctlag.GetDemoListResponse.data:type_name -> demo.ctlag.GetDemoListData
+	0,  // 13: demo.ctlag.Demo.GetDemoDetail:input_type -> demo.ctlag.GetDemoDetailRequest
+	3,  // 14: demo.ctlag.Demo.GetDemoList:input_type -> demo.ctlag.GetDemoListRequest
+	1,  // 15: demo.ctlag.Demo.GetDemoDetail:output_type -> demo.ctlag.GetDemoDetailResponse
+	4,  // 16: demo.ctlag.Demo.GetDemoList:output_type -> demo.ctlag.GetDemoListResponse
 	15, // [15:17] is the sub-list for method output_type
 	13, // [13:15] is the sub-list for method input_type
 	13, // [13:13] is the sub-list for extension type_name
@@ -503,26 +504,26 @@ var file_proto_demo_ctlag_proto_depIdxs = []int32{
 	0,  // [0:13] is the sub-list for field type_name
 }
 
-func init() { file_proto_demo_ctlag_proto_init() }
-func file_proto_demo_ctlag_proto_init() {
-	if File_proto_demo_ctlag_proto != nil {
+func init() { file_proto_demo_demo_ctlag_proto_init() }
+func file_proto_demo_demo_ctlag_proto_init() {
+	if File_proto_demo_demo_ctlag_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_demo_ctlag_proto_rawDesc), len(file_proto_demo_ctlag_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_demo_demo_ctlag_proto_rawDesc), len(file_proto_demo_demo_ctlag_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_proto_demo_ctlag_proto_goTypes,
-		DependencyIndexes: file_proto_demo_ctlag_proto_depIdxs,
-		MessageInfos:      file_proto_demo_ctlag_proto_msgTypes,
+		GoTypes:           file_proto_demo_demo_ctlag_proto_goTypes,
+		DependencyIndexes: file_proto_demo_demo_ctlag_proto_depIdxs,
+		MessageInfos:      file_proto_demo_demo_ctlag_proto_msgTypes,
 	}.Build()
-	File_proto_demo_ctlag_proto = out.File
-	file_proto_demo_ctlag_proto_goTypes = nil
-	file_proto_demo_ctlag_proto_depIdxs = nil
+	File_proto_demo_demo_ctlag_proto = out.File
+	file_proto_demo_demo_ctlag_proto_goTypes = nil
+	file_proto_demo_demo_ctlag_proto_depIdxs = nil
 }

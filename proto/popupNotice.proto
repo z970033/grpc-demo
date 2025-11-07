@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package popupNotice;
+
+option go_package = "./pb/popupNotice";
+
+// 取列表/建立的請求參數
+message ListRequest {
+  int32 hall_id = 1; // 廳主編號，必填
+  string start_time = 2; // 開始時間 (格式：YYYY-MM-DD HH:mm:ss)
+  string end_time = 3; // 結束時間 (格式：YYYY-MM-DD HH:mm:ss)
+  int32 id = 4; // 編號，可選
+  string keyword = 5; // 關鍵字
+  int32 display_type = 6; // 顯示類別
+  int32 device = 7; // 顯示裝置
+  int32 recipient_type = 8; // 收件人類別
+  string recipient_detail = 9; // 收件人詳細內容
+}
+
+// 取列表回傳參數
+message ListParam {
+  int32 id = 1; // 編號
+  int32 status = 2; // 狀態
+  string content = 3; // 內容
+  string start_time = 4; // 開始時間
+  string end_time = 5; // 結束時間
+  int32 recipient_type = 6; // 收件人類別
+  int32 display_type = 7; // 顯示類別
+  int32 device = 8; // 顯示裝置
+}
+
+// 定義實際回傳 data
+message ListResponse {
+  repeated ListParam data = 1; // 通知列表
+}
+
+// 定義彈跳通知 gRPC Service
+service PopupNoticeService {
+  rpc List(ListRequest) returns (ListResponse);
+}

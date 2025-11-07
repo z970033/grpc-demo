@@ -1,7 +1,7 @@
 // rpc直接套好統一回傳格式
 syntax = "proto3";
 
-package ctlag; // ✅ proto package（建議與 RPC 服務同名）
+package demo.ctlag; // ✅ proto package（建議與 RPC 服務同名）
 
 option go_package = "./pb/demo/ctlag"; // ✅ 指定 Go 套件路徑
 
