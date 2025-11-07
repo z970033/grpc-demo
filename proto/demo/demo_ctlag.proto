@@ -1,3 +1,5 @@
+// Version:0
+
 // rpc直接套好統一回傳格式
 syntax = "proto3";
 
