@@ -7,7 +7,7 @@ import (
 
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/interceptor"
-	demoServer "grpc-demo/internal/server/demo/ctlag"
+	demoserviceServer "grpc-demo/internal/server/demoservice/ctlag"
 	"grpc-demo/internal/svc"
 	"grpc-demo/pb/demo/ctlag"
 
@@ -37,7 +37,7 @@ func main() {
 	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		ctlag.RegisterDemoServer(grpcServer, demoServer.NewDemoServer(ctx))
+		ctlag.RegisterDemoServiceServer(grpcServer, demoserviceServer.NewDemoServiceServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)

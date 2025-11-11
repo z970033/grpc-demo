@@ -444,8 +444,8 @@ const file_proto_demo_demo_ctlag_proto_rawDesc = "" +
 	"\x04data\x18\x01 \x03(\v2\x1b.demo_ctlag.GetDemoListDataR\x04data\"9\n" +
 	"\x0fGetDemoListData\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\x03R\x03tid\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title2\xac\x01\n" +
-	"\x04Demo\x12T\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title2\xb3\x01\n" +
+	"\vDemoService\x12T\n" +
 	"\rGetDemoDetail\x12 .demo_ctlag.GetDemoDetailRequest\x1a!.demo_ctlag.GetDemoDetailResponse\x12N\n" +
 	"\vGetDemoList\x12\x1e.demo_ctlag.GetDemoListRequest\x1a\x1f.demo_ctlag.GetDemoListResponseB\x11Z\x0f./pb/demo/ctlagb\x06proto3"
 
@@ -495,10 +495,10 @@ var file_proto_demo_demo_ctlag_proto_depIdxs = []int32{
 	15, // 10: demo_ctlag.DemoData.opportunity:type_name -> demo_ctlag.DemoData.OpportunityEntry
 	16, // 11: demo_ctlag.DemoData.place:type_name -> demo_ctlag.DemoData.PlaceEntry
 	5,  // 12: demo_ctlag.GetDemoListResponse.data:type_name -> demo_ctlag.GetDemoListData
-	0,  // 13: demo_ctlag.Demo.GetDemoDetail:input_type -> demo_ctlag.GetDemoDetailRequest
-	3,  // 14: demo_ctlag.Demo.GetDemoList:input_type -> demo_ctlag.GetDemoListRequest
-	1,  // 15: demo_ctlag.Demo.GetDemoDetail:output_type -> demo_ctlag.GetDemoDetailResponse
-	4,  // 16: demo_ctlag.Demo.GetDemoList:output_type -> demo_ctlag.GetDemoListResponse
+	0,  // 13: demo_ctlag.DemoService.GetDemoDetail:input_type -> demo_ctlag.GetDemoDetailRequest
+	3,  // 14: demo_ctlag.DemoService.GetDemoList:input_type -> demo_ctlag.GetDemoListRequest
+	1,  // 15: demo_ctlag.DemoService.GetDemoDetail:output_type -> demo_ctlag.GetDemoDetailResponse
+	4,  // 16: demo_ctlag.DemoService.GetDemoList:output_type -> demo_ctlag.GetDemoListResponse
 	15, // [15:17] is the sub-list for method output_type
 	13, // [13:15] is the sub-list for method input_type
 	13, // [13:13] is the sub-list for extension type_name

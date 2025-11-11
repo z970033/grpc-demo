@@ -46,7 +46,7 @@ message GetDemoListData {
   string title = 2; // 標題
 }
 
-service Demo {
+service DemoService {
   // GetDemoDetail 取得getdemo 詳情
   rpc GetDemoDetail(GetDemoDetailRequest) returns (GetDemoDetailResponse);
 

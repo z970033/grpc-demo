@@ -1,0 +1,9 @@
+version: v1
+name: buf.build/cms/protos
+
+# 忽略特定 lint 規則
+lint:
+  except:
+    - PACKAGE_DIRECTORY_MATCH    # 忽略 package 與資料夾對應規則
+    - PACKAGE_VERSION_SUFFIX     # 忽略 package 必須加版本後綴規則
+

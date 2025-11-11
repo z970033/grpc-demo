@@ -23,143 +23,143 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Demo_GetDemoDetail_FullMethodName = "/demo_ctlag.Demo/GetDemoDetail"
-	Demo_GetDemoList_FullMethodName   = "/demo_ctlag.Demo/GetDemoList"
+	DemoService_GetDemoDetail_FullMethodName = "/demo_ctlag.DemoService/GetDemoDetail"
+	DemoService_GetDemoList_FullMethodName   = "/demo_ctlag.DemoService/GetDemoList"
 )
 
-// DemoClient is the client API for Demo service.
+// DemoServiceClient is the client API for DemoService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type DemoClient interface {
+type DemoServiceClient interface {
 	// GetDemoDetail 取得getdemo 詳情
 	GetDemoDetail(ctx context.Context, in *GetDemoDetailRequest, opts ...grpc.CallOption) (*GetDemoDetailResponse, error)
 	// GetDemoList 取得getdemo 列表
 	GetDemoList(ctx context.Context, in *GetDemoListRequest, opts ...grpc.CallOption) (*GetDemoListResponse, error)
 }
 
-type demoClient struct {
+type demoServiceClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewDemoClient(cc grpc.ClientConnInterface) DemoClient {
-	return &demoClient{cc}
+func NewDemoServiceClient(cc grpc.ClientConnInterface) DemoServiceClient {
+	return &demoServiceClient{cc}
 }
 
-func (c *demoClient) GetDemoDetail(ctx context.Context, in *GetDemoDetailRequest, opts ...grpc.CallOption) (*GetDemoDetailResponse, error) {
+func (c *demoServiceClient) GetDemoDetail(ctx context.Context, in *GetDemoDetailRequest, opts ...grpc.CallOption) (*GetDemoDetailResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetDemoDetailResponse)
-	err := c.cc.Invoke(ctx, Demo_GetDemoDetail_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, DemoService_GetDemoDetail_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *demoClient) GetDemoList(ctx context.Context, in *GetDemoListRequest, opts ...grpc.CallOption) (*GetDemoListResponse, error) {
+func (c *demoServiceClient) GetDemoList(ctx context.Context, in *GetDemoListRequest, opts ...grpc.CallOption) (*GetDemoListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetDemoListResponse)
-	err := c.cc.Invoke(ctx, Demo_GetDemoList_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, DemoService_GetDemoList_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// DemoServer is the server API for Demo service.
-// All implementations must embed UnimplementedDemoServer
+// DemoServiceServer is the server API for DemoService service.
+// All implementations must embed UnimplementedDemoServiceServer
 // for forward compatibility.
-type DemoServer interface {
+type DemoServiceServer interface {
 	// GetDemoDetail 取得getdemo 詳情
 	GetDemoDetail(context.Context, *GetDemoDetailRequest) (*GetDemoDetailResponse, error)
 	// GetDemoList 取得getdemo 列表
 	GetDemoList(context.Context, *GetDemoListRequest) (*GetDemoListResponse, error)
-	mustEmbedUnimplementedDemoServer()
+	mustEmbedUnimplementedDemoServiceServer()
 }
 
-// UnimplementedDemoServer must be embedded to have
+// UnimplementedDemoServiceServer must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedDemoServer struct{}
+type UnimplementedDemoServiceServer struct{}
 
-func (UnimplementedDemoServer) GetDemoDetail(context.Context, *GetDemoDetailRequest) (*GetDemoDetailResponse, error) {
+func (UnimplementedDemoServiceServer) GetDemoDetail(context.Context, *GetDemoDetailRequest) (*GetDemoDetailResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDemoDetail not implemented")
 }
-func (UnimplementedDemoServer) GetDemoList(context.Context, *GetDemoListRequest) (*GetDemoListResponse, error) {
+func (UnimplementedDemoServiceServer) GetDemoList(context.Context, *GetDemoListRequest) (*GetDemoListResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDemoList not implemented")
 }
-func (UnimplementedDemoServer) mustEmbedUnimplementedDemoServer() {}
-func (UnimplementedDemoServer) testEmbeddedByValue()              {}
+func (UnimplementedDemoServiceServer) mustEmbedUnimplementedDemoServiceServer() {}
+func (UnimplementedDemoServiceServer) testEmbeddedByValue()                     {}
 
-// UnsafeDemoServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to DemoServer will
+// UnsafeDemoServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to DemoServiceServer will
 // result in compilation errors.
-type UnsafeDemoServer interface {
-	mustEmbedUnimplementedDemoServer()
+type UnsafeDemoServiceServer interface {
+	mustEmbedUnimplementedDemoServiceServer()
 }
 
-func RegisterDemoServer(s grpc.ServiceRegistrar, srv DemoServer) {
-	// If the following call pancis, it indicates UnimplementedDemoServer was
+func RegisterDemoServiceServer(s grpc.ServiceRegistrar, srv DemoServiceServer) {
+	// If the following call pancis, it indicates UnimplementedDemoServiceServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&Demo_ServiceDesc, srv)
+	s.RegisterService(&DemoService_ServiceDesc, srv)
 }
 
-func _Demo_GetDemoDetail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _DemoService_GetDemoDetail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetDemoDetailRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(DemoServer).GetDemoDetail(ctx, in)
+		return srv.(DemoServiceServer).GetDemoDetail(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Demo_GetDemoDetail_FullMethodName,
+		FullMethod: DemoService_GetDemoDetail_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DemoServer).GetDemoDetail(ctx, req.(*GetDemoDetailRequest))
+		return srv.(DemoServiceServer).GetDemoDetail(ctx, req.(*GetDemoDetailRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Demo_GetDemoList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _DemoService_GetDemoList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetDemoListRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(DemoServer).GetDemoList(ctx, in)
+		return srv.(DemoServiceServer).GetDemoList(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Demo_GetDemoList_FullMethodName,
+		FullMethod: DemoService_GetDemoList_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DemoServer).GetDemoList(ctx, req.(*GetDemoListRequest))
+		return srv.(DemoServiceServer).GetDemoList(ctx, req.(*GetDemoListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// Demo_ServiceDesc is the grpc.ServiceDesc for Demo service.
+// DemoService_ServiceDesc is the grpc.ServiceDesc for DemoService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var Demo_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "demo_ctlag.Demo",
-	HandlerType: (*DemoServer)(nil),
+var DemoService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "demo_ctlag.DemoService",
+	HandlerType: (*DemoServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
 			MethodName: "GetDemoDetail",
-			Handler:    _Demo_GetDemoDetail_Handler,
+			Handler:    _DemoService_GetDemoDetail_Handler,
 		},
 		{
 			MethodName: "GetDemoList",
-			Handler:    _Demo_GetDemoList_Handler,
+			Handler:    _DemoService_GetDemoList_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

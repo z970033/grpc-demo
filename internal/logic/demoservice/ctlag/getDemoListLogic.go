@@ -1,4 +1,4 @@
-package ctlagdemologic
+package ctlagdemoservicelogic
 
 import (
 	"context"
