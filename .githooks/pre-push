@@ -70,6 +70,7 @@ if [ $? -ne 0 ]; then
     echo "❌ buf lint 發現問題，請修正後再推送！"
     exit 1
 fi
+printf "${GREEN}✅ buf lint 檢查通過！${NC}\n\n"
 
 # --- 執行 lint ---
 printf "${YELLOW}🚦 GolangCI-Lint 檢查中... (branch: %s)${NC}\n" "$branchName"
