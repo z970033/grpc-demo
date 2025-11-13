@@ -1,5 +1,42 @@
 #!/bin/sh
 
+RED="\033[1;31m"
+YELLOW="\033[1;33m"
+GREEN="\033[1;32m"
+NC="\033[0m"
+
+# 只列出 staged 的 proto 檔案
+staged_protos=$(git diff --cached --name-only -- '*.proto')
+
+if [ -z "$staged_protos" ]; then
+    exit 0
+fi
+
+blocked=false
+
+for file in $staged_protos; do
+    if [ ! -f "$file" ]; then
+        # 被刪除的檔案忽略
+        continue
+    fi
+
+    # 本地 staged 的第一行
+    local_version=$(git show :$file | head -n 1)
+
+    # 遠端 originmain branch 的第一行
+    remote_version=$(git show origin/originmain:$file 2>/dev/null | head -n 1 || echo "")
+
+    if [ "$local_version" = "$remote_version" ]; then
+        printf "${RED}❌ ${file} staged 版本與遠端相同，請更新 Version 才能 commit${NC}\n"
+        blocked=true
+    fi
+done
+
+if [ "$blocked" = true ]; then
+    printf "${YELLOW}請確保所有 .proto 檔案 Version 已更新再 commit${NC}\n"
+    exit 1
+fi
+
 has_errors=0
 
 # 獲取git暫存的所有go代碼
