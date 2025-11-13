@@ -1,0 +1,243 @@
+.PHONY: proto grpc model help
+
+# === 設定區 ===
+serve ?=
+endPoint ?=
+protoPath ?=
+remote = ssh://git@swissknife.vip:2224/pd/cms/go-zero-template.git
+
+# 自動轉換：PascalCase → snake_case
+# 例如：DemoTest → demo_test
+serve_snake := $(shell echo $(serve) | sed 's/\([A-Z]\)/_\1/g' | tr 'A-Z' 'a-z' | sed 's/^_//')
+
+# 將變數 $(serve) 的值轉成全部小寫
+# 例如：MyService -> myservice
+serve_lower := $$(printf "%s" "$(serve)" | awk '{print tolower($$0)}')
+
+# 將變數 $(serve) 的值轉成小駝峰形式
+# 具體做法：將第一個字母轉成小寫，其餘保持原樣
+# 例如：MyService -> myService
+serve_camel := $$(printf "%s" "$(serve)" | awk '{printf tolower(substr($$0,1,1)) substr($$0,2)}')
+
+# proto 相關設定
+proto_root := proto/$(serve_lower)
+proto_name := $(serve_snake)_$(endPoint).proto
+# 生成 Service 名稱，第一個字母大寫
+old_service_name := $$(printf "%s" "$(serve_snake)_$(endPoint)" | awk '{printf toupper(substr($$0,1,1)) substr($$0,2)}')
+
+# === 指令區 ===
+# 檢查參數共用邏輯
+define CHECK_PARAMS
+	@if [ -z "$(serve)" ]; then \
+		echo "❌ 請加上 serve 參數，例如：make $(1) serve=Demo endPoint=mem"; \
+		exit 1; \
+	fi
+	@if ! echo "$(serve)" | grep -Eq '^[A-Z][A-Za-z0-9]*$$'; then \
+		echo "❌ 參數 serve 必須是大駝峰格式（例如：DemoTest）"; \
+		exit 1; \
+	fi
+	@if [ -z "$(endPoint)" ]; then \
+		echo "❌ 請加上 endPoint 參數 (mem(客端)、ctlag(控管端)、common(全端共用)、internal(內部))"; \
+		exit 1; \
+	fi
+	@if [ "$(endPoint)" != "mem" ] && [ "$(endPoint)" != "ctlag" ] && [ "$(endPoint)" != "common" ] && [ "$(endPoint)" != "internal" ]; then \
+		echo "❌ endPoint 參數錯誤，請輸入 mem、ctlag、common、internal"; \
+		exit 1; \
+	fi
+endef
+
+define CHECK_PROTO
+	@if [ -z "$(protoPath)" ]; then \
+		echo "❌ 請加上 protoPath 參數，例如：make $(1) protoPath=proto/demo/demo_ctlag.proto"; \
+		exit 1; \
+	fi; \
+	if [ ! -f "$(protoPath)" ]; then \
+		echo "❌ $(protoPath) 不存在，請檢查檔案"; \
+		exit 1; \
+	fi
+endef
+
+# === 函式區 ===
+# 將輸入字串轉成小駝峰
+# Usage: $(call TO_CAMEL,string)
+TO_CAMEL = $(shell echo $(1) | awk '{printf tolower(substr($$0,1,1)) substr($$0,2)}')
+
+proto:
+	$(call CHECK_PARAMS,proto); \
+	goctl rpc -o $(proto_name) --remote $(remote); \
+	if [ ! -d "$(proto_root)" ]; then \
+		mkdir -p "$(proto_root)"; \
+	fi; \
+	if [ ! -f $(proto_root)/$(proto_name) ]; then \
+		mv "$(proto_name)" "$(proto_root)/$(proto_name)"; \
+	else \
+		echo "\033[1;31m❌ $(proto_root)/$(proto_name) 存在，請手動檢查\033[0m"; \
+		exit 1; \
+	fi; \
+	sed -i "" "s#/pb/$(serve_snake)_$(endPoint)#/pb/$(serve_lower)/$(endPoint)#g" "$(proto_root)/$(proto_name)"; \
+	sed -i "" "s#$(old_service_name)#$(serve)#g" "$(proto_root)/$(proto_name)"; \
+	echo "\033[1;32m✅ $(proto_root)/$(proto_name) 生成完成\033[0m"; \
+
+grpc:
+	$(call CHECK_PROTO,grpc); \
+	goctl rpc protoc $(protoPath) --go_out=. --go-grpc_out=. --zrpc_out=. -c=false -m --style goZero --remote $(remote); \
+	proto_file=$$(basename "$(protoPath)" .proto); \
+	proto_camel=$$(echo "$$(basename "$(protoPath)" .proto)" | awk -F'_' '{printf tolower($$1); for(i=2;i<=NF;i++) printf toupper(substr($$i,1,1)) substr($$i,2)}'); \
+	serve=$$(echo "$$proto_file" | sed -E 's/_[^_]+$$//'); \
+	endPoint=$$(echo "$$proto_file" | sed -E 's/.*_//'); \
+	serve_camel=$$(echo "$$serve" | awk -F'_' '{printf tolower(substr($$1,1,1)) substr($$1,2); for(i=2;i<=NF;i++){printf toupper(substr($$i,1,1)) substr($$i,2)}}'); \
+	serve_lower=$$(echo "$$serve" | tr -d '_' | tr '[:upper:]' '[:lower:]'); \
+	serve_pascal=$$(echo "$$serve" | awk -F'_' '{for(i=1;i<=NF;i++){printf toupper(substr($$i,1,1)) substr($$i,2)}}'); \
+	endPoint_pascal=$$(echo "$$endPoint" | awk '{printf toupper(substr($$0,1,1)) substr($$0,2)}'); \
+	etc_file="etc/$$serve_camel.yaml"; \
+	echo "\033[1;36m================= ⚙️ 開始調整 etc =================\033[0m"; \
+	if [ ! -f "$$etc_file" ]; then \
+		if [ -f "etc/$$serve_camel$$endPoint_pascal.yaml" ]; then \
+			mv "etc/$$serve_camel$$endPoint_pascal.yaml" "$$etc_file"; \
+		fi; \
+	else \
+		rm -f "etc/$$serve_camel$$endPoint_pascal.yaml"; \
+	fi; \
+	echo "\033[1;32m✅ etc 調整完成\033[0m"; \
+	cmd_root=cmd/$$serve_lower/$$endPoint; \
+	if [ ! -d "$$cmd_root" ]; then \
+		mkdir -p "$$cmd_root"; \
+	fi; \
+	can_edit_main=false; \
+	echo "\033[1;36m================= 🧩 開始調整 cmd =================\033[0m"; \
+	if [ ! -f "$$cmd_root/main.go" ]; then \
+		if [ -f "$$serve_camel$$endPoint_pascal.go" ]; then \
+			can_edit_main=true; \
+			mv "$$serve_camel$$endPoint_pascal.go" "$$cmd_root/main.go"; \
+			sed -i "" "s#$$serve_camel$$endPoint_pascal#$$serve_camel#g" "$$cmd_root/main.go"; \
+			sed -i "" "s#config.Config#config.$${serve_pascal}Config#g" "$$cmd_root/main.go"; \
+			config_file=internal/config/config.go; \
+			if ! grep -q "type $$serve_pascal"Config" struct" "$$config_file"; then \
+				echo "" >> $$config_file; \
+				echo "// $${serve_pascal}Config 定義 $$serve_pascal RPC 服務的設定結構" >> $$config_file; \
+				echo "type $$serve_pascal"Config" struct {" >> $$config_file; \
+				echo "    // go-zero 的 RPC 伺服器設定" >> $$config_file; \
+				echo "    zrpc.RpcServerConf" >> $$config_file; \
+				echo "}" >> $$config_file; \
+			fi;\
+		fi; \
+		echo "\033[1;32m✅ cmd 調整完成\033[0m"; \
+	else \
+		echo "\033[1;31m❌ $$cmd_root/main.go 已存在請手動處理\033[0m"; \
+		echo "\033[1;33m如有新增或移除 proto service，請將對應的 Register 搬移\033[0m"; \
+		echo "\033[1;33m皆都要刪除 $${proto_camel}.go\033[0m"; \
+	fi; \
+	echo "\033[1;36m================= 🚀 開始調整 svc =================\033[0m"; \
+	old_svc_file="internal/svc/serviceContext.go"; \
+	new_svc_file="internal/svc/$${serve_camel}ServiceContext.go"; \
+	if [ ! -f "$$new_svc_file" ]; then \
+		if [ -f "$$old_svc_file" ]; then \
+			sed -i "" "s#config.Config#config.$${serve_pascal}Config#g" "$$old_svc_file"; \
+			sed -i "" "s#ServiceContext#$${serve_pascal}ServiceContext#g" "$$old_svc_file"; \
+			mv "$$old_svc_file" "$$new_svc_file"; \
+		fi; \
+	else \
+		rm -f $$old_svc_file; \
+	fi; \
+	echo "\033[1;32m✅ svc 調整完成\033[0m"; \
+	echo "\033[1;36m================= 🛠️ 開始調整 logic、server =================\033[0m"; \
+	services=$$(grep -E '^service[[:space:]]+[A-Za-z0-9_]+' $(protoPath) | awk '{print $$2}' | tr -d '{'); \
+	logic_root="internal/logic"; \
+	server_root="internal/server"; \
+	for s in $$services; do \
+		s_lower=$$(echo "$$s" | tr '[:upper:]' '[:lower:]'); \
+		s_camel=$$(echo "$$s" | awk '{printf tolower(substr($$0,1,1)) substr($$0,2)}'); \
+		if [ "$$can_edit_main" = true ]; then \
+			sed -i "" "s#server/$$s_lower#server/$$s_lower/$$endPoint#g" "$$cmd_root/main.go"; \
+			sed -i "" "s#NewServiceContext#New$${serve_pascal}ServiceContext#g" "$$cmd_root/main.go"; \
+		fi; \
+		logic_service_path="$$logic_root/$$s_lower"; \
+		if [ ! -d "$${logic_service_path}/$$endPoint" ]; then \
+			mkdir -p "$${logic_service_path}/$$endPoint"; \
+		fi; \
+		server_service_path="$$server_root/$$s_lower"; \
+		if [ ! -d "$${server_service_path}/$$endPoint" ]; then \
+			mkdir -p "$${server_service_path}/$$endPoint"; \
+		fi; \
+		old_server_file="$$server_service_path/$$s_camel"Server.go; \
+		new_server_file="$$server_service_path/$$endPoint/$$s_camel"Server.go; \
+		if [ -f "$$old_server_file" ]; then \
+			sed -i "" "s#logic/$$s_lower#logic/$$s_lower/$$endPoint#g" "$$old_server_file"; \
+			sed -i "" "s#$${s_lower}logic#$$endPoint$${s_lower}logic#g" "$$old_server_file"; \
+			sed -i "" "s#ServiceContext#$${serve_pascal}ServiceContext#g" "$$old_server_file"; \
+			mv "$$old_server_file" "$$new_server_file"; \
+		fi; \
+		awk -v svc="$$s" '\
+			BEGIN {in_service=0} \
+			/^[[:space:]]*service[[:space:]]+/ { \
+				if ($$2 == svc) in_service=1; else in_service=0; next; \
+			} \
+			in_service && /^[[:space:]]*rpc[[:space:]]+/ { \
+				gsub(/^[[:space:]]*rpc[[:space:]]+/, "", $$0); \
+				split($$0, arr, /[ (]/); \
+				rpc=arr[1]; \
+				rpc_lower=tolower(substr(rpc,1,1)) substr(rpc,2); \
+				print rpc_lower; \
+			} \
+			in_service && /^[[:space:]]*}/ {in_service=0} \
+		' $(protoPath) | while read rpc_name; do \
+			old_rpc_file="$$logic_service_path/$$rpc_name"Logic.go; \
+			new_rpc_file="$$logic_service_path/$$endPoint/$$rpc_name"Logic.go; \
+			if [ -f "$$old_rpc_file" ]; then \
+				if [ ! -f "$$new_rpc_file" ]; then \
+					sed -i "" "s#$${s_lower}logic#$$endPoint$${s_lower}logic#g" "$$old_rpc_file"; \
+					sed -i "" "s#ServiceContext#$${serve_pascal}ServiceContext#g" "$$old_rpc_file"; \
+					mv "$$old_rpc_file" "$$new_rpc_file"; \
+				else \
+					rm -f "$$old_rpc_file"; \
+				fi; \
+			fi; \
+		done; \
+	done; \
+	echo "\033[1;32m✅ logic、server 調整完成\033[0m"; \
+	echo "$$serve - $$endPoint - $$proto_file - $$serve_lower - $$serve_camel - $$serve_pascal - $$endPoint_pascal"; \
+
+model:
+	@if [ -z "$(database)" ]; then \
+		echo "❌ 請加上 database 參數，例如：make model database={database} table={table}"; \
+		exit 1; \
+	fi; \
+	if [ -z "$(table)" ]; then \
+		echo "❌ 請加上 table 參數，例如：make model database={database} table={table}"; \
+		exit 1; \
+	fi; \
+	goctl model mysql datasource --url="root:root@tcp(127.0.0.1:3306)/$(database)" --table="$(table)" --style goZero --dir="internal/model" --remote $(remote); \
+	table_camel=$(call TO_CAMEL,$(table)); \
+	echo "\033[1;32m✅ model建置完成\033[0m"; \
+	echo "\033[1;34m新增檔案：\033[0m"; \
+	echo "internal/model/$${table_camel}Model_gen.go"; \
+	echo "internal/model/$${table_camel}Model.go"; \
+
+help:
+	@echo ""
+	@echo "\033[1;36m📘 gRPC 服務生成 Makefile 使用說明\033[0m"
+	@echo ""
+	@echo "\033[1;36m基本指令：\033[0m"
+	@echo "  \033[1;33mmake proto serve=<服務名稱> endPoint=<環境>\033[0m"
+	@echo "      根據 proto 生成 proto 檔與服務目錄結構"
+	@echo ""
+	@echo "  \033[1;33mmake grpc protoPath=<proto檔案路徑>\033[0m"
+	@echo "      根據 proto 生成 Go gRPC 代碼"
+	@echo ""
+	@echo "  \033[1;33mmake model database=<資料庫名稱> table=<資料表名稱>\033[0m"
+	@echo "      生成對應的 model 代碼"
+	@echo ""
+	@echo "\033[1;36m🔧 參數說明：\033[0m"
+	@echo "  \033[1;33mserve\033[0m        要產生的 Serve 名稱（大駝峰格式）"
+	@echo "  \033[1;33mendPoint\033[0m     環境類型：mem、ctlag、common、internal"
+	@echo "  \033[1;33mprotoPath\033[0m    指定 proto 檔路徑，例如 proto/demo/demo_ctlag.proto"
+	@echo "  \033[1;33mdatabase\033[0m     資料庫名稱，用於 model 建置"
+	@echo "  \033[1;33mtable\033[0m        資料表名稱，用於 model 建置"
+	@echo ""
+	@echo "\033[1;36m📌 使用範例：\033[0m"
+	@echo "  \033[1;33mmake proto serve=Demo endPoint=mem\033[0m"
+	@echo "  \033[1;33mmake grpc protoPath=proto/demo/demo_ctlag.proto\033[0m"
+	@echo "  \033[1;33mmake model database=mydb table=demo_table\033[0m"
+	@echo ""
+
+
