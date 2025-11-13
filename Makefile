@@ -1,9 +1,10 @@
-.PHONY: proto grpc model help
+.PHONY: init proto grpc model help
 
 # === 設定區 ===
 serve ?=
 endPoint ?=
 protoPath ?=
+name ?=
 remote = ssh://git@swissknife.vip:2224/pd/cms/go-zero-template.git
 
 # 自動轉換：PascalCase → snake_case
@@ -61,6 +62,22 @@ endef
 # 將輸入字串轉成小駝峰
 # Usage: $(call TO_CAMEL,string)
 TO_CAMEL = $(shell echo $(1) | awk '{printf tolower(substr($$0,1,1)) substr($$0,2)}')
+
+init:
+	@if [ -z "$(name)" ]; then \
+		echo "\033[1;33m❌ 請加上 name 參數，例如：make init name=grpc\033[0m"; \
+		exit 1; \
+	fi; \
+	old_module=$$(grep '^module ' go.mod | awk '{print $$2}'); \
+	if [ -z "$old_module" ]; then \
+		echo "❌ 找不到 go.mod 裡的 module"; \
+		exit 1; \
+	fi; \
+	echo "\033[1;36m🔹 將 module: $$old_module 替換成 $(name)\033[0m"; \
+	find . -type f \( -name "*.go" -o -name "go.mod" -o -name "go.sum" \) | while read file; do \
+		sed -i "" "s#$$old_module#$(name)#g" "$$file"; \
+	done; \
+	echo "\033[1;32m✅ 替換完成\033[0m";
 
 proto:
 	$(call CHECK_PARAMS,proto); \
@@ -218,6 +235,9 @@ help:
 	@echo "\033[1;36m📘 gRPC 服務生成 Makefile 使用說明\033[0m"
 	@echo ""
 	@echo "\033[1;36m基本指令：\033[0m"
+	@echo "  \033[1;33mmake init name=<新 module 名稱>\033[0m"
+	@echo "      將 go.mod 及專案內所有檔案的 module 替換成指定名稱"
+	@echo ""
 	@echo "  \033[1;33mmake proto serve=<服務名稱> endPoint=<環境>\033[0m"
 	@echo "      根據 proto 生成 proto 檔與服務目錄結構"
 	@echo ""
@@ -228,6 +248,7 @@ help:
 	@echo "      生成對應的 model 代碼"
 	@echo ""
 	@echo "\033[1;36m🔧 參數說明：\033[0m"
+	@echo "  \033[1;33mname\033[0m         新 module 名稱，用於 init 指令替換整個專案 module"
 	@echo "  \033[1;33mserve\033[0m        要產生的 Serve 名稱（大駝峰格式）"
 	@echo "  \033[1;33mendPoint\033[0m     環境類型：mem、ctlag、common、internal"
 	@echo "  \033[1;33mprotoPath\033[0m    指定 proto 檔路徑，例如 proto/demo/demo_ctlag.proto"
@@ -235,9 +256,8 @@ help:
 	@echo "  \033[1;33mtable\033[0m        資料表名稱，用於 model 建置"
 	@echo ""
 	@echo "\033[1;36m📌 使用範例：\033[0m"
+	@echo "  \033[1;33mmake init name=newName\033[0m"
 	@echo "  \033[1;33mmake proto serve=Demo endPoint=mem\033[0m"
 	@echo "  \033[1;33mmake grpc protoPath=proto/demo/demo_ctlag.proto\033[0m"
 	@echo "  \033[1;33mmake model database=mydb table=demo_table\033[0m"
 	@echo ""
-
-
