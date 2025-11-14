@@ -242,6 +242,9 @@ deleteDemo:
 	rm -f internal/svc/demoServiceContext.go; \
 	rm -rf pb/demo; \
 	rm -rf proto/demo; \
+	rm -f internal/external/durian.go; \
+	rm -f internal/interface/application/demoInterface.go; \
+	rm -f internal/interface/repository/demoInterface.go; \
 
 help:
 	@echo ""
