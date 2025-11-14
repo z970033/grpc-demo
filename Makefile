@@ -1,4 +1,4 @@
-.PHONY: init proto grpc model help
+.PHONY: init proto grpc model deleteDemo help
 
 # === 設定區 ===
 serve ?=
@@ -212,7 +212,6 @@ grpc:
 		done; \
 	done; \
 	echo "\033[1;32m✅ logic、server 調整完成\033[0m"; \
-	echo "$$serve - $$endPoint - $$proto_file - $$serve_lower - $$serve_camel - $$serve_pascal - $$endPoint_pascal"; \
 
 model:
 	@if [ -z "$(database)" ]; then \
@@ -229,6 +228,20 @@ model:
 	echo "\033[1;34m新增檔案：\033[0m"; \
 	echo "internal/model/$${table_camel}Model_gen.go"; \
 	echo "internal/model/$${table_camel}Model.go"; \
+
+deleteDemo:
+	@rm -rf cmd/demo; \
+	rm -f etc/demo.yaml; \
+	rm -f internal/application/demoService.go; \
+	rm -f internal/config/config.go; \
+	rm -rf internal/logic/demoservice; \
+	rm -f internal/model/agCommRoundModel_gen.go; \
+	rm -f internal/model/agCommRoundModel.go; \
+	rm -f internal/repository/demoRepository.go; \
+	rm -rf internal/server/demoservice; \
+	rm -f internal/svc/demoServiceContext.go; \
+	rm -rf pb/demo; \
+	rm -rf proto/demo; \
 
 help:
 	@echo ""
@@ -247,6 +260,9 @@ help:
 	@echo "  \033[1;33mmake model database=<資料庫名稱> table=<資料表名稱>\033[0m"
 	@echo "      生成對應的 model 代碼"
 	@echo ""
+	@echo "  \033[1;33mmake deleteDemo\033[0m"
+	@echo "      刪除 demo 服務相關的所有生成檔案與目錄"
+	@echo ""
 	@echo "\033[1;36m🔧 參數說明：\033[0m"
 	@echo "  \033[1;33mname\033[0m         新 module 名稱，用於 init 指令替換整個專案 module"
 	@echo "  \033[1;33mserve\033[0m        要產生的 Serve 名稱（大駝峰格式）"
@@ -260,4 +276,5 @@ help:
 	@echo "  \033[1;33mmake proto serve=Demo endPoint=mem\033[0m"
 	@echo "  \033[1;33mmake grpc protoPath=proto/demo/demo_ctlag.proto\033[0m"
 	@echo "  \033[1;33mmake model database=mydb table=demo_table\033[0m"
+	@echo "  \033[1;33mmake deleteDemo\033[0m"
 	@echo ""
