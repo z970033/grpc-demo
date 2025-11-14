@@ -274,7 +274,7 @@ help:
 	@echo "\033[1;36m📌 使用範例：\033[0m"
 	@echo "  \033[1;33mmake init name=newName\033[0m"
 	@echo "  \033[1;33mmake proto serve=Demo endPoint=mem\033[0m"
-	@echo "  \033[1;33mmake grpc protoPath=proto/demo/demo_ctlag.proto\033[0m"
+	@echo "  \033[1;33mmake grpc protoPath=proto/demo/demo_mem.proto\033[0m"
 	@echo "  \033[1;33mmake model database=mydb table=demo_table\033[0m"
 	@echo "  \033[1;33mmake deleteDemo\033[0m"
 	@echo ""
