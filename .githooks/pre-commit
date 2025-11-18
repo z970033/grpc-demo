@@ -8,10 +8,6 @@ NC="\033[0m"
 # 只列出 staged 的 proto 檔案
 staged_protos=$(git diff --cached --name-only -- '*.proto')
 
-if [ -z "$staged_protos" ]; then
-    exit 0
-fi
-
 blocked=false
 
 for file in $staged_protos; do
