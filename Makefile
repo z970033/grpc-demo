@@ -21,7 +21,7 @@ serve_lower := $$(printf "%s" "$(serve)" | awk '{print tolower($$0)}')
 serve_camel := $$(printf "%s" "$(serve)" | awk '{printf tolower(substr($$0,1,1)) substr($$0,2)}')
 
 # proto 相關設定
-proto_root := proto/$(serve_lower)
+proto_root := proto/$(serve_snake)_$(endPoint)
 proto_name := $(serve_snake)_$(endPoint).proto
 # 生成 Service 名稱，第一個字母大寫
 old_service_name := $$(printf "%s" "$(serve_snake)_$(endPoint)" | awk '{printf toupper(substr($$0,1,1)) substr($$0,2)}')
