@@ -255,6 +255,7 @@ grpc:
 		echo "}" >> "$$application_file"; \
 	fi; \
 	echo "\033[1;32m✅ application 調整完成\033[0m"; \
+	gofmt -s -w .; \
 
 model:
 	@if [ -z "$(database)" ]; then \
