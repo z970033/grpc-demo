@@ -254,6 +254,7 @@ grpc:
 		echo "    return &$${serve_camel}ServiceImpl{}" >> "$$application_file"; \
 		echo "}" >> "$$application_file"; \
 	fi; \
+	echo "\033[1;32m✅ application 調整完成\033[0m"; \
 
 model:
 	@if [ -z "$(database)" ]; then \
