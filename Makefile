@@ -26,6 +26,9 @@ proto_name := $(serve_snake)_$(endPoint).proto
 # 生成 Service 名稱，第一個字母大寫
 old_service_name := $$(printf "%s" "$(serve_snake)_$(endPoint)" | awk '{printf toupper(substr($$0,1,1)) substr($$0,2)}')
 
+# 取得 go module
+module := $(shell go list -m)
+
 # === 指令區 ===
 # 檢查參數共用邏輯
 define CHECK_PARAMS
@@ -212,6 +215,45 @@ grpc:
 		done; \
 	done; \
 	echo "\033[1;32m✅ logic、server 調整完成\033[0m"; \
+	echo "\033[1;36m================= 🛠️ 開始調整 interface =================\033[0m"; \
+	application_interface_root="internal/interface/application";\
+	if [ ! -d "$$application_interface_root" ]; then \
+		mkdir -p "$$application_interface_root"; \
+	fi; \
+	application_interface_file="$${application_interface_root}/$${serve_camel}Interface.go";\
+	if [ ! -f "$$application_interface_file" ]; then \
+		touch "$$application_interface_file"; \
+		echo 'package application' > "$$application_interface_file"; \
+		echo '' >> "$$application_interface_file"; \
+		echo "// $${serve_pascal}Service 介面宣告" >> "$$application_interface_file"; \
+		echo "type $${serve_pascal}Service interface {" >> "$$application_interface_file"; \
+		echo "}" >> "$$application_interface_file"; \
+	fi; \
+	echo "\033[1;32m✅ interface 調整完成\033[0m"; \
+	echo "\033[1;36m================= 🛠️ 開始調整 application =================\033[0m"; \
+	application_root="internal/application"; \
+	if [ ! -d "$$application_root" ]; then \
+		mkdir -p "$$application_root"; \
+	fi; \
+	application_file="$${application_root}/$${serve_camel}Service.go"; \
+	if [ ! -f "$$application_file" ]; then \
+		touch "$$application_file"; \
+		echo 'package application' > "$$application_file"; \
+		echo '' >> "$$application_file"; \
+		echo "import \"$(module)/internal/interface/application\"" >> "$$application_file"; \
+		echo '' >> "$$application_file"; \
+		echo "type (" >> "$$application_file"; \
+		echo "    $${serve_camel}ServiceImpl struct {" >> "$$application_file"; \
+		echo "    }" >> "$$application_file"; \
+		echo ")" >> "$$application_file"; \
+		echo '' >> "$$application_file"; \
+		echo "var _ application.$${serve_pascal}Service = (*$${serve_camel}ServiceImpl)(nil)" >> "$$application_file"; \
+		echo '' >> "$$application_file"; \
+		echo "// New$${serve_pascal}Service 建立並回傳一個新的 $${serve_pascal}Service 實例" >> "$$application_file"; \
+		echo "func New$${serve_pascal}Service() application.$${serve_pascal}Service {" >> "$$application_file"; \
+		echo "    return &$${serve_camel}ServiceImpl{}" >> "$$application_file"; \
+		echo "}" >> "$$application_file"; \
+	fi; \
 
 model:
 	@if [ -z "$(database)" ]; then \
