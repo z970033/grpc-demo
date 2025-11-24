@@ -10,7 +10,7 @@ has_proto_errors=0
 has_proto_changes=0
 
 # 只列出 staged 的 proto 檔案
-staged_protos=$(git diff --cached --name-only -- '*.proto')
+staged_protos=$(git diff --cached --name-only -- '*.proto' ':(exclude)vendor/**')
 
 if [ -n "$staged_protos" ]; then
     has_proto_changes=1
