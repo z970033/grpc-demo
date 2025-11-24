@@ -131,6 +131,12 @@ grpc:
 			mv "$$serve_camel$$endPoint_pascal.go" "$$cmd_root/main.go"; \
 			sed -i "" "s#$$serve_camel$$endPoint_pascal#$$serve_camel#g" "$$cmd_root/main.go"; \
 			sed -i "" "s#config.Config#config.$${serve_pascal}Config#g" "$$cmd_root/main.go"; \
+			if grep -q "defer s.Stop()" "$$cmd_root/main.go"; then \
+				if ! grep -q "MetadataCheckInterceptor" "$$cmd_root/main.go"; then \
+					perl -i -pe 's/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 檢查 Metadata & 阻擋非法請求\n\ts.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())\n\t\/\/ log 初始化\n\ts.AddUnaryInterceptors(interceptor.LoggingInterceptor())\n\t\/\/ 回傳 API資料\n\ts.AddUnaryInterceptors(interceptor.ReturnInterceptor())\n\n\tdefer s.Stop()/' "$$cmd_root/main.go"; \
+				fi; \
+			fi; \
+			goimports -w "$$cmd_root/main.go"; \
 			config_file=internal/config/config.go; \
 			if ! grep -q "type $$serve_pascal"Config" struct" "$$config_file"; then \
 				echo "" >> $$config_file; \
