@@ -41,11 +41,11 @@ define CHECK_PARAMS
 		exit 1; \
 	fi
 	@if [ -z "$(endPoint)" ]; then \
-		echo "❌ 請加上 endPoint 參數 (mem(客端)、ctlag(控管端)、common(全端共用)、internal(內部))"; \
+		echo "❌ 請加上 endPoint 參數 (mem(客端)、ctl(控端)、ag(管端)、common(全端共用)、internal(內部)、ctlag(控管端))"; \
 		exit 1; \
 	fi
-	@if [ "$(endPoint)" != "mem" ] && [ "$(endPoint)" != "ctlag" ] && [ "$(endPoint)" != "common" ] && [ "$(endPoint)" != "internal" ]; then \
-		echo "❌ endPoint 參數錯誤，請輸入 mem、ctlag、common、internal"; \
+	@if [ "$(endPoint)" != "mem" ] && [ "$(endPoint)" != "ctlag" ] && [ "$(endPoint)" != "ctl" ] && [ "$(endPoint)" != "ag" ] && [ "$(endPoint)" != "common" ] && [ "$(endPoint)" != "internal" ]; then \
+		echo "❌ endPoint 參數錯誤，請輸入 mem、ctl、ag、common、internal、ctlag"; \
 		exit 1; \
 	fi
 endef
@@ -319,7 +319,7 @@ help:
 	@echo "\033[1;36m🔧 參數說明：\033[0m"
 	@echo "  \033[1;33mname\033[0m         新 module 名稱，用於 init 指令替換整個專案 module"
 	@echo "  \033[1;33mserve\033[0m        要產生的 Serve 名稱（大駝峰格式）"
-	@echo "  \033[1;33mendPoint\033[0m     環境類型：mem、ctlag、common、internal"
+	@echo "  \033[1;33mendPoint\033[0m     環境類型：mem(客端)、ctl(控端)、ag(管端)、common(全端共用)、internal(內部)、ctlag(控管端)"
 	@echo "  \033[1;33mprotoPath\033[0m    指定 proto 檔路徑，例如 proto/demo/demo_ctlag.proto"
 	@echo "  \033[1;33mdatabase\033[0m     資料庫名稱，用於 model 建置"
 	@echo "  \033[1;33mtable\033[0m        資料表名稱，用於 model 建置"
