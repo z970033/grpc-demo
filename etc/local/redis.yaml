@@ -1,0 +1,12 @@
+# redis 設定
+RedisCfg:
+    FeedbackM:
+      Host: 35.201.197.213:9383
+      DB: 5
+      NonBlock: false
+    TelegramM:
+      Host: 35.201.197.213:9357
+      DB: 5
+      NonBlock: false
+    LocalM:
+      Host: 127.0.0.1:6379

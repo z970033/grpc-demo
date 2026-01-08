@@ -2,11 +2,13 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"grpc-demo/internal/domain/demo"
+	"grpc-demo/internal/external/acc"
 	repoInterface "grpc-demo/internal/interface/repository"
 
 	"grpc-demo/base/redis"
-	"grpc-demo/internal/external"
 	"grpc-demo/internal/model"
 )
 
@@ -15,15 +17,15 @@ var _ repoInterface.DemoRepository = (*demoRepositoryImpl)(nil)
 type demoRepositoryImpl struct {
 	agCommRoundModel model.AgCommRoundModel
 	feedbackRedis    redis.MSConn
-	durianAPI        *external.DurianClient
+	accAPI           *acc.Client
 }
 
 // NewDemoRepository 建立並回傳 DemoRepository 實例
-func NewDemoRepository(agCommRoundModel model.AgCommRoundModel, feedbackRedis redis.MSConn, durianAPI *external.DurianClient) repoInterface.DemoRepository {
+func NewDemoRepository(agCommRoundModel model.AgCommRoundModel, feedbackRedis redis.MSConn, accAPI *acc.Client) repoInterface.DemoRepository {
 	return &demoRepositoryImpl{
 		agCommRoundModel: agCommRoundModel,
 		feedbackRedis:    feedbackRedis,
-		durianAPI:        durianAPI,
+		accAPI:           accAPI,
 	}
 }
 
@@ -39,14 +41,19 @@ func (r *demoRepositoryImpl) Demo(ctx context.Context, id uint64) error {
 }
 
 // DemoData 範例：先查 Redis -> 若 miss 則查 DB
-func (r *demoRepositoryImpl) DemoData(ctx context.Context, id uint64) (any, error) {
-	cacheKey := fmt.Sprintf("round:%d", id)
+func (r *demoRepositoryImpl) DemoData(ctx context.Context, query demo.Query) (any, error) {
+	cacheKey := fmt.Sprintf("round:%d", query.TID)
 
 	// 查 Redis
 	if val, err := r.feedbackRedis.GetCtx(ctx, cacheKey); err == nil && val != "" {
 		return val, nil
 	}
 
+	if query.TID < 0 {
+		return nil, errors.New("invalid TID")
+	}
+
+	id := uint64(query.TID)
 	// 查 DB
 	data, err := r.agCommRoundModel.FindOne(ctx, id)
 	if err != nil {
@@ -62,13 +69,16 @@ func (r *demoRepositoryImpl) DemoData(ctx context.Context, id uint64) (any, erro
 	return data, nil
 }
 
-// GetUserSession 範例：呼叫外部 API
-func (r *demoRepositoryImpl) GetUserSession(ctx context.Context, userID int) (string, error) {
-	session, err := r.durianAPI.GetSessionByUserID(ctx, userID)
+// GetHallList 取得啟用的廳主列表
+func (r *demoRepositoryImpl) GetHallList(ctx context.Context) ([]acc.HallInfo, error) {
+	enable := true
+
+	hallList, err := r.accAPI.GetHallList(ctx, acc.HallListQuery{
+		Enable: &enable,
+	})
 	if err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
-		return "", err
+		return nil, err
 	}
 
-	return session, nil
+	return hallList, nil
 }

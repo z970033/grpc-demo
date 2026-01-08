@@ -4,16 +4,13 @@ import (
 	"context"
 	"fmt"
 	"runtime/debug"
-	"strings"
 
 	"grpc-demo/pkg/apperr"
-	"grpc-demo/pkg/i18nlang"
 
 	// 攔截共用錯誤回傳格式
 	"github.com/zeromicro/go-zero/core/logc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
 )
 
 // ReturnInterceptor gRPC 回傳攔截器
@@ -24,12 +21,6 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		_ *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (resp interface{}, err error) {
-		// 取gateway來的語系
-		lang := getLangValue(ctx)
-
-		// 將語系注入到工具包ctx
-		i18nlang.WithLang(lang)
-
 		// 客製panic、未預期panic
 		defer func() {
 			if r := recover(); r != nil {
@@ -77,19 +68,4 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		// 成功結果到gateway
 		return resp, err
 	}
-}
-
-// getLangValue 取得gateway傳來的語系
-func getLangValue(ctx context.Context) string {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return "en"
-	}
-
-	// Gateway 轉進來的 key 會是 x-gw-lang
-	if vals := md.Get("x-gw-lang"); len(vals) > 0 && vals[0] != "" {
-		return strings.ToLower(vals[0])
-	}
-
-	return "en"
 }

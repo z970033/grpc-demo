@@ -107,7 +107,6 @@ func (s *MS) SetCtx(ctx context.Context, key, value string) error {
 		return err
 	}
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return conn.Set(ctx, key, value, 0).Err()
 }
 
@@ -124,7 +123,6 @@ func (s *MS) GetCtx(ctx context.Context, key string) (string, error) {
 	}
 
 	if err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 		return "", err
 	}
 
@@ -140,7 +138,6 @@ func (s *MS) DelCtx(ctx context.Context, keys ...string) (int, error) {
 
 	v, err := conn.Del(ctx, keys...).Result()
 	if err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 		return 0, err
 	}
 
@@ -166,4 +163,59 @@ func (s *MS) GetOptions() (*red.Options, error) {
 	}
 
 	return client.Options(), nil
+}
+
+// HgetallCtx 取得全部hash
+func (s *MS) HgetallCtx(ctx context.Context, key string) (map[string]string, error) {
+	conn, err := s.autoSwitch(roleSlave)
+	if err != nil {
+		return nil, err
+	}
+
+	return conn.HGetAll(ctx, key).Result()
+}
+
+// HsetCtx 寫入單一[hash]value
+func (s *MS) HsetCtx(ctx context.Context, key, hashKey, value string) error {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return err
+	}
+
+	return conn.HSet(ctx, key, hashKey, value).Err()
+}
+
+// HmsetCtx 一次寫入多個[hash]value
+func (s *MS) HmsetCtx(ctx context.Context, key string, values map[string]interface{}) error {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return err
+	}
+
+	return conn.HSet(ctx, key, values).Err()
+}
+
+// HgetCtx 取得單一[hash]value
+func (s *MS) HgetCtx(ctx context.Context, key, field string) (string, error) {
+	conn, err := s.autoSwitch(roleSlave)
+	if err != nil {
+		return "", err
+	}
+
+	val, err := conn.HGet(ctx, key, field).Result()
+	if errors.Is(err, red.Nil) {
+		return "", nil
+	}
+
+	return val, err
+}
+
+// RPushCtx 將一個或多個值寫入列表 (List) 的尾端
+func (s *MS) RPushCtx(ctx context.Context, key string, values ...interface{}) error {
+	conn, err := s.autoSwitch(roleMaster)
+	if err != nil {
+		return err
+	}
+
+	return conn.RPush(ctx, key, values...).Err()
 }

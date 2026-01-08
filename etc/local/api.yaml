@@ -1,0 +1,8 @@
+# API 設定
+Api:
+  Acc:
+    Name: Acc
+    Url: http://34.81.235.201
+    Host: "gcp.pid.rd5"
+    Headers:
+      test: aaa

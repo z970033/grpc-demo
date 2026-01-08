@@ -51,7 +51,6 @@ func getClient(r *BaseRedis) (*red.Client, error) {
 		return store, nil
 	})
 	if err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 		return nil, err
 	}
 

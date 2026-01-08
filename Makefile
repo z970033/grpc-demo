@@ -132,8 +132,11 @@ grpc:
 			sed -i "" "s#$$serve_camel$$endPoint_pascal#$$serve_camel#g" "$$cmd_root/main.go"; \
 			sed -i "" "s#config.Config#config.$${serve_pascal}Config#g" "$$cmd_root/main.go"; \
 			if grep -q "defer s.Stop()" "$$cmd_root/main.go"; then \
+				if ! grep -q "notice.SetProjectName" "$$cmd_root/main.go"; then \
+					perl -i -pe "s/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 設定通知用的專案名稱\n\tnotice.SetProjectName(\"$(module) - $$serve_lower\")\n\n\tdefer s.Stop()/" "$$cmd_root/main.go"; \
+				fi; \
 				if ! grep -q "MetadataCheckInterceptor" "$$cmd_root/main.go"; then \
-					perl -i -pe 's/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 檢查 Metadata & 阻擋非法請求\n\ts.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())\n\t\/\/ log 初始化\n\ts.AddUnaryInterceptors(interceptor.LoggingInterceptor())\n\t\/\/ 回傳 API資料\n\ts.AddUnaryInterceptors(interceptor.ReturnInterceptor())\n\n\tdefer s.Stop()/' "$$cmd_root/main.go"; \
+					perl -i -pe "s/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 攔截器\n\ts.AddUnaryInterceptors(\n\t\t\/\/ 檢查 Metadata & 阻擋非法請求\n\t\tinterceptor.MetadataCheckInterceptor(),\n\t\t\/\/ 檢查 Source & 阻擋來源錯誤請求\n\t\tinterceptor.SourceCheckInterceptor(interceptor.$$endPoint_pascal),\n\t\t\/\/ log 初始化\n\t\tinterceptor.LoggingInterceptor(),\n\t\t\/\/ 回傳 API資料\n\t\tinterceptor.ReturnInterceptor(),\n\t)\n\n\tdefer s.Stop()/" "$$cmd_root/main.go"; \
 				fi; \
 			fi; \
 			goimports -w "$$cmd_root/main.go"; \
@@ -235,6 +238,19 @@ grpc:
 		echo "type $${serve_pascal}Service interface {" >> "$$application_interface_file"; \
 		echo "}" >> "$$application_interface_file"; \
 	fi; \
+	repository_interface_root="internal/interface/repository";\
+	if [ ! -d "$$repository_interface_root" ]; then \
+		mkdir -p "$$repository_interface_root"; \
+	fi; \
+	repository_interface_file="$${repository_interface_root}/$${serve_camel}Interface.go";\
+	if [ ! -f "$$repository_interface_file" ]; then \
+		touch "$$repository_interface_file"; \
+		echo 'package repository' > "$$repository_interface_file"; \
+		echo '' >> "$$repository_interface_file"; \
+		echo "// $${serve_pascal}Repository 介面宣告" >> "$$repository_interface_file"; \
+		echo "type $${serve_pascal}Repository interface {" >> "$$repository_interface_file"; \
+		echo "}" >> "$$repository_interface_file"; \
+	fi; \
 	echo "\033[1;32m✅ interface 調整完成\033[0m"; \
 	echo "\033[1;36m================= 🛠️ 開始調整 application =================\033[0m"; \
 	application_root="internal/application"; \
@@ -261,7 +277,51 @@ grpc:
 		echo "}" >> "$$application_file"; \
 	fi; \
 	echo "\033[1;32m✅ application 調整完成\033[0m"; \
+	echo "\033[1;36m================= 🛠️ 開始調整 repository =================\033[0m"; \
+	repository_root="internal/repository"; \
+	if [ ! -d "$$repository_root" ]; then \
+		mkdir -p "$$repository_root"; \
+	fi; \
+	repository_file="$${repository_root}/$${serve_camel}Repository.go"; \
+	if [ ! -f "$$repository_file" ]; then \
+		touch "$$repository_file"; \
+		echo 'package repository' > "$$repository_file"; \
+		echo '' >> "$$repository_file"; \
+		echo "import \"$(module)/internal/interface/repository\"" >> "$$repository_file"; \
+		echo '' >> "$$repository_file"; \
+		echo "type (" >> "$$repository_file"; \
+		echo "    $${serve_camel}RepositoryImpl struct {" >> "$$repository_file"; \
+		echo "    }" >> "$$repository_file"; \
+		echo ")" >> "$$repository_file"; \
+		echo '' >> "$$repository_file"; \
+		echo "var _ repository.$${serve_pascal}Repository = (*$${serve_camel}RepositoryImpl)(nil)" >> "$$repository_file"; \
+		echo '' >> "$$repository_file"; \
+		echo "// New$${serve_pascal}Repository 建立並回傳一個新的 $${serve_pascal}Repository 實例" >> "$$repository_file"; \
+		echo "func New$${serve_pascal}Repository() repository.$${serve_pascal}Repository {" >> "$$repository_file"; \
+		echo "    return &$${serve_camel}RepositoryImpl{}" >> "$$repository_file"; \
+		echo "}" >> "$$repository_file"; \
+	fi; \
+	echo "\033[1;32m✅ repository 調整完成\033[0m"; \
+	echo "\033[1;36m================= 🛠️ 開始調整 domain =================\033[0m"; \
+	domain_root="internal/domain"; \
+	if [ ! -d "$$domain_root" ]; then \
+		mkdir -p "$$domain_root"; \
+	fi; \
+	domain_serve_root="$${domain_root}/$$serve_lower"; \
+	if [ ! -d "$$domain_serve_root" ]; then \
+		mkdir -p "$$domain_serve_root"; \
+	fi; \
+	domain_serve_file="$${domain_serve_root}/struct.go"; \
+	if [ ! -f "$$domain_serve_file" ]; then \
+		touch "$$domain_serve_file"; \
+		echo "package $$serve_lower" > "$$domain_serve_file"; \
+		echo '' >> "$$domain_serve_file"; \
+		echo "// 存放服務結構用的" >> "$$domain_serve_file"; \
+	fi; \
+	echo "\033[1;32m✅ domain 調整完成\033[0m"; \
 	gofmt -s -w .; \
+	go mod tidy; \
+	go mod vendor; \
 
 model:
 	@if [ -z "$(database)" ]; then \
@@ -295,6 +355,7 @@ deleteDemo:
 	rm -f internal/external/durian.go; \
 	rm -f internal/interface/application/demoInterface.go; \
 	rm -f internal/interface/repository/demoInterface.go; \
+	rm -f internal/domain/demo; \
 
 help:
 	@echo ""

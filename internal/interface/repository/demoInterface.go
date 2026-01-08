@@ -1,10 +1,14 @@
 package repository
 
-import "context"
+import (
+	"context"
+	"grpc-demo/internal/domain/demo"
+	"grpc-demo/internal/external/acc"
+)
 
 // DemoRepository 介面宣告
 type DemoRepository interface {
 	Demo(ctx context.Context, id uint64) error
-	DemoData(ctx context.Context, id uint64) (any, error)
-	GetUserSession(ctx context.Context, userID int) (string, error)
+	DemoData(ctx context.Context, data demo.Query) (any, error)
+	GetHallList(ctx context.Context) ([]acc.HallInfo, error)
 }

@@ -3,6 +3,7 @@ package ctldemoservicelogic
 import (
 	"context"
 
+	"grpc-demo/internal/domain/demo"
 	"grpc-demo/internal/svc"
 	"grpc-demo/pb/demo/ctl"
 
@@ -31,7 +32,11 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *ctl.GetDemoDetailRequest) (*ctl.G
 	// 避免 golangci-lint 出現檢查錯誤，所以印出 in 的內容，請自行刪除
 	l.Infof("Request: %+v", in)
 
-	if _, err := l.svcCtx.DemoService.CallrServiceTest(l.ctx); err != nil {
+	data := demo.Query{
+		TID: in.Tid,
+	}
+
+	if _, err := l.svcCtx.DemoService.CallrServiceTest(l.ctx, data); err != nil {
 		l.Error(l.ctx, err)
 	}
 

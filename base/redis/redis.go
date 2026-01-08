@@ -32,6 +32,11 @@ type (
 		DelCtx(ctx context.Context, keys ...string) (int, error)
 		TxPipeline() (pipe redis.Pipeliner, err error)
 		GetOptions() (*red.Options, error)
+		HmsetCtx(ctx context.Context, key string, values map[string]interface{}) error
+		HsetCtx(ctx context.Context, key, field, value string) error
+		HgetCtx(ctx context.Context, key, field string) (string, error)
+		HgetallCtx(ctx context.Context, key string) (map[string]string, error)
+		RPushCtx(ctx context.Context, key string, values ...interface{}) error
 	}
 
 	// BaseOption 定義自訂 Redis 參數的函數類型
@@ -91,7 +96,6 @@ func BaseMustNewSlaveRedis(conf BaseRedisConf, opts ...BaseOption) *MS {
 // BaseNewRedis 建立一個 BaseRedis 連線，可自訂選項，並檢查連線是否成功
 func BaseNewRedis(conf BaseRedisConf, opts ...BaseOption) (*BaseRedis, error) {
 	if err := conf.Validate(); err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 		return nil, err
 	}
 
@@ -193,7 +197,6 @@ func (s *BaseRedis) checkConnection(pingTimeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return conn.Ping(ctx).Err()
 }
 

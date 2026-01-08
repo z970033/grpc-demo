@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"grpc-demo/internal/model"
@@ -33,31 +34,90 @@ func (r *LanguageRepository) GetI18NLanguage(ctx context.Context, key, lang stri
 		return key
 	}
 
-	//	 根據語系key回傳對應的值
+	// 根據語系key回傳對應的值
+	return r.getTextByLang(record, lang)
+}
+
+// GetTranslationsByKeys 輸入大量key，取得字典檔翻譯
+func (r *LanguageRepository) GetTranslationsByKeys(ctx context.Context, keys []string, lang string) map[string]string {
+	result := make(map[string]string, len(keys))
+
+	if len(keys) == 0 {
+		return result
+	}
+
+	// 用 map 記錄所有需要查詢的 key（O(1) 查找）
+	keySet := make(map[string]struct{}, len(keys))
+	for _, key := range keys {
+		keySet[key] = struct{}{}
+	}
+
+	// 批次數量
+	const batchSize = 500
+
+	// 分批處理
+	for i := 0; i < len(keys); i += batchSize {
+		end := i + batchSize
+		if end > len(keys) {
+			end = len(keys)
+		}
+
+		batchKeys := keys[i:end]
+
+		// 撈取該批次資料
+		rows, err := r.model.FindByLangIndexes(ctx, batchKeys)
+		if err != nil {
+			continue
+		}
+
+		// 處理該批次結果
+		for _, row := range rows {
+			if row == nil {
+				continue
+			}
+
+			text := r.getTextByLang(row, lang)
+			result[row.LangIndex] = text
+
+			// 從 keySet 中移除已找到的 key
+			delete(keySet, row.LangIndex)
+		}
+	}
+
+	// 補上缺失的 key
+	for key := range keySet {
+		result[key] = fmt.Sprintf("[%s]", key)
+	}
+
+	return result
+}
+
+// 提取語系選擇邏輯
+func (r *LanguageRepository) getTextByLang(row *model.Language, lang string) string {
 	switch strings.ToLower(lang) {
 	case "zh_tw", "zh-tw", "zh-hant", "zh-hant-tw", "tw":
-		return record.Zh_Tw
+		return row.Zh_Tw
 	case "zh_cn", "zh-cn", "zh-hans", "cn":
-		return record.Zh_Cn
+		return row.Zh_Cn
 	case "ja":
-		return record.Ja
+		return row.Ja
 	case "th":
-		return record.Th
+		return row.Th
 	case "vi":
-		return record.Vi
+		return row.Vi
 	case "ko":
-		return record.Ko
+		return row.Ko
 	case "km":
-		return record.Km
+		return row.Km
 	case "lo":
-		return record.Lo
+		return row.Lo
 	case "es":
-		return record.Es
+		return row.Es
 	case "ug":
-		return record.Ug
+		return row.Ug
 	case "id":
-		return record.Id
+		return row.Id
 	default:
-		return record.En
+		return row.En
 	}
 }

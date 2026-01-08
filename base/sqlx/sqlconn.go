@@ -183,7 +183,6 @@ func (conn *BaseMysqlSqlxConn) QueryRow(v any, query string, args ...any) error 
 	_, err := conn.withDBLog(context.Background(), query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRow(v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -198,7 +197,6 @@ func (conn *BaseMysqlSqlxConn) QueryRowCtx(ctx context.Context, v any, query str
 	_, err := conn.withDBLog(ctx, query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowCtx(ctx, v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -213,7 +211,6 @@ func (conn *BaseMysqlSqlxConn) QueryRowPartial(v any, query string, args ...any)
 	_, err := conn.withDBLog(context.Background(), query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowPartial(v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -228,7 +225,6 @@ func (conn *BaseMysqlSqlxConn) QueryRowPartialCtx(ctx context.Context, v any, qu
 	_, err := conn.withDBLog(ctx, query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowPartialCtx(ctx, v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -279,7 +275,6 @@ func (conn *BaseMysqlSqlxConn) QueryRows(v any, query string, args ...any) error
 	_, err := conn.withDBLog(context.Background(), query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRows(v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -294,7 +289,6 @@ func (conn *BaseMysqlSqlxConn) QueryRowsCtx(ctx context.Context, v any, query st
 	_, err := conn.withDBLog(ctx, query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowsCtx(ctx, v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -309,7 +303,6 @@ func (conn *BaseMysqlSqlxConn) QueryRowsPartial(v any, query string, args ...any
 	_, err := conn.withDBLog(context.Background(), query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowsPartial(v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
@@ -324,11 +317,30 @@ func (conn *BaseMysqlSqlxConn) QueryRowsPartialCtx(ctx context.Context, v any, q
 	_, err := conn.withDBLog(ctx, query, args, func() (any, error) {
 		e := conn.autoSwitch(query).QueryRowsPartialCtx(ctx, v, query, args...)
 		if e != nil {
-			//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 			return nil, e
 		}
 
 		return rowCount(getSliceLen(v)), nil
+	})
+
+	return err
+}
+
+// TransactCtx 執行一個 transaction，callback 內的操作會自動 commit 或 rollback
+func (conn *BaseMysqlSqlxConn) TransactCtx(
+	ctx context.Context,
+	fn func(ctx context.Context, session sqlx.Session) error,
+) error {
+	// 先記錄開始 log
+	if _, startErr := conn.withDBLog(ctx, "TRANSACTION START", nil, func() (any, error) {
+		return nil, nil
+	}); startErr != nil {
+		return startErr
+	}
+
+	// 真正執行 transaction，同時記 log
+	_, err := conn.withDBLog(ctx, "TRANSACTION END", nil, func() (any, error) {
+		return nil, conn.autoSwitch("").TransactCtx(ctx, fn)
 	})
 
 	return err

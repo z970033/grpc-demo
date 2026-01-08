@@ -23,11 +23,12 @@ type DemoConfig struct {
 	// redis 的相關設定
 	RedisCfg struct {
 		FeedbackM redis.BaseRedisConf
+		TelegramM redis.BaseRedisConf
 		LocalM    redis.BaseRedisConf
 	}
 
 	// api 的相關設定
 	API struct {
-		Durian api.BaseAPIConf
+		Acc api.BaseAPIConf
 	}
 }

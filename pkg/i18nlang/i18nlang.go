@@ -2,6 +2,8 @@ package i18nlang
 
 import (
 	"context"
+	"fmt"
+	"grpc-demo/pkg/user"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -13,6 +15,7 @@ import (
 // 你的 application.IService 只要有這個方法即可被注入。
 type Service interface {
 	GetI18NLanguage(ctx context.Context, logicMsg, lang string) string
+	GetTranslationsByKeys(ctx context.Context, keys []string, lang string) map[string]string
 }
 
 // Tool 是 i18nlang 的主要物件
@@ -66,13 +69,9 @@ type Option func(*Tool)
 func WithTimeout(d time.Duration) Option { return func(t *Tool) { t.timeout = d } }
 
 // StrReplace 取字典檔，並做字串替換
-func (t *Tool) StrReplace(langKey string, parts ...[]string) string {
+func (t *Tool) StrReplace(ctx context.Context, langKey string, parts ...[]string) string {
 	// 取DB字典檔
-	ctx, cancel := context.WithTimeout(context.Background(), t.timeout)
-
-	defer cancel()
-
-	subject := t.svc.GetI18NLanguage(ctx, langKey, GetLang())
+	subject := t.svc.GetI18NLanguage(ctx, langKey, t.getLang(ctx))
 
 	// 字典檔不存在 or 替換標籤與替換字元數量不對
 	if subject == "" || len(parts) != 2 {
@@ -148,4 +147,49 @@ func strReplaceSequentialToken(subject string, tokens, replacements []string) st
 
 	// 回傳結果
 	return final.String()
+}
+
+// Translate 取得指定語系的翻譯文字，並將 args 套入 fmt 佔位符。
+// 若 context 中無使用者，預設語系為 "zh-cn"。
+// args 順序需與翻譯文字中的佔位符對應，否則會出現格式化錯誤。
+func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) string {
+	lang := t.getLang(ctx)
+
+	subject := t.svc.GetI18NLanguage(ctx, langKey, lang)
+
+	if subject == "" {
+		return langKey
+	}
+
+	if len(args) == 0 {
+		return subject
+	}
+
+	return fmt.Sprintf(subject, args...)
+}
+
+// GetTranslationsByKeys 批次取得翻譯
+func (t *Tool) GetTranslationsByKeys(ctx context.Context, keys []string) map[string]string {
+	lang := t.getLang(ctx)
+
+	if len(keys) == 0 {
+		return map[string]string{}
+	}
+
+	return t.svc.GetTranslationsByKeys(ctx, keys, lang)
+}
+
+// 提取語系邏輯
+func (t *Tool) getLang(ctx context.Context) string {
+	u, err := user.GetFromContext(ctx)
+	if err != nil || u == nil {
+		return "zh-cn" // 預設語系
+	}
+
+	return u.Lang()
+}
+
+// GetLang 提取語系邏輯
+func (t *Tool) GetLang(ctx context.Context) string {
+	return t.getLang(ctx)
 }

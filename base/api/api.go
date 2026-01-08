@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"grpc-demo/base/log"
+	"grpc-demo/pkg/apperr"
 	"net"
 	"net/http"
 	"net/url"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/go-resty/resty/v2"
 	"github.com/zeromicro/go-zero/core/logc"
+	"github.com/zeromicro/go-zero/core/trace"
 )
 
 type (
@@ -52,6 +54,16 @@ type (
 	}
 
 	ctxKey string
+
+	// RespBody 回傳資料
+	RespBody interface {
+		IsSuccess() bool
+		ErrCode() string
+		ErrMsg() string
+	}
+
+	// ErrorHandler 定義了檢查 API Response 的自訂錯誤處理函式類型
+	ErrorHandler func(body RespBody) error
 )
 
 const (
@@ -178,6 +190,7 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 				Timestamp:   time.Now(),
 				DurationSec: cost.Seconds(),
 			},
+			Name:   cfg.Name,
 			URL:    r.Request.URL,
 			Status: r.StatusCode(),
 			Param:  params,
@@ -202,7 +215,7 @@ func (b *BaseClient) SetHeader(key, value string) {
 }
 
 func (b *BaseClient) newRequest(ctx context.Context) *resty.Request {
-	return b.client.R().SetContext(context.WithValue(context.Background(), logCtxKey, ctx))
+	return b.client.R().SetContext(context.WithValue(context.Background(), logCtxKey, ctx)).SetHeader("trace", trace.TraceIDFromContext(ctx))
 }
 
 // Get 封裝 GET 請求
@@ -215,7 +228,6 @@ func (b *BaseClient) Get(ctx context.Context, targetURL string, query map[string
 
 	resp, err := req.Get(targetURL)
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return resp, err
 }
 
@@ -226,7 +238,6 @@ func (b *BaseClient) PostRaw(ctx context.Context, targetURL string, body any) (*
 		SetHeader("Content-Type", "application/json").
 		SetBody(body)
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Post(targetURL)
 }
 
@@ -237,7 +248,6 @@ func (b *BaseClient) PostForm(ctx context.Context, targetURL string, form map[st
 		SetHeader("Content-Type", "application/x-www-form-urlencoded").
 		SetFormData(form)
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Post(targetURL)
 }
 
@@ -247,7 +257,6 @@ func (b *BaseClient) PutRaw(ctx context.Context, targetURL string, body any) (*r
 		SetContext(ctx).
 		SetBody(body)
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Put(targetURL)
 }
 
@@ -258,7 +267,6 @@ func (b *BaseClient) PutForm(ctx context.Context, targetURL string, form map[str
 		SetHeader("Content-Type", "application/x-www-form-urlencoded").
 		SetFormData(form)
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Put(targetURL)
 }
 
@@ -270,7 +278,6 @@ func (b *BaseClient) DeleteRaw(ctx context.Context, targetURL string, body any) 
 		req.SetBody(body)
 	}
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Delete(targetURL)
 }
 
@@ -283,7 +290,6 @@ func (b *BaseClient) DeleteForm(ctx context.Context, targetURL string, form map[
 		req.SetFormData(form)
 	}
 
-	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return req.Delete(targetURL)
 }
 
@@ -309,4 +315,30 @@ func (b *BaseClient) ResultToJSONLog(ctx context.Context, v any) {
 	}
 
 	logc.Info(ctx, string(jsonData))
+}
+
+// CheckResponse 解析並檢查 API Response
+func (b *BaseClient) CheckResponse(resp *resty.Response, body RespBody, handler ...ErrorHandler) error {
+	if resp == nil {
+		return fmt.Errorf("nil response")
+	}
+
+	if !resp.IsSuccess() {
+		return fmt.Errorf("http code is %d", resp.StatusCode())
+	}
+
+	if err := json.Unmarshal(resp.Body(), body); err != nil {
+		logc.Errorf(context.Background(), "API Response: %s", string(resp.Body()))
+		return fmt.Errorf("failed to unmarshal response: %w", err)
+	}
+
+	if !body.IsSuccess() {
+		if len(handler) > 0 && handler[0] != nil {
+			return handler[0](body) // 使用 handler 判斷
+		}
+
+		return apperr.New(body.ErrCode(), body.ErrMsg())
+	}
+
+	return nil
 }

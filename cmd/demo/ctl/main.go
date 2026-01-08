@@ -3,13 +3,16 @@ package main
 import (
 	"flag"
 	"fmt"
-	"runtime/debug"
+	"os"
 
+	"grpc-demo/base/notice"
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/interceptor"
 	demoserviceServer "grpc-demo/internal/server/demoservice/ctl"
 	"grpc-demo/internal/svc"
 	"grpc-demo/pb/demo/ctl"
+	"grpc-demo/pkg/cmdx"
+	"grpc-demo/pkg/env"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -20,13 +23,35 @@ import (
 	"google.golang.org/grpc/reflection"
 )
 
-var configFile = flag.String("f", "etc/demo.yaml", "the config file")
-
 func main() {
+	// 初始化環境
+	env.Init()
+
+	// 自動依環境拼 config 路徑
+	defaultConfig := fmt.Sprintf("etc/%s/demo.yaml", env.Get())
+
+	// 仍允許 -f 覆蓋
+	configFile := flag.String("f", defaultConfig, "config file")
+
 	flag.Parse()
 
+	// 共用 YAML
+	commonFiles := []string{
+		*configFile,
+		fmt.Sprintf("etc/%s/db.yaml", env.Get()),
+		fmt.Sprintf("etc/%s/api.yaml", env.Get()),
+		fmt.Sprintf("etc/%s/redis.yaml", env.Get()),
+	}
+
+	// 合併成暫存檔
+	tmpFile, err := cmdx.MergeYAML(commonFiles...)
+	if err != nil {
+		panic(fmt.Errorf("merge YAML failed: %w", err))
+	}
+	defer os.Remove(tmpFile) // 用完就刪
+
 	var c config.DemoConfig
-	conf.MustLoad(*configFile, &c, conf.UseEnv())
+	conf.MustLoad(tmpFile, &c, conf.UseEnv())
 	ctx := svc.NewDemoServiceContext(c)
 
 	// 設定統計報告上報器為 nil
@@ -44,28 +69,23 @@ func main() {
 		}
 	})
 
-	// 檢查 Metadata & 阻擋非法請求
-	s.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())
-	// log 初始化
-	s.AddUnaryInterceptors(interceptor.LoggingInterceptor())
-	// 回傳 API資料
-	s.AddUnaryInterceptors(interceptor.ReturnInterceptor())
+	// 設定通知用的專案名稱
+	notice.SetProjectName("grpc-demo - demo")
+
+	// 攔截器
+	s.AddUnaryInterceptors(
+		// 檢查 Metadata & 阻擋非法請求
+		interceptor.MetadataCheckInterceptor(),
+		// 檢查 Source & 阻擋來源錯誤請求
+		interceptor.SourceCheckInterceptor(interceptor.Ctl),
+		// log 初始化
+		interceptor.LoggingInterceptor(),
+		// 回傳 API資料
+		interceptor.ReturnInterceptor(),
+	)
 
 	defer s.Stop()
 
-	fmt.Printf("Starting rpc server at %s (go-zero %s)...\n", c.ListenOn, getGoZeroVersion())
+	fmt.Printf("Starting rpc server at %s (go-zero %s)...\n", c.ListenOn, cmdx.GetGoZeroVersion())
 	s.Start()
-}
-
-// 取得當前 go-zero 版本
-func getGoZeroVersion() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		for _, dep := range info.Deps {
-			if dep.Path == "github.com/zeromicro/go-zero" {
-				return dep.Version
-			}
-		}
-	}
-
-	return "unknown"
 }

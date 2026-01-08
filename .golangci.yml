@@ -30,7 +30,6 @@ linters:
     - unparam
     - unused
     - whitespace
-    - wrapcheck
     - wsl_v5
 
   settings:

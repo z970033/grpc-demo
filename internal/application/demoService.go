@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"grpc-demo/base/log"
+	"grpc-demo/internal/domain/demo"
 	"grpc-demo/internal/interface/application"
 	"grpc-demo/internal/interface/repository"
 )
@@ -21,15 +22,15 @@ func NewDemoServier(repo repository.DemoRepository) application.DemoService {
 	return &demoServierImpl{repo: repo}
 }
 
-func (ds *demoServierImpl) CallrServiceTest(ctx context.Context) (string, error) {
+func (ds *demoServierImpl) CallrServiceTest(ctx context.Context, data demo.Query) (string, error) {
 	log.AddInfoLog(ctx, "service 測試")
 
-	if _, err := ds.repo.DemoData(ctx, 1); err != nil {
+	if _, err := ds.repo.DemoData(ctx, data); err != nil {
 		return "", fmt.Errorf("demo failed: %w", err)
 	}
 
-	if _, err := ds.repo.GetUserSession(ctx, 456060454); err != nil {
-		return "", fmt.Errorf("getUserSession failed: %w", err)
+	if _, err := ds.repo.GetHallList(ctx); err != nil {
+		return "", fmt.Errorf("getHallList failed: %w", err)
 	}
 
 	return "aaa", nil

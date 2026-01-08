@@ -1,11 +1,12 @@
 package svc
 
 import (
+	"grpc-demo/base/notice"
 	"grpc-demo/base/redis"
 	"grpc-demo/base/sqlx"
 	"grpc-demo/internal/application"
 	"grpc-demo/internal/config"
-	"grpc-demo/internal/external"
+	"grpc-demo/internal/external/acc"
 	appInterace "grpc-demo/internal/interface/application"
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
@@ -24,11 +25,6 @@ type (
 	RedisGroup struct {
 		Feedback redis.MSConn
 		Local    redis.MSConn
-	}
-
-	// APIGroup API群組
-	APIGroup struct {
-		Durian *external.DurianClient
 	}
 )
 
@@ -56,15 +52,19 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 
 	// 初始化 Redis
 	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.LocalM)
+	telegramRedis := redis.BaseMustNewRedis(c.RedisCfg.TelegramM)
 
 	// 初始化 API
-	durianAPI := external.NewDurianClient(c.API.Durian)
+	accAPI := acc.NewClient(c.API.Acc)
 
 	// 初始化 Repository
-	demoRepo := repository.NewDemoRepository(agCommRoundModel, feedbackRedis, durianAPI)
+	demoRepo := repository.NewDemoRepository(agCommRoundModel, feedbackRedis, accAPI)
 
 	// 初始化 Service
 	demoService := application.NewDemoServier(demoRepo)
+
+	// 初始化 Telegram 通知
+	notice.Init(notice.NewRedisPublisher(telegramRedis))
 
 	return &DemoServiceContext{
 		Config:       c,

@@ -48,6 +48,7 @@ type RedisEntry struct {
 // APIEntry 定義API log的結構
 type APIEntry struct {
 	BaseLogEntry
+	Name   string // api名稱
 	URL    string // 請求網址
 	Status int    // http 狀態
 	Param  string // 帶入參數
