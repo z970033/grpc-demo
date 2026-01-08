@@ -1,11 +1,10 @@
 // Version:0
 
-// rpc直接套好統一回傳格式
 syntax = "proto3";
 
-package demo_ctlag; // ✅ proto package（建議與 RPC 服務同名）
+package demo_ctl;
 
-option go_package = "./pb/demo/ctlag"; // ✅ 指定 Go 套件路徑
+option go_package = "./pb/demo/ctl";
 
 // 取得getdemo 詳細設定 - 帶入
 message GetDemoDetailRequest {

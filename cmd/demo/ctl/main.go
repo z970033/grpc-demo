@@ -7,9 +7,9 @@ import (
 
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/interceptor"
-	demoserviceServer "grpc-demo/internal/server/demoservice/ctlag"
+	demoserviceServer "grpc-demo/internal/server/demoservice/ctl"
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/demo/ctlag"
+	"grpc-demo/pb/demo/ctl"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -37,14 +37,14 @@ func main() {
 	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		ctlag.RegisterDemoServiceServer(grpcServer, demoserviceServer.NewDemoServiceServer(ctx))
+		ctl.RegisterDemoServiceServer(grpcServer, demoserviceServer.NewDemoServiceServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)
 		}
 	})
 
-	// 檢查 Metadata ＆ 阻擋非法請求
+	// 檢查 Metadata & 阻擋非法請求
 	s.AddUnaryInterceptors(interceptor.MetadataCheckInterceptor())
 	// log 初始化
 	s.AddUnaryInterceptors(interceptor.LoggingInterceptor())
