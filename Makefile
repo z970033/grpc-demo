@@ -341,7 +341,7 @@ model:
 
 deleteDemo:
 	@rm -rf cmd/demo; \
-	rm -f etc/demo.yaml; \
+	rm -f etc/local/demo.yaml; \
 	rm -f internal/application/demoService.go; \
 	rm -f internal/config/config.go; \
 	rm -rf internal/logic/demoservice; \
@@ -351,11 +351,11 @@ deleteDemo:
 	rm -rf internal/server/demoservice; \
 	rm -f internal/svc/demoServiceContext.go; \
 	rm -rf pb/demo; \
-	rm -rf proto/demo; \
+	rm -rf proto/demo_ctl; \
 	rm -f internal/external/durian.go; \
 	rm -f internal/interface/application/demoInterface.go; \
 	rm -f internal/interface/repository/demoInterface.go; \
-	rm -f internal/domain/demo; \
+	rm -rf internal/domain/demo; \
 
 help:
 	@echo ""
