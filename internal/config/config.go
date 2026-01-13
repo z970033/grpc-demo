@@ -32,3 +32,9 @@ type DemoConfig struct {
 		Acc api.BaseAPIConf
 	}
 }
+
+// PopupNoticeConfig 定義 PopupNotice RPC 服務的設定結構
+type PopupNoticeConfig struct {
+	// go-zero 的 RPC 伺服器設定
+	zrpc.RpcServerConf
+}

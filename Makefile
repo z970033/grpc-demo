@@ -136,7 +136,7 @@ grpc:
 					perl -i -pe "s/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 設定通知用的專案名稱\n\tnotice.SetProjectName(\"$(module) - $$serve_lower\")\n\n\tdefer s.Stop()/" "$$cmd_root/main.go"; \
 				fi; \
 				if ! grep -q "MetadataCheckInterceptor" "$$cmd_root/main.go"; then \
-					perl -i -pe "s/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 攔截器\n\ts.AddUnaryInterceptors(\n\t\t\/\/ 檢查 Metadata & 阻擋非法請求\n\t\tinterceptor.MetadataCheckInterceptor(),\n\t\t\/\/ 檢查 Source & 阻擋來源錯誤請求\n\t\tinterceptor.SourceCheckInterceptor(interceptor.$$endPoint_pascal),\n\t\t\/\/ log 初始化\n\t\tinterceptor.LoggingInterceptor(),\n\t\t\/\/ 回傳 API資料\n\t\tinterceptor.ReturnInterceptor(),\n\t)\n\n\tdefer s.Stop()/" "$$cmd_root/main.go"; \
+					perl -i -pe "s/^(\s*)defer s\.Stop\(\)/\n\t\/\/ 攔截器\n\ts.AddUnaryInterceptors(\n\t\t\/\/ 檢查 Metadata & 阻擋非法請求\n\t\tinterceptor.MetadataCheckInterceptor(),\n\t\t\/\/ 檢查 Source & 阻擋來源錯誤請求\n\t\tinterceptor.SourceCheckInterceptor(cmdx.GetSource()),\n\t\t\/\/ log 初始化\n\t\tinterceptor.LoggingInterceptor(),\n\t\t\/\/ 回傳 API資料\n\t\tinterceptor.ReturnInterceptor(),\n\t)\n\n\tdefer s.Stop()/" "$$cmd_root/main.go"; \
 				fi; \
 			fi; \
 			goimports -w "$$cmd_root/main.go"; \

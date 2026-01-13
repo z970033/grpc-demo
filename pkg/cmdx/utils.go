@@ -2,9 +2,31 @@ package cmdx
 
 import (
 	"os"
+	"runtime"
 	"runtime/debug"
+	"strings"
 
 	"gopkg.in/yaml.v2" // 確保你有引入 yaml 套件
+)
+
+const (
+	// Ctl 控端
+	Ctl SourceName = "ctl"
+	// Ag 管端
+	Ag SourceName = "ag"
+	// Mem 客端
+	Mem SourceName = "mem"
+	// Common 全端共用
+	Common SourceName = "common"
+	// Internal 內部
+	Internal SourceName = "internal"
+	// Ctlag 控管端
+	Ctlag SourceName = "ctlag"
+)
+
+type (
+	// SourceName 來源名稱
+	SourceName string
 )
 
 // GetGoZeroVersion 取得當前 go-zero 版本
@@ -64,4 +86,37 @@ func MergeYAML(files ...string) (string, error) {
 	}
 
 	return tmpFile.Name(), nil
+}
+
+// GetSource 取得端口來源 - 依據cmd路徑
+func GetSource() SourceName {
+	_, file, _, ok := runtime.Caller(1)
+
+	if !ok {
+		return ""
+	}
+
+	file = strings.ReplaceAll(file, "\\", "/")
+
+	var source SourceName
+
+	if ok {
+		// 2. 根據路徑特徵判斷
+		switch {
+		case strings.Contains(file, "/ctl/"):
+			source = Ctl
+		case strings.Contains(file, "/mem/"):
+			source = Mem
+		case strings.Contains(file, "/ag/"):
+			source = Ag
+		case strings.Contains(file, "/common/"):
+			source = Common
+		case strings.Contains(file, "/internal/"):
+			source = Common
+		default:
+			source = ""
+		}
+	}
+
+	return source
 }

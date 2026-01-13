@@ -77,7 +77,7 @@ func main() {
 		// 檢查 Metadata & 阻擋非法請求
 		interceptor.MetadataCheckInterceptor(),
 		// 檢查 Source & 阻擋來源錯誤請求
-		interceptor.SourceCheckInterceptor(interceptor.Ctl),
+		interceptor.SourceCheckInterceptor(cmdx.GetSource()),
 		// log 初始化
 		interceptor.LoggingInterceptor(),
 		// 回傳 API資料
