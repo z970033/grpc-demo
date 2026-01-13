@@ -80,6 +80,7 @@ init:
 	find . -type f \( -name "*.go" -o -name "go.mod" -o -name "go.sum" \) | while read file; do \
 		sed -i "" "s#$$old_module#$(name)#g" "$$file"; \
 	done; \
+	gofmt -s -w .; \
 	echo "\033[1;32m✅ 替換完成\033[0m";
 
 proto:
