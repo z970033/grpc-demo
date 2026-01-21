@@ -39,7 +39,7 @@ func NewClient(cfg api.BaseAPIConf) *Client {
 func (acc *Client) GetHallList(ctx context.Context, q HallListQuery) ([]HallInfo, error) {
 	path := "/api/domain"
 
-	query := map[string]string{}
+	query := map[string]any{}
 
 	if q.Enable != nil {
 		query["enable"] = strconv.FormatBool(*q.Enable)

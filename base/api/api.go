@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -44,7 +45,7 @@ type (
 	// Client 定義 API 呼叫介面
 	Client interface {
 		SetHeader(key, value string)
-		Get(ctx context.Context, url string, query map[string]string) (*resty.Response, error)
+		Get(ctx context.Context, targetURL string, query map[string]any) (*resty.Response, error)
 		PostRaw(ctx context.Context, url string, body any) (*resty.Response, error)
 		PostForm(ctx context.Context, url string, form map[string]string) (*resty.Response, error)
 		PutRaw(ctx context.Context, url string, body any) (*resty.Response, error)
@@ -218,12 +219,56 @@ func (b *BaseClient) newRequest(ctx context.Context) *resty.Request {
 	return b.client.R().SetContext(context.WithValue(context.Background(), logCtxKey, ctx)).SetHeader("trace", trace.TraceIDFromContext(ctx))
 }
 
-// Get 封裝 GET 請求
-func (b *BaseClient) Get(ctx context.Context, targetURL string, query map[string]string) (*resty.Response, error) {
+// Get 封裝 GET 請求（支援 array query）
+func (b *BaseClient) Get(ctx context.Context, targetURL string, query map[string]any) (*resty.Response, error) {
 	req := b.newRequest(ctx)
 
 	if len(query) > 0 {
-		req.SetQueryParams(query) // 將 map 轉成 ?key=value&key2=value2
+		values := url.Values{}
+
+		for key, val := range query {
+			if val == nil {
+				continue
+			}
+
+			switch v := val.(type) {
+			case string:
+				values.Add(key, v)
+
+			case int, int32, int64:
+				values.Add(key, fmt.Sprint(v))
+
+			case uint, uint32, uint64:
+				values.Add(key, fmt.Sprint(v))
+
+			case []string:
+				for _, item := range v {
+					values.Add(key+"[]", item)
+				}
+
+			case []int:
+				for _, item := range v {
+					values.Add(key+"[]", strconv.Itoa(item))
+				}
+
+			case []int64:
+				for _, item := range v {
+					values.Add(key+"[]", strconv.FormatInt(item, 10))
+				}
+
+			case []uint64:
+				for _, item := range v {
+					values.Add(key+"[]", strconv.FormatUint(item, 10))
+				}
+
+			default:
+				values.Add(key, fmt.Sprint(v))
+			}
+		}
+
+		if len(values) > 0 {
+			req.SetQueryParamsFromValues(values)
+		}
 	}
 
 	resp, err := req.Get(targetURL)

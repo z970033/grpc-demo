@@ -1,6 +1,9 @@
 Name: demo.rpc
 ListenOn: 0.0.0.0:8081
 
+# gRPC Server Timeout(5分)
+Timeout: 300000
+
 # Etcd:
 #   Hosts:
 #   - 127.0.0.1:2379
