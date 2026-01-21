@@ -29,7 +29,7 @@ type (
 		//nolint:staticcheck // optional、default 是 go-zero 框架使用
 		Port string `json:",optional,default="`
 		//nolint:staticcheck // 同上
-		Timeout time.Duration `json:",default=5s"`
+		Timeout time.Duration `json:",default=30s"`
 		Headers map[string]string
 		//nolint:staticcheck // 同上
 		Proxy string `json:",optional,default="` // 預設空字串，不走 proxy
@@ -114,8 +114,7 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 	// 建立 Resty client
 	client := resty.NewWithClient(hc).
 		SetBaseURL(baseURL).
-		SetHeaders(cfg.Headers).
-		SetTimeout(5 * time.Second)
+		SetHeaders(cfg.Headers)
 
 	// 如果 cfg.Host 有值，每個 request 都覆寫 req.Host
 	if cfg.Host != "" {
