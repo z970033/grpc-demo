@@ -367,12 +367,28 @@ func (b *BaseClient) CheckResponse(resp *resty.Response, body RespBody, handler 
 		return fmt.Errorf("nil response")
 	}
 
+	// 取得請求與回應的詳細資訊
+	req := resp.Request
+	reqURL := req.URL
+	method := req.Method
+	duration := resp.Time() // 取得耗時
+	reqBody := req.Body
+
 	if !resp.IsSuccess() {
+		logc.Errorf(req.Context(),
+			"[API Error - Http] Method: %s | URL: %s | Status: %d | Duration: %v | Request: %v | Response: %s",
+			method, reqURL, resp.StatusCode(), duration, reqBody, resp.String(),
+		)
+
 		return fmt.Errorf("http code is %d", resp.StatusCode())
 	}
 
 	if err := json.Unmarshal(resp.Body(), body); err != nil {
-		logc.Errorf(context.Background(), "API Response: %s", string(resp.Body()))
+		logc.Errorf(req.Context(),
+			"[API Error - Unmarshal] Method: %s | URL: %s | Status: %d | Duration: %v | Request: %v | Response: %s",
+			method, reqURL, resp.StatusCode(), duration, reqBody, resp.String(),
+		)
+
 		return fmt.Errorf("failed to unmarshal response: %w", err)
 	}
 
