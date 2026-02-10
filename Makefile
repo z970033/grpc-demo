@@ -110,7 +110,7 @@ grpc:
 	serve_lower=$$(echo "$$serve" | tr -d '_' | tr '[:upper:]' '[:lower:]'); \
 	serve_pascal=$$(echo "$$serve" | awk -F'_' '{for(i=1;i<=NF;i++){printf toupper(substr($$i,1,1)) substr($$i,2)}}'); \
 	endPoint_pascal=$$(echo "$$endPoint" | awk '{printf toupper(substr($$0,1,1)) substr($$0,2)}'); \
-	etc_file="etc/$$serve_camel.yaml"; \
+	etc_file="etc/$$endPoint$$serve_pascal.yaml"; \
 	echo "\033[1;36m================= ⚙️ 開始調整 etc =================\033[0m"; \
 	if [ ! -f "$$etc_file" ]; then \
 		if [ -f "etc/$$serve_camel$$endPoint_pascal.yaml" ]; then \
