@@ -1,7 +1,9 @@
 package validation
 
 import (
+	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -37,8 +39,9 @@ var dateFormats = []string{
 // getBuiltinRules 取得內建規則（不修改傳入的 Config）
 func getBuiltinRules() map[string]validator.Func {
 	return map[string]validator.Func{
-		"dateAfter": dateAfterValidation,
-		"regex":     regex,
+		"dateAfter":    dateAfterValidation,
+		"regex":        regex,
+		"requiredKeys": requiredKeys,
 		// ... 其他內建規則
 	}
 }
@@ -118,4 +121,103 @@ func regex(fl validator.FieldLevel) bool {
 	}
 
 	return re.MatchString(s)
+}
+
+// requiredKeys 驗證 Map 是否包含所有必填的 Key
+func requiredKeys(fl validator.FieldLevel) bool {
+	field := fl.Field()
+
+	// 1. 型別檢查
+	if field.Kind() != reflect.Map {
+		return false
+	}
+
+	// 2. 檢查 nil
+	if field.IsNil() {
+		return false
+	}
+
+	// 3. 取得參數
+	param := fl.Param()
+	if param == "" {
+		return true
+	}
+
+	requiredKeys := strings.Fields(param)
+	if len(requiredKeys) == 0 {
+		return true
+	}
+
+	// 4. 根據 Map Key 的型別進行比對
+	mapKeyType := field.Type().Key()
+
+	for _, rk := range requiredKeys {
+		// 將字串參數轉換成對應的型別
+		keyValue, err := convertStringToType(rk, mapKeyType)
+		if err != nil {
+			// 轉換失敗，視為驗證失敗
+			return false
+		}
+
+		// 檢查 Key 是否存在
+		if !field.MapIndex(keyValue).IsValid() {
+			return false
+		}
+	}
+
+	return true
+}
+
+// convertStringToType 將字串轉換成目標型別的 reflect.Value
+func convertStringToType(str string, targetType reflect.Type) (reflect.Value, error) {
+	switch targetType.Kind() {
+	case reflect.String:
+		return reflect.ValueOf(str), nil
+
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		i, err := strconv.ParseInt(str, 10, 64)
+		if err != nil {
+			return reflect.Value{}, err
+		}
+
+		// 轉換成目標型別
+		val := reflect.New(targetType).Elem()
+		val.SetInt(i)
+
+		return val, nil
+
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		u, err := strconv.ParseUint(str, 10, 64)
+		if err != nil {
+			return reflect.Value{}, err
+		}
+
+		val := reflect.New(targetType).Elem()
+		val.SetUint(u)
+
+		return val, nil
+
+	case reflect.Float32, reflect.Float64:
+		f, err := strconv.ParseFloat(str, 64)
+		if err != nil {
+			return reflect.Value{}, err
+		}
+
+		val := reflect.New(targetType).Elem()
+		val.SetFloat(f)
+
+		return val, nil
+
+	case reflect.Bool:
+		b, err := strconv.ParseBool(str)
+		if err != nil {
+			return reflect.Value{}, err
+		}
+
+		return reflect.ValueOf(b), nil
+
+	default:
+		// 不支援的型別
+		return reflect.Value{}, strconv.ErrSyntax
+	}
 }
