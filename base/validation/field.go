@@ -60,3 +60,20 @@ func (f Field) CustomErrorHandle(err error) error {
 
 	return pkgValidation.NewError(code, msg)
 }
+
+// AddRuleIfNotNil 輔助函數：如果欄位有值則新增驗證規則
+func AddRuleIfNotNil[T any](rules *[]pkgValidation.Rule, val *T, tag string, code *string, name ...string) {
+	if val != nil && code != nil {
+		rule := Field{
+			Val:  *val,
+			Tag:  tag,
+			Code: *code,
+		}
+
+		if len(name) > 0 {
+			rule.Name = name[0]
+		}
+
+		*rules = append(*rules, rule)
+	}
+}
