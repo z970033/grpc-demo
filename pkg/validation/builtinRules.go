@@ -42,6 +42,7 @@ func getBuiltinRules() map[string]validator.Func {
 		"dateAfter":    dateAfterValidation,
 		"regex":        regex,
 		"requiredKeys": requiredKeys,
+		"requiredBool": requiredBool,
 		// ... 其他內建規則
 	}
 }
@@ -166,6 +167,25 @@ func requiredKeys(fl validator.FieldLevel) bool {
 	}
 
 	return true
+}
+
+// requiredBool: 驗證值是 bool 且必填
+func requiredBool(fl validator.FieldLevel) bool {
+	field := fl.Field()
+
+	// 如果是指標
+	if field.Kind() == reflect.Ptr {
+		// 指標不能為 nil
+		if field.IsNil() {
+			return false
+		}
+
+		// 解引用後必須是 bool
+		return field.Elem().Kind() == reflect.Bool
+	}
+
+	// 如果不是指標，直接檢查是否為 bool
+	return field.Kind() == reflect.Bool
 }
 
 // convertStringToType 將字串轉換成目標型別的 reflect.Value
