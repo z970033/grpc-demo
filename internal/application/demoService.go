@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"grpc-demo/base/log"
 	"grpc-demo/internal/domain/demo"
+	"grpc-demo/internal/domain/permission"
 	"grpc-demo/internal/interface/application"
 	"grpc-demo/internal/interface/repository"
 )
@@ -34,4 +35,20 @@ func (ds *demoServierImpl) CallrServiceTest(ctx context.Context, data demo.Query
 	}
 
 	return "aaa", nil
+}
+
+// GetCtlPermissionList 取得控端權限列表
+func (ds *demoServierImpl) GetCtlPermissionList(_ context.Context, data permission.Query) (map[permission.Module]permission.Action, error) {
+	result := make(map[permission.Module]permission.Action, len(data.List))
+	// 將參數 _ context.Context，改成 ctx context.Context。並自己根據需求實作內容
+
+	return result, nil
+}
+
+// GetAgPermissionList 取得管端權限列表
+func (ds *demoServierImpl) GetAgPermissionList(_ context.Context, data permission.Query) (map[permission.Module]permission.Action, error) {
+	result := make(map[permission.Module]permission.Action, len(data.List))
+	// 將參數 _ context.Context，改成 ctx context.Context。並自己根據需求實作內容
+
+	return result, nil
 }

@@ -7,6 +7,7 @@ import (
 
 	"grpc-demo/base/notice"
 	"grpc-demo/internal/config"
+	"grpc-demo/internal/domain/permission"
 	"grpc-demo/internal/interceptor"
 	demoserviceServer "grpc-demo/internal/server/demoservice/ctl"
 	"grpc-demo/internal/svc"
@@ -80,6 +81,8 @@ func main() {
 		interceptor.SourceCheckInterceptor(cmdx.GetSource()),
 		// log 初始化
 		interceptor.LoggingInterceptor(),
+		// 權限檢查
+		interceptor.PermissionInterceptor(ctx.DemoService, permission.ModuleDemo),
 		// 回傳 API資料
 		interceptor.ReturnInterceptor(),
 	)

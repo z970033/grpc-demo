@@ -32,7 +32,6 @@ func NewDemoRepository(agCommRoundModel model.AgCommRoundModel, feedbackRedis re
 // Demo 執行示範操作，目前只呼叫 model 中的 FindOne 方法
 func (r *demoRepositoryImpl) Demo(ctx context.Context, id uint64) error {
 	// 呼叫 model 內的方法取得 ID 為 1 的資料，並檢查錯誤
-	//nolint:wrapcheck // demo用所以不做錯誤處理
 	if _, err := r.agCommRoundModel.FindOne(ctx, id); err != nil {
 		return err
 	}
@@ -57,7 +56,6 @@ func (r *demoRepositoryImpl) DemoData(ctx context.Context, query demo.Query) (an
 	// 查 DB
 	data, err := r.agCommRoundModel.FindOne(ctx, id)
 	if err != nil {
-		//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 		return nil, err
 	}
 

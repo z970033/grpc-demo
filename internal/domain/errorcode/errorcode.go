@@ -6,4 +6,6 @@ var (
 	NotSetTag = "請自行定義錯誤代碼"
 	// Required 必填
 	Required = "請自行定義錯誤代碼 - 必填"
+	// PermissionDenied 權限不足
+	PermissionDenied = "權限不足 - 請自行定義錯誤代碼"
 )

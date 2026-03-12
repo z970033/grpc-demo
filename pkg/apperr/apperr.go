@@ -117,11 +117,9 @@ func ToGrpcStatus(err error, fallback codes.Code) error {
 			st = with
 		}
 
-		//nolint:wrapcheck // need to return grpc status directly
 		return st.Err()
 	}
 
 	// 其他一般 error
-	//nolint:wrapcheck // need to return grpc status directly
 	return status.New(fallback, err.Error()).Err()
 }
