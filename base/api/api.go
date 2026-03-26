@@ -54,8 +54,6 @@ type (
 		DeleteForm(ctx context.Context, url string, form map[string]string) (*resty.Response, error)
 	}
 
-	ctxKey string
-
 	// RespBody 回傳資料
 	RespBody interface {
 		IsSuccess() bool
@@ -65,10 +63,6 @@ type (
 
 	// ErrorHandler 定義了檢查 API Response 的自訂錯誤處理函式類型
 	ErrorHandler func(body RespBody) error
-)
-
-const (
-	logCtxKey ctxKey = "logCtx"
 )
 
 var _ Client = (*BaseClient)(nil)
@@ -125,16 +119,9 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 	}
 
 	client.OnAfterResponse(func(_ *resty.Client, r *resty.Response) error {
-		var ctx context.Context
+		ctx := r.Request.Context()
 
 		cost := time.Since(r.Request.Time) // 請求花費時間
-
-		// 若該 ctx 是 background 或沒有 log key，再從 logCtx 取
-		if logCtxVal := r.Request.Context().Value(logCtxKey); logCtxVal != nil {
-			if logCtx, ok := logCtxVal.(context.Context); ok {
-				ctx = logCtx
-			}
-		}
 
 		var params string
 		// GET 的 query 參數
@@ -215,7 +202,7 @@ func (b *BaseClient) SetHeader(key, value string) {
 }
 
 func (b *BaseClient) newRequest(ctx context.Context) *resty.Request {
-	return b.client.R().SetContext(context.WithValue(context.Background(), logCtxKey, ctx)).SetHeader("trace", trace.TraceIDFromContext(ctx))
+	return b.client.R().SetContext(context.WithoutCancel(ctx)).SetHeader("trace", trace.TraceIDFromContext(ctx))
 }
 
 // Get 封裝 GET 請求（支援 array query）
@@ -277,8 +264,7 @@ func (b *BaseClient) Get(ctx context.Context, targetURL string, query map[string
 
 // PostRaw 發送 JSON (raw body)
 func (b *BaseClient) PostRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx).
+	req := b.newRequest(ctx).
 		SetHeader("Content-Type", "application/json").
 		SetBody(body)
 
@@ -287,8 +273,7 @@ func (b *BaseClient) PostRaw(ctx context.Context, targetURL string, body any) (*
 
 // PostForm 發送 x-www-form-urlencoded 表單
 func (b *BaseClient) PostForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx).
+	req := b.newRequest(ctx).
 		SetHeader("Content-Type", "application/x-www-form-urlencoded").
 		SetFormData(form)
 
@@ -297,8 +282,7 @@ func (b *BaseClient) PostForm(ctx context.Context, targetURL string, form map[st
 
 // PutRaw 執行 PUT 請求，傳送原始 JSON 或字串內容
 func (b *BaseClient) PutRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx).
+	req := b.newRequest(ctx).
 		SetBody(body)
 
 	return req.Put(targetURL)
@@ -306,8 +290,7 @@ func (b *BaseClient) PutRaw(ctx context.Context, targetURL string, body any) (*r
 
 // PutForm 執行 PUT 請求，使用表單格式傳送資料
 func (b *BaseClient) PutForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx).
+	req := b.newRequest(ctx).
 		SetHeader("Content-Type", "application/x-www-form-urlencoded").
 		SetFormData(form)
 
@@ -316,8 +299,7 @@ func (b *BaseClient) PutForm(ctx context.Context, targetURL string, form map[str
 
 // DeleteRaw 執行 DELETE 請求，傳送原始 JSON 或字串內容
 func (b *BaseClient) DeleteRaw(ctx context.Context, targetURL string, body any) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx)
+	req := b.newRequest(ctx)
 	if body != nil {
 		req.SetBody(body)
 	}
@@ -327,8 +309,7 @@ func (b *BaseClient) DeleteRaw(ctx context.Context, targetURL string, body any) 
 
 // DeleteForm 執行 DELETE 請求，使用表單格式傳送資料
 func (b *BaseClient) DeleteForm(ctx context.Context, targetURL string, form map[string]string) (*resty.Response, error) {
-	req := b.client.R().
-		SetContext(ctx).
+	req := b.newRequest(ctx).
 		SetHeader("Content-Type", "application/x-www-form-urlencoded")
 	if form != nil {
 		req.SetFormData(form)

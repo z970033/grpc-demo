@@ -2,7 +2,10 @@ package log
 
 import (
 	"context"
+	"runtime/debug"
 	"time"
+
+	"github.com/zeromicro/go-zero/core/logc"
 )
 
 // Entry log的介面
@@ -65,8 +68,13 @@ func WithLogCollector(ctx context.Context) context.Context {
 
 // AddLog 將新的 log 寫入 context 的收集器中
 func AddLog(ctx context.Context, entry Entry) {
-	if logs, ok := ctx.Value(logKey{}).(*[]Entry); ok {
-		*logs = append(*logs, entry)
+	if ctx != nil {
+		if logs, ok := ctx.Value(logKey{}).(*[]Entry); ok {
+			*logs = append(*logs, entry)
+		}
+	} else {
+		logc.Error(context.Background(), "AddLog: ctx is nil, called from:")
+		debug.PrintStack()
 	}
 }
 
