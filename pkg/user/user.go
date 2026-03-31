@@ -17,15 +17,17 @@ type User struct {
 	name  string
 	level string
 	lang  string
+	ip    string
 }
 
 // New 建立新的 User 實例
-func New(id, name, level, lang string) *User {
+func New(id, name, level, lang, ip string) *User {
 	return &User{
 		id:    id,
 		name:  name,
 		level: level,
 		lang:  lang,
+		ip:    ip,
 	}
 }
 
@@ -50,3 +52,6 @@ func (u *User) Level() string { return u.level }
 
 // Lang 回傳使用者語系
 func (u *User) Lang() string { return u.lang }
+
+// IP 回傳使用者 IP
+func (u *User) IP() string { return u.ip }
