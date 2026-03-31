@@ -4,3 +4,5 @@ DataBase:
   commissionS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/CommissionDB?parseTime=true
   bbCommonM: root:root@tcp(127.0.0.1:3306)/BB_Common?parseTime=true
   bbCommonS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/BB_Common?parseTime=true
+  csMemM: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true
+  csMemS: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true

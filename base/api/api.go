@@ -383,3 +383,17 @@ func (b *BaseClient) CheckResponse(resp *resty.Response, body RespBody, handler 
 
 	return nil
 }
+
+// GetWithQueryString 封裝 GET 請求 (map key 可帶入多個value)
+func (b *BaseClient) GetWithQueryString(ctx context.Context, targetURL, queryString string) (*resty.Response, error) {
+	req := b.newRequest(ctx)
+
+	if queryString != "" {
+		req.SetQueryString(queryString) // 將 map key 內 多個value，轉成 ?key[]=value&key[]=value2...
+	}
+
+	resp, err := req.Get(targetURL)
+
+	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
+	return resp, err
+}

@@ -1,0 +1,110 @@
+// Version:0
+
+syntax = "proto3";
+
+package common_ctl;
+
+option go_package = "./pb/common/ctl";
+
+
+message GetBaseRequest {}
+
+message GetBaseResponse {
+  RecordData data = 1;
+}
+
+message RecordData {
+  map<string, string> directories = 1;
+  repeated TreeNode record_func = 2;
+  string current_lang = 3;
+  string date = 4;
+  string cdn = 5;
+}
+
+// 通用樹節點
+message TreeNode {
+  string item = 1; // "1" / "image" / "dealer" ...
+  string name = 2; // "跑馬燈" / "彈跳公告" ...
+  repeated TreeNode sub = 3; // 子節點，對應 JSON 的 "sub"
+}
+
+message GetRecordRequest {
+  // 開始日期（預設今日，格式：Y-m-d）
+  string start_date = 1;
+
+  // 結束日期（預設今日，格式：Y-m-d）
+  string end_date = 2;
+
+  // 功能頁籤（預設1）
+  // e.g. 1：跑馬燈
+  uint64 func = 3;
+
+  // 操作項目（sub-item）
+  // e.g. 1, image, dealer, holiday, recommend, model
+  string item = 4;
+
+  // 操作者
+  // 特殊詞搜尋：管理者、廳主、系統提交
+  string operator = 5;
+
+  // 操作者 IP
+  string operator_ip = 6;
+
+  // 當前頁數（預設1）
+  uint64 page = 7;
+
+  // 每頁筆數（10,15,20,50,100,200；預設10）
+  uint64 page_size = 8;
+
+  // 廳主編號
+  uint64 hall_id = 9;
+
+  // 編號ID
+  uint64 target_id = 10;
+}
+
+message GetRecordResponse {
+  GetRecordData data = 1;
+}
+
+message GetRecordData {
+  repeated RecordItem list = 1;
+  int64 total_count = 2;
+}
+
+// 每一筆記錄
+message RecordItem {
+  string date_time = 1;
+  string item = 2;
+  string content = 3;
+  bool exist = 4;
+  string operator = 5;
+  string operator_ip = 6;
+  repeated RecordContentSub content_sub = 7;
+  string target_id = 8;
+}
+
+// contentSub[]
+message RecordContentSub {
+  string title = 1;
+  repeated RecordContentNode sub = 2;
+}
+
+// sub[] Level 1 / Level 2（巢狀）
+message RecordContentNode {
+  string style = 1;
+  string name = 2;
+  string before = 3;
+  string after = 4;
+  repeated string other = 5;
+  repeated RecordContentNode sub = 6; // 自己巢狀自己（遞迴結構）
+}
+
+
+service CommonService {
+  // GetBase 初始資料
+  rpc GetBase(GetBaseRequest) returns (GetBaseResponse);
+
+  // GetRecord 取得操作記錄
+  rpc GetRecord(GetRecordRequest) returns (GetRecordResponse);
+}

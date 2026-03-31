@@ -38,3 +38,21 @@ type PopupNoticeConfig struct {
 	// go-zero 的 RPC 伺服器設定
 	zrpc.RpcServerConf
 }
+
+// CommonConfig 定義 Common RPC 服務的設定結構
+type CommonConfig struct {
+	// go-zero 的 RPC 伺服器設定
+	zrpc.RpcServerConf
+
+	// DB 的相關設定
+	DataBase struct {
+		BbCommonS string
+		CsMemM    string
+		CsMemS    string
+	}
+
+	// api 的相關設定
+	API struct {
+		Acc api.BaseAPIConf
+	}
+}

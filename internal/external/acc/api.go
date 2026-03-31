@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"grpc-demo/base/api"
 	"grpc-demo/pkg/apperr"
+	"net/url"
 	"strconv"
+	"strings"
 )
 
 type (
@@ -64,4 +66,69 @@ func (acc *Client) GetHallList(ctx context.Context, q HallListQuery) ([]HallInfo
 // customErrorHandler 自定義 共用 error handler
 func customErrorHandler(body api.RespBody) error {
 	return apperr.New(body.ErrCode(), body.ErrMsg())
+}
+
+// GetUser 取會員ID資料
+func (acc *Client) GetUser(ctx context.Context, q UserQuery) ([]UserInfo, error) {
+	path := "/api/user/" + strconv.FormatUint(q.UserID, 10)
+
+	// 要回傳的資料項目
+	parts := make([]string, 0, len(q.Fields))
+	for _, f := range q.Fields {
+		parts = append(parts, "fields[]="+url.QueryEscape(f))
+	}
+
+	// Get url 參數串接
+	queryString := strings.Join(parts, "&")
+
+	// 呼叫封裝的 GET
+	resp, reqErr := acc.GetWithQueryString(ctx, path, queryString)
+	if reqErr != nil {
+		return []UserInfo{}, fmt.Errorf("request failed: %w", reqErr)
+	}
+
+	var out baseResp[[]UserInfo]
+
+	err := acc.CheckResponse(resp, &out, customErrorHandler)
+	if err != nil {
+		return []UserInfo{}, err
+	}
+
+	return out.Ret, nil
+}
+
+// GetUsers 回傳多個使用者資料
+func (acc *Client) GetUsers(ctx context.Context, q UsersQuery) ([]UserInfo, error) {
+	path := "/api/users"
+
+	// 要回傳的資料項目
+	parts := make([]string, 0, len(q.Fields))
+
+	if len(q.UserIDs) > 0 {
+		for _, f := range q.UserIDs {
+			parts = append(parts, "users[]="+strconv.FormatUint(f, 10))
+		}
+	}
+
+	for _, f := range q.Fields {
+		parts = append(parts, "fields[]="+url.QueryEscape(f))
+	}
+
+	// Get url 參數串接
+	queryString := strings.Join(parts, "&")
+
+	// 呼叫封裝的 GET
+	resp, reqErr := acc.GetWithQueryString(ctx, path, queryString)
+	if reqErr != nil {
+		return []UserInfo{}, fmt.Errorf("request failed: %w", reqErr)
+	}
+
+	var out baseResp[[]UserInfo]
+
+	err := acc.CheckResponse(resp, &out, customErrorHandler)
+	if err != nil {
+		return []UserInfo{}, err
+	}
+
+	return out.Ret, nil
 }
