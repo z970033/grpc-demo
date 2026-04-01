@@ -316,6 +316,13 @@ func (r *recordServiceImpl) convertSubContentToNodes(
 				node.Sub = append(node.Sub, subNode)
 			}
 		default:
+			// 優先查詢外部登記的 custom style 節點建構器
+			if builder := recordDomain.LookupNodeBuilder(sub.Style); builder != nil {
+				node = builder(sub.Content, directoriesBackEnd, translations, translateLogValue)
+				break
+			}
+
+			// 通用 fallback：標準 title / before / after 渲染
 			node.Style = sub.Style
 			node.Name = translateLogValue(sub.Content.GetTitle(), directoriesBackEnd, translations)
 			node.Before = translateLogValue(sub.Content.GetBefore(), directoriesBackEnd, translations)

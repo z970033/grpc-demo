@@ -135,6 +135,15 @@ func (n *SubContentNode) UnmarshalJSON(data []byte) error {
 
 		n.Content = &c
 	default:
+		// 查詢外部登記的 custom style 解析器
+		if resolver, ok := styleResolvers[n.Style]; ok {
+			c, err := resolver(aux.Content)
+			if err != nil {
+				return err
+			}
+
+			n.Content = c
+		}
 	}
 
 	return nil
@@ -142,11 +151,52 @@ func (n *SubContentNode) UnmarshalJSON(data []byte) error {
 
 // ContentInterface 內容介面
 type ContentInterface interface {
-	isRecordContent()        // 標記為記錄內容
+	IsRecordContent()        // 標記為記錄內容
 	GetTitle() []LogSegment  // 獲取標題
 	GetBefore() []LogSegment // 獲取修改前的值
 	GetAfter() []LogSegment  // 獲取修改後的值
 	GetOther() []OtherRecord // 獲取其他欄位
+}
+
+// StyleResolverFunc 自訂 style 的 JSON 解析工廠函數
+// 接收原始 JSON bytes，回傳對應的 ContentInterface 實例
+type StyleResolverFunc func(data []byte) (ContentInterface, error)
+
+// styleResolvers 存放外部登記的 custom style 解析器
+var styleResolvers = map[SubStyle]StyleResolverFunc{}
+
+// RegisterStyleResolver 登記一個自訂 SubStyle 的 JSON 解析器
+// 通常在外部 domain package 的 init() 中呼叫，確保 import 時自動生效
+func RegisterStyleResolver(style SubStyle, fn StyleResolverFunc) {
+	styleResolvers[style] = fn
+}
+
+// TranslateFunc 文字翻譯輔助函數型別，由 application layer 實作並透過 callback 傳入
+// 避免 domain 層直接依賴 application 的私有翻譯邏輯
+type TranslateFunc func(segments []LogSegment, directoriesBackEnd, translations map[string]string) string
+
+// NodeBuilderFunc 自訂 style 的 DTOContentNode 建構函數
+// content      — 該節點的 ContentInterface 實例
+// directoriesBackEnd, translations — 翻譯用字典
+// translate    — application layer 提供的翻譯 callback
+type NodeBuilderFunc func(
+	content ContentInterface,
+	directoriesBackEnd, translations map[string]string,
+	translate TranslateFunc,
+) *DTOContentNode
+
+// nodeBuilders 存放外部登記的 custom style 節點建構器
+var nodeBuilders = map[SubStyle]NodeBuilderFunc{}
+
+// RegisterNodeBuilder 登記一個自訂 SubStyle 的 DTOContentNode 建構器
+// 通常在外部 domain package 的 init() 中呼叫，確保 import 時自動生效
+func RegisterNodeBuilder(style SubStyle, fn NodeBuilderFunc) {
+	nodeBuilders[style] = fn
+}
+
+// LookupNodeBuilder 查詢已登記的節點建構器，找不到時回傳 nil
+func LookupNodeBuilder(style SubStyle) NodeBuilderFunc {
+	return nodeBuilders[style]
 }
 
 // TitleContent 標題專用
@@ -154,7 +204,9 @@ type TitleContent struct {
 	Title []LogSegment `json:"title"`
 }
 
-func (c *TitleContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *TitleContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *TitleContent) GetTitle() []LogSegment { return c.Title }
 
@@ -173,7 +225,9 @@ type NewContent struct {
 	After []LogSegment `json:"after"`
 }
 
-func (c *NewContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *NewContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *NewContent) GetTitle() []LogSegment { return c.Title }
 
@@ -193,7 +247,9 @@ type DiffContent struct {
 	After  []LogSegment `json:"after"`
 }
 
-func (c *DiffContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *DiffContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *DiffContent) GetTitle() []LogSegment { return c.Title }
 
@@ -212,7 +268,9 @@ type ImageNewContent struct {
 	After []LogSegment `json:"after"`
 }
 
-func (c *ImageNewContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *ImageNewContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *ImageNewContent) GetTitle() []LogSegment { return c.Title }
 
@@ -232,7 +290,9 @@ type ImageDiffContent struct {
 	After  []LogSegment `json:"after"`
 }
 
-func (c *ImageDiffContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *ImageDiffContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *ImageDiffContent) GetTitle() []LogSegment { return c.Title }
 
@@ -251,7 +311,9 @@ type SideContent struct {
 	Other     []OtherRecord `json:"other"`
 }
 
-func (c *SideContent) isRecordContent() {} // 標記為記錄內容
+// IsRecordContent 標記為記錄內容
+func (c *SideContent) IsRecordContent() {}
+
 // GetTitle 獲取標題
 func (c *SideContent) GetTitle() []LogSegment { return []LogSegment{} }
 
@@ -397,5 +459,13 @@ func Side(other ...OtherRecord) *SubContentNode {
 	return &SubContentNode{
 		Style:   SideStyle,
 		Content: &SideContent{Other: other},
+	}
+}
+
+// Custom 建立自定義節點
+func Custom(style SubStyle, content ContentInterface) *SubContentNode {
+	return &SubContentNode{
+		Style:   style,
+		Content: content,
 	}
 }

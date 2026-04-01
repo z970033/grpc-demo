@@ -104,6 +104,7 @@ func (l *GetRecordLogic) SetRecord() {
 							},
 						},
 					),
+					demorecordDomain.CustomDemo("客製化", "test", "test2"),
 				),
 			),
 		},

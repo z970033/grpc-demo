@@ -62,6 +62,7 @@ const (
 // SubStyle 內容類型
 type SubStyle string
 
+// 預設樣式
 const (
 	// TitleStyle 標題樣式, 只會拿 title 做顯示
 	TitleStyle SubStyle = "title"
@@ -80,6 +81,12 @@ const (
 
 	// ExistSub 當該帳號不存在做帳號已刪除使用
 	ExistSub SubStyle = "exist"
+)
+
+// 自訂樣式:定義在這邊請勿重複
+const (
+	// CustomShowStyle 自訂樣式
+	CustomShowStyle SubStyle = "custom_show"
 )
 
 // Directories 字典檔 前端使用
