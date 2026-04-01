@@ -1,6 +1,7 @@
 package record
 
 import (
+	"context"
 	"encoding/json"
 	"time"
 )
@@ -176,28 +177,16 @@ func RegisterStyleResolver(style SubStyle, fn StyleResolverFunc) {
 type TranslateFunc func(segments []LogSegment, directoriesBackEnd, translations map[string]string) string
 
 // NodeBuilderFunc 自訂 style 的 DTOContentNode 建構函數
+// ctx          — 用於外部呼叫 DB 或是 API 使用
 // content      — 該節點的 ContentInterface 實例
 // directoriesBackEnd, translations — 翻譯用字典
 // translate    — application layer 提供的翻譯 callback
 type NodeBuilderFunc func(
+	ctx context.Context,
 	content ContentInterface,
 	directoriesBackEnd, translations map[string]string,
 	translate TranslateFunc,
-) *DTOContentNode
-
-// nodeBuilders 存放外部登記的 custom style 節點建構器
-var nodeBuilders = map[SubStyle]NodeBuilderFunc{}
-
-// RegisterNodeBuilder 登記一個自訂 SubStyle 的 DTOContentNode 建構器
-// 通常在外部 domain package 的 init() 中呼叫，確保 import 時自動生效
-func RegisterNodeBuilder(style SubStyle, fn NodeBuilderFunc) {
-	nodeBuilders[style] = fn
-}
-
-// LookupNodeBuilder 查詢已登記的節點建構器，找不到時回傳 nil
-func LookupNodeBuilder(style SubStyle) NodeBuilderFunc {
-	return nodeBuilders[style]
-}
+) (*DTOContentNode, error)
 
 // TitleContent 標題專用
 type TitleContent struct {

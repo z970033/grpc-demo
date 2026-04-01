@@ -4,7 +4,7 @@
 // versions:
 // 	protoc-gen-go v1.36.6
 // 	protoc        v6.33.0
-// source: proto/common_ctl/common_ctl.proto
+// source: proto/record_ctl/record_ctl.proto
 
 package ctl
 
@@ -31,7 +31,7 @@ type GetBaseRequest struct {
 
 func (x *GetBaseRequest) Reset() {
 	*x = GetBaseRequest{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[0]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +43,7 @@ func (x *GetBaseRequest) String() string {
 func (*GetBaseRequest) ProtoMessage() {}
 
 func (x *GetBaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[0]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +56,7 @@ func (x *GetBaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBaseRequest.ProtoReflect.Descriptor instead.
 func (*GetBaseRequest) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{0}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{0}
 }
 
 type GetBaseResponse struct {
@@ -68,7 +68,7 @@ type GetBaseResponse struct {
 
 func (x *GetBaseResponse) Reset() {
 	*x = GetBaseResponse{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[1]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80,7 +80,7 @@ func (x *GetBaseResponse) String() string {
 func (*GetBaseResponse) ProtoMessage() {}
 
 func (x *GetBaseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[1]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -93,7 +93,7 @@ func (x *GetBaseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBaseResponse.ProtoReflect.Descriptor instead.
 func (*GetBaseResponse) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{1}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetBaseResponse) GetData() *RecordData {
@@ -116,7 +116,7 @@ type RecordData struct {
 
 func (x *RecordData) Reset() {
 	*x = RecordData{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[2]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -128,7 +128,7 @@ func (x *RecordData) String() string {
 func (*RecordData) ProtoMessage() {}
 
 func (x *RecordData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[2]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -141,7 +141,7 @@ func (x *RecordData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordData.ProtoReflect.Descriptor instead.
 func (*RecordData) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{2}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RecordData) GetDirectories() map[string]string {
@@ -191,7 +191,7 @@ type TreeNode struct {
 
 func (x *TreeNode) Reset() {
 	*x = TreeNode{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[3]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -203,7 +203,7 @@ func (x *TreeNode) String() string {
 func (*TreeNode) ProtoMessage() {}
 
 func (x *TreeNode) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[3]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -216,7 +216,7 @@ func (x *TreeNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TreeNode.ProtoReflect.Descriptor instead.
 func (*TreeNode) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{3}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *TreeNode) GetItem() string {
@@ -271,7 +271,7 @@ type GetRecordRequest struct {
 
 func (x *GetRecordRequest) Reset() {
 	*x = GetRecordRequest{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[4]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -283,7 +283,7 @@ func (x *GetRecordRequest) String() string {
 func (*GetRecordRequest) ProtoMessage() {}
 
 func (x *GetRecordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[4]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -296,7 +296,7 @@ func (x *GetRecordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRecordRequest.ProtoReflect.Descriptor instead.
 func (*GetRecordRequest) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{4}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetRecordRequest) GetStartDate() string {
@@ -378,7 +378,7 @@ type GetRecordResponse struct {
 
 func (x *GetRecordResponse) Reset() {
 	*x = GetRecordResponse{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[5]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -390,7 +390,7 @@ func (x *GetRecordResponse) String() string {
 func (*GetRecordResponse) ProtoMessage() {}
 
 func (x *GetRecordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[5]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -403,7 +403,7 @@ func (x *GetRecordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRecordResponse.ProtoReflect.Descriptor instead.
 func (*GetRecordResponse) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{5}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetRecordResponse) GetData() *GetRecordData {
@@ -423,7 +423,7 @@ type GetRecordData struct {
 
 func (x *GetRecordData) Reset() {
 	*x = GetRecordData{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[6]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -435,7 +435,7 @@ func (x *GetRecordData) String() string {
 func (*GetRecordData) ProtoMessage() {}
 
 func (x *GetRecordData) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[6]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +448,7 @@ func (x *GetRecordData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRecordData.ProtoReflect.Descriptor instead.
 func (*GetRecordData) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{6}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetRecordData) GetList() []*RecordItem {
@@ -482,7 +482,7 @@ type RecordItem struct {
 
 func (x *RecordItem) Reset() {
 	*x = RecordItem{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[7]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -494,7 +494,7 @@ func (x *RecordItem) String() string {
 func (*RecordItem) ProtoMessage() {}
 
 func (x *RecordItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[7]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -507,7 +507,7 @@ func (x *RecordItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordItem.ProtoReflect.Descriptor instead.
 func (*RecordItem) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{7}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RecordItem) GetDateTime() string {
@@ -577,7 +577,7 @@ type RecordContentSub struct {
 
 func (x *RecordContentSub) Reset() {
 	*x = RecordContentSub{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[8]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -589,7 +589,7 @@ func (x *RecordContentSub) String() string {
 func (*RecordContentSub) ProtoMessage() {}
 
 func (x *RecordContentSub) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[8]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -602,7 +602,7 @@ func (x *RecordContentSub) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordContentSub.ProtoReflect.Descriptor instead.
 func (*RecordContentSub) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{8}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RecordContentSub) GetTitle() string {
@@ -634,7 +634,7 @@ type RecordContentNode struct {
 
 func (x *RecordContentNode) Reset() {
 	*x = RecordContentNode{}
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[9]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -646,7 +646,7 @@ func (x *RecordContentNode) String() string {
 func (*RecordContentNode) ProtoMessage() {}
 
 func (x *RecordContentNode) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_ctl_common_ctl_proto_msgTypes[9]
+	mi := &file_proto_record_ctl_record_ctl_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,7 +659,7 @@ func (x *RecordContentNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordContentNode.ProtoReflect.Descriptor instead.
 func (*RecordContentNode) Descriptor() ([]byte, []int) {
-	return file_proto_common_ctl_common_ctl_proto_rawDescGZIP(), []int{9}
+	return file_proto_record_ctl_record_ctl_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RecordContentNode) GetStyle() string {
@@ -704,19 +704,19 @@ func (x *RecordContentNode) GetSub() []*RecordContentNode {
 	return nil
 }
 
-var File_proto_common_ctl_common_ctl_proto protoreflect.FileDescriptor
+var File_proto_record_ctl_record_ctl_proto protoreflect.FileDescriptor
 
-const file_proto_common_ctl_common_ctl_proto_rawDesc = "" +
+const file_proto_record_ctl_record_ctl_proto_rawDesc = "" +
 	"\n" +
-	"!proto/common_ctl/common_ctl.proto\x12\n" +
-	"common_ctl\"\x10\n" +
+	"!proto/record_ctl/record_ctl.proto\x12\n" +
+	"record_ctl\"\x10\n" +
 	"\x0eGetBaseRequest\"=\n" +
 	"\x0fGetBaseResponse\x12*\n" +
-	"\x04data\x18\x01 \x01(\v2\x16.common_ctl.RecordDataR\x04data\"\x97\x02\n" +
+	"\x04data\x18\x01 \x01(\v2\x16.record_ctl.RecordDataR\x04data\"\x97\x02\n" +
 	"\n" +
 	"RecordData\x12I\n" +
-	"\vdirectories\x18\x01 \x03(\v2'.common_ctl.RecordData.DirectoriesEntryR\vdirectories\x125\n" +
-	"\vrecord_func\x18\x02 \x03(\v2\x14.common_ctl.TreeNodeR\n" +
+	"\vdirectories\x18\x01 \x03(\v2'.record_ctl.RecordData.DirectoriesEntryR\vdirectories\x125\n" +
+	"\vrecord_func\x18\x02 \x03(\v2\x14.record_ctl.TreeNodeR\n" +
 	"recordFunc\x12!\n" +
 	"\fcurrent_lang\x18\x03 \x01(\tR\vcurrentLang\x12\x12\n" +
 	"\x04date\x18\x04 \x01(\tR\x04date\x12\x10\n" +
@@ -727,7 +727,7 @@ const file_proto_common_ctl_common_ctl_proto_rawDesc = "" +
 	"\bTreeNode\x12\x12\n" +
 	"\x04item\x18\x01 \x01(\tR\x04item\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12&\n" +
-	"\x03sub\x18\x03 \x03(\v2\x14.common_ctl.TreeNodeR\x03sub\"\x98\x02\n" +
+	"\x03sub\x18\x03 \x03(\v2\x14.record_ctl.TreeNodeR\x03sub\"\x98\x02\n" +
 	"\x10GetRecordRequest\x12\x1d\n" +
 	"\n" +
 	"start_date\x18\x01 \x01(\tR\tstartDate\x12\x19\n" +
@@ -743,9 +743,9 @@ const file_proto_common_ctl_common_ctl_proto_rawDesc = "" +
 	"\ttarget_id\x18\n" +
 	" \x01(\x04R\btargetId\"B\n" +
 	"\x11GetRecordResponse\x12-\n" +
-	"\x04data\x18\x01 \x01(\v2\x19.common_ctl.GetRecordDataR\x04data\"\\\n" +
+	"\x04data\x18\x01 \x01(\v2\x19.record_ctl.GetRecordDataR\x04data\"\\\n" +
 	"\rGetRecordData\x12*\n" +
-	"\x04list\x18\x01 \x03(\v2\x16.common_ctl.RecordItemR\x04list\x12\x1f\n" +
+	"\x04list\x18\x01 \x03(\v2\x16.record_ctl.RecordItemR\x04list\x12\x1f\n" +
 	"\vtotal_count\x18\x02 \x01(\x03R\n" +
 	"totalCount\"\x86\x02\n" +
 	"\n" +
@@ -757,63 +757,63 @@ const file_proto_common_ctl_common_ctl_proto_rawDesc = "" +
 	"\boperator\x18\x05 \x01(\tR\boperator\x12\x1f\n" +
 	"\voperator_ip\x18\x06 \x01(\tR\n" +
 	"operatorIp\x12=\n" +
-	"\vcontent_sub\x18\a \x03(\v2\x1c.common_ctl.RecordContentSubR\n" +
+	"\vcontent_sub\x18\a \x03(\v2\x1c.record_ctl.RecordContentSubR\n" +
 	"contentSub\x12\x1b\n" +
 	"\ttarget_id\x18\b \x01(\tR\btargetId\"Y\n" +
 	"\x10RecordContentSub\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12/\n" +
-	"\x03sub\x18\x02 \x03(\v2\x1d.common_ctl.RecordContentNodeR\x03sub\"\xb2\x01\n" +
+	"\x03sub\x18\x02 \x03(\v2\x1d.record_ctl.RecordContentNodeR\x03sub\"\xb2\x01\n" +
 	"\x11RecordContentNode\x12\x14\n" +
 	"\x05style\x18\x01 \x01(\tR\x05style\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06before\x18\x03 \x01(\tR\x06before\x12\x14\n" +
 	"\x05after\x18\x04 \x01(\tR\x05after\x12\x14\n" +
 	"\x05other\x18\x05 \x03(\tR\x05other\x12/\n" +
-	"\x03sub\x18\x06 \x03(\v2\x1d.common_ctl.RecordContentNodeR\x03sub2\x9d\x01\n" +
-	"\rCommonService\x12B\n" +
-	"\aGetBase\x12\x1a.common_ctl.GetBaseRequest\x1a\x1b.common_ctl.GetBaseResponse\x12H\n" +
-	"\tGetRecord\x12\x1c.common_ctl.GetRecordRequest\x1a\x1d.common_ctl.GetRecordResponseB\x11Z\x0f./pb/common/ctlb\x06proto3"
+	"\x03sub\x18\x06 \x03(\v2\x1d.record_ctl.RecordContentNodeR\x03sub2\x9d\x01\n" +
+	"\rRecordService\x12B\n" +
+	"\aGetBase\x12\x1a.record_ctl.GetBaseRequest\x1a\x1b.record_ctl.GetBaseResponse\x12H\n" +
+	"\tGetRecord\x12\x1c.record_ctl.GetRecordRequest\x1a\x1d.record_ctl.GetRecordResponseB\x11Z\x0f./pb/record/ctlb\x06proto3"
 
 var (
-	file_proto_common_ctl_common_ctl_proto_rawDescOnce sync.Once
-	file_proto_common_ctl_common_ctl_proto_rawDescData []byte
+	file_proto_record_ctl_record_ctl_proto_rawDescOnce sync.Once
+	file_proto_record_ctl_record_ctl_proto_rawDescData []byte
 )
 
-func file_proto_common_ctl_common_ctl_proto_rawDescGZIP() []byte {
-	file_proto_common_ctl_common_ctl_proto_rawDescOnce.Do(func() {
-		file_proto_common_ctl_common_ctl_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_common_ctl_common_ctl_proto_rawDesc), len(file_proto_common_ctl_common_ctl_proto_rawDesc)))
+func file_proto_record_ctl_record_ctl_proto_rawDescGZIP() []byte {
+	file_proto_record_ctl_record_ctl_proto_rawDescOnce.Do(func() {
+		file_proto_record_ctl_record_ctl_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_record_ctl_record_ctl_proto_rawDesc), len(file_proto_record_ctl_record_ctl_proto_rawDesc)))
 	})
-	return file_proto_common_ctl_common_ctl_proto_rawDescData
+	return file_proto_record_ctl_record_ctl_proto_rawDescData
 }
 
-var file_proto_common_ctl_common_ctl_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
-var file_proto_common_ctl_common_ctl_proto_goTypes = []any{
-	(*GetBaseRequest)(nil),    // 0: common_ctl.GetBaseRequest
-	(*GetBaseResponse)(nil),   // 1: common_ctl.GetBaseResponse
-	(*RecordData)(nil),        // 2: common_ctl.RecordData
-	(*TreeNode)(nil),          // 3: common_ctl.TreeNode
-	(*GetRecordRequest)(nil),  // 4: common_ctl.GetRecordRequest
-	(*GetRecordResponse)(nil), // 5: common_ctl.GetRecordResponse
-	(*GetRecordData)(nil),     // 6: common_ctl.GetRecordData
-	(*RecordItem)(nil),        // 7: common_ctl.RecordItem
-	(*RecordContentSub)(nil),  // 8: common_ctl.RecordContentSub
-	(*RecordContentNode)(nil), // 9: common_ctl.RecordContentNode
-	nil,                       // 10: common_ctl.RecordData.DirectoriesEntry
+var file_proto_record_ctl_record_ctl_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_proto_record_ctl_record_ctl_proto_goTypes = []any{
+	(*GetBaseRequest)(nil),    // 0: record_ctl.GetBaseRequest
+	(*GetBaseResponse)(nil),   // 1: record_ctl.GetBaseResponse
+	(*RecordData)(nil),        // 2: record_ctl.RecordData
+	(*TreeNode)(nil),          // 3: record_ctl.TreeNode
+	(*GetRecordRequest)(nil),  // 4: record_ctl.GetRecordRequest
+	(*GetRecordResponse)(nil), // 5: record_ctl.GetRecordResponse
+	(*GetRecordData)(nil),     // 6: record_ctl.GetRecordData
+	(*RecordItem)(nil),        // 7: record_ctl.RecordItem
+	(*RecordContentSub)(nil),  // 8: record_ctl.RecordContentSub
+	(*RecordContentNode)(nil), // 9: record_ctl.RecordContentNode
+	nil,                       // 10: record_ctl.RecordData.DirectoriesEntry
 }
-var file_proto_common_ctl_common_ctl_proto_depIdxs = []int32{
-	2,  // 0: common_ctl.GetBaseResponse.data:type_name -> common_ctl.RecordData
-	10, // 1: common_ctl.RecordData.directories:type_name -> common_ctl.RecordData.DirectoriesEntry
-	3,  // 2: common_ctl.RecordData.record_func:type_name -> common_ctl.TreeNode
-	3,  // 3: common_ctl.TreeNode.sub:type_name -> common_ctl.TreeNode
-	6,  // 4: common_ctl.GetRecordResponse.data:type_name -> common_ctl.GetRecordData
-	7,  // 5: common_ctl.GetRecordData.list:type_name -> common_ctl.RecordItem
-	8,  // 6: common_ctl.RecordItem.content_sub:type_name -> common_ctl.RecordContentSub
-	9,  // 7: common_ctl.RecordContentSub.sub:type_name -> common_ctl.RecordContentNode
-	9,  // 8: common_ctl.RecordContentNode.sub:type_name -> common_ctl.RecordContentNode
-	0,  // 9: common_ctl.CommonService.GetBase:input_type -> common_ctl.GetBaseRequest
-	4,  // 10: common_ctl.CommonService.GetRecord:input_type -> common_ctl.GetRecordRequest
-	1,  // 11: common_ctl.CommonService.GetBase:output_type -> common_ctl.GetBaseResponse
-	5,  // 12: common_ctl.CommonService.GetRecord:output_type -> common_ctl.GetRecordResponse
+var file_proto_record_ctl_record_ctl_proto_depIdxs = []int32{
+	2,  // 0: record_ctl.GetBaseResponse.data:type_name -> record_ctl.RecordData
+	10, // 1: record_ctl.RecordData.directories:type_name -> record_ctl.RecordData.DirectoriesEntry
+	3,  // 2: record_ctl.RecordData.record_func:type_name -> record_ctl.TreeNode
+	3,  // 3: record_ctl.TreeNode.sub:type_name -> record_ctl.TreeNode
+	6,  // 4: record_ctl.GetRecordResponse.data:type_name -> record_ctl.GetRecordData
+	7,  // 5: record_ctl.GetRecordData.list:type_name -> record_ctl.RecordItem
+	8,  // 6: record_ctl.RecordItem.content_sub:type_name -> record_ctl.RecordContentSub
+	9,  // 7: record_ctl.RecordContentSub.sub:type_name -> record_ctl.RecordContentNode
+	9,  // 8: record_ctl.RecordContentNode.sub:type_name -> record_ctl.RecordContentNode
+	0,  // 9: record_ctl.RecordService.GetBase:input_type -> record_ctl.GetBaseRequest
+	4,  // 10: record_ctl.RecordService.GetRecord:input_type -> record_ctl.GetRecordRequest
+	1,  // 11: record_ctl.RecordService.GetBase:output_type -> record_ctl.GetBaseResponse
+	5,  // 12: record_ctl.RecordService.GetRecord:output_type -> record_ctl.GetRecordResponse
 	11, // [11:13] is the sub-list for method output_type
 	9,  // [9:11] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
@@ -821,26 +821,26 @@ var file_proto_common_ctl_common_ctl_proto_depIdxs = []int32{
 	0,  // [0:9] is the sub-list for field type_name
 }
 
-func init() { file_proto_common_ctl_common_ctl_proto_init() }
-func file_proto_common_ctl_common_ctl_proto_init() {
-	if File_proto_common_ctl_common_ctl_proto != nil {
+func init() { file_proto_record_ctl_record_ctl_proto_init() }
+func file_proto_record_ctl_record_ctl_proto_init() {
+	if File_proto_record_ctl_record_ctl_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_common_ctl_common_ctl_proto_rawDesc), len(file_proto_common_ctl_common_ctl_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_record_ctl_record_ctl_proto_rawDesc), len(file_proto_record_ctl_record_ctl_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_proto_common_ctl_common_ctl_proto_goTypes,
-		DependencyIndexes: file_proto_common_ctl_common_ctl_proto_depIdxs,
-		MessageInfos:      file_proto_common_ctl_common_ctl_proto_msgTypes,
+		GoTypes:           file_proto_record_ctl_record_ctl_proto_goTypes,
+		DependencyIndexes: file_proto_record_ctl_record_ctl_proto_depIdxs,
+		MessageInfos:      file_proto_record_ctl_record_ctl_proto_msgTypes,
 	}.Build()
-	File_proto_common_ctl_common_ctl_proto = out.File
-	file_proto_common_ctl_common_ctl_proto_goTypes = nil
-	file_proto_common_ctl_common_ctl_proto_depIdxs = nil
+	File_proto_record_ctl_record_ctl_proto = out.File
+	file_proto_record_ctl_record_ctl_proto_goTypes = nil
+	file_proto_record_ctl_record_ctl_proto_depIdxs = nil
 }

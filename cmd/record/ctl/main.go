@@ -8,9 +8,9 @@ import (
 	"grpc-demo/base/notice"
 	"grpc-demo/internal/config"
 	"grpc-demo/internal/interceptor"
-	commonserviceServer "grpc-demo/internal/server/commonservice/ctl"
+	recordserviceServer "grpc-demo/internal/server/recordservice/ctl"
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/common/ctl"
+	"grpc-demo/pb/record/ctl"
 	"grpc-demo/pkg/cmdx"
 	"grpc-demo/pkg/env"
 
@@ -28,7 +28,7 @@ func main() {
 	env.Init()
 
 	// 自動依環境拼 config 路徑
-	defaultConfig := fmt.Sprintf("etc/%s/common.yaml", env.Get())
+	defaultConfig := fmt.Sprintf("etc/%s/record.yaml", env.Get())
 
 	// 仍允許 -f 覆蓋
 	configFile := flag.String("f", defaultConfig, "config file")
@@ -50,9 +50,9 @@ func main() {
 	}
 	defer os.Remove(tmpFile) // 用完就刪
 
-	var c config.CommonConfig
+	var c config.RecordConfig
 	conf.MustLoad(tmpFile, &c, conf.UseEnv())
-	ctx := svc.NewCommonServiceContext(c)
+	ctx := svc.NewRecordServiceContext(c)
 
 	// 設定統計報告上報器為 nil
 	// 意思是關閉 go-zero 的統計收集與上報功能
@@ -62,7 +62,7 @@ func main() {
 	sqlx.DisableStmtLog()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		ctl.RegisterCommonServiceServer(grpcServer, commonserviceServer.NewCommonServiceServer(ctx))
+		ctl.RegisterRecordServiceServer(grpcServer, recordserviceServer.NewRecordServiceServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)

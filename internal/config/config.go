@@ -39,8 +39,8 @@ type PopupNoticeConfig struct {
 	zrpc.RpcServerConf
 }
 
-// CommonConfig 定義 Common RPC 服務的設定結構
-type CommonConfig struct {
+// RecordConfig 定義 Record RPC 服務的設定結構
+type RecordConfig struct {
 	// go-zero 的 RPC 伺服器設定
 	zrpc.RpcServerConf
 

@@ -1,4 +1,4 @@
-Name: common.rpc
+Name: record.rpc
 ListenOn: 0.0.0.0:8082
 
 # gRPC Server Timeout(5分)

@@ -2,9 +2,9 @@
 
 syntax = "proto3";
 
-package common_ctl;
+package record_ctl;
 
-option go_package = "./pb/common/ctl";
+option go_package = "./pb/record/ctl";
 
 
 message GetBaseRequest {}
@@ -101,7 +101,7 @@ message RecordContentNode {
 }
 
 
-service CommonService {
+service RecordService {
   // GetBase 初始資料
   rpc GetBase(GetBaseRequest) returns (GetBaseResponse);
 

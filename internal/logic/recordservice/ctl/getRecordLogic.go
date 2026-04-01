@@ -1,4 +1,4 @@
-package ctlcommonservicelogic
+package ctlrecordservicelogic
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	demorecordDomain "grpc-demo/internal/domain/demorecord"
 	recordDomain "grpc-demo/internal/domain/record"
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/common/ctl"
+	"grpc-demo/pb/record/ctl"
 	pkgValidation "grpc-demo/pkg/validation"
 	"net"
 	"unicode/utf8"
@@ -18,12 +18,12 @@ import (
 // GetRecordLogic 取得操作記錄
 type GetRecordLogic struct {
 	ctx    context.Context
-	svcCtx *svc.CommonServiceContext
+	svcCtx *svc.RecordServiceContext
 	logx.Logger
 }
 
 // NewGetRecordLogic 建立 GetRecordLogic 實例
-func NewGetRecordLogic(ctx context.Context, svcCtx *svc.CommonServiceContext) *GetRecordLogic {
+func NewGetRecordLogic(ctx context.Context, svcCtx *svc.RecordServiceContext) *GetRecordLogic {
 	return &GetRecordLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,

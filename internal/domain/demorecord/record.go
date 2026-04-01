@@ -1,14 +1,50 @@
 package demorecord
 
 import (
+	"context"
 	"encoding/json"
 
 	"grpc-demo/internal/domain/record"
 )
 
-// init 自動登記 CustomShowStyle 的 JSON 解析器與 DTOContentNode 建構器
-// 只要 import demorecord 包，即可讓 record.SubContentNode.UnmarshalJSON 正確解析 DemoContent，
-// 並讓 convertSubContentToNodes 使用客製化的節點建構邏輯
+// DemoFetchService 定義 CustomShowBuilder 需要依賴的外部資料獲取介面
+// 這樣 domain 就不需要依賴具体的 repository 套件
+type DemoFetchService interface {
+	// 這裡可以定義您需要的任何依賴方法，例如取得 User 的資訊 或 DemoData
+	// GetUser(ctx context.Context, id uint64) (acc.UserInfo, error)
+}
+
+// CustomShowBuilder 負責建構 CustomShowStyle 的節點，將跨模組的邏輯收斂於此
+type CustomShowBuilder struct {
+	fetcher DemoFetchService
+}
+
+// NewCustomShowBuilder 建立一個新的 CustomShowBuilder，注入所需的資料取得服務
+func NewCustomShowBuilder(f DemoFetchService) *CustomShowBuilder {
+	return &CustomShowBuilder{fetcher: f}
+}
+
+// Build 實作 record.NodeBuilderFunc 的簽名，處理節點繪製
+func (b *CustomShowBuilder) Build(
+	_ context.Context,
+	content record.ContentInterface,
+	directoriesBackEnd, translations map[string]string,
+	translate record.TranslateFunc,
+) (*record.DTOContentNode, error) {
+	// [客製化邏輯]
+	// 可以在這邊呼叫 b.fetcher 的方法來補齊需要的資料
+	// 例如: b.fetcher.GetUser(ctx, 123)
+	return &record.DTOContentNode{
+		Style:  record.CustomShowStyle,
+		Name:   translate(content.GetTitle(), directoriesBackEnd, translations),
+		Before: translate(content.GetBefore(), directoriesBackEnd, translations),
+		After:  translate(content.GetAfter(), directoriesBackEnd, translations),
+		// 可以在這邊組合您要掛上去的 Other 或是其他 Sub 屬性
+	}, nil
+}
+
+// init 自動登記 CustomShowStyle 的 JSON 解析器
+// 只要 import demorecord 包，即可讓 record.SubContentNode.UnmarshalJSON 正確解析 DemoContent
 func init() {
 	// JSON 反序列化：DB 讀回時將 custom_show 的 content 解析為 DemoContent
 	record.RegisterStyleResolver(record.CustomShowStyle, func(data []byte) (record.ContentInterface, error) {
@@ -18,23 +54,6 @@ func init() {
 		}
 
 		return &c, nil
-	})
-
-	// DTOContentNode 建構：自訂 custom_show 的節點渲染邏輯
-	record.RegisterNodeBuilder(record.CustomShowStyle, func(
-		content record.ContentInterface,
-		directoriesBackEnd, translations map[string]string,
-		translate record.TranslateFunc,
-	) *record.DTOContentNode {
-		// 在此撰寫客製化的欄位顯示邏輯
-		// 例如：額外組合格式、特殊前綴、不同欄位映射等
-		return &record.DTOContentNode{
-			Style:  record.CustomShowStyle,
-			Name:   translate(content.GetTitle(), directoriesBackEnd, translations),
-			Before: translate(content.GetBefore(), directoriesBackEnd, translations),
-			After:  translate(content.GetAfter(), directoriesBackEnd, translations),
-			// 可擴充：依需求加入 Sub、Other 等欄位
-		}
 	})
 }
 

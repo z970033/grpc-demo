@@ -1,11 +1,11 @@
-package ctlcommonservicelogic
+package ctlrecordservicelogic
 
 import (
 	"context"
 
 	recordDomain "grpc-demo/internal/domain/record"
 	"grpc-demo/internal/svc"
-	"grpc-demo/pb/common/ctl"
+	"grpc-demo/pb/record/ctl"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -13,12 +13,12 @@ import (
 // GetBaseLogic 負責處理對應業務邏輯。
 type GetBaseLogic struct {
 	ctx    context.Context
-	svcCtx *svc.CommonServiceContext
+	svcCtx *svc.RecordServiceContext
 	logx.Logger
 }
 
 // NewGetBaseLogic 建立並回傳 GetBaseLogic 的實例。
-func NewGetBaseLogic(ctx context.Context, svcCtx *svc.CommonServiceContext) *GetBaseLogic {
+func NewGetBaseLogic(ctx context.Context, svcCtx *svc.RecordServiceContext) *GetBaseLogic {
 	return &GetBaseLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,

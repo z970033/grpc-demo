@@ -17,8 +17,9 @@ import (
 type (
 	recordServiceImpl struct {
 		repo               repository.RecordRepository
-		setListProviders   map[uint64][]recordDomain.ConfigItem // 各模組的操作記錄設定
-		directoriesBackEnd map[uint64]map[string]string         // 各模組的後端字典檔比對項目
+		setListProviders   map[uint64][]recordDomain.ConfigItem                   // 各模組的操作記錄設定
+		directoriesBackEnd map[uint64]map[string]string                           // 各模組的後端字典檔比對項目
+		customNodeBuilders map[recordDomain.SubStyle]recordDomain.NodeBuilderFunc // 客製化的節點建構器
 	}
 )
 
@@ -38,6 +39,13 @@ func WithSetListProviders(providers ...recordDomain.SetListProvider) RecordServi
 	}
 }
 
+// WithCustomNodeBuilder 注入客製化的 NodeBuilder 以擴充不同 Style 的節點繪製邏輯
+func WithCustomNodeBuilder(style recordDomain.SubStyle, builder recordDomain.NodeBuilderFunc) RecordServiceOption {
+	return func(r *recordServiceImpl) {
+		r.customNodeBuilders[style] = builder
+	}
+}
+
 // NewRecordService 建立並回傳一個新的 RecordService 實例
 // repo 由外部注入，方便測試與替換實作
 // opts 可選的處理器注入選項
@@ -46,6 +54,7 @@ func NewRecordService(repo repository.RecordRepository, opts ...RecordServiceOpt
 		repo:               repo,
 		setListProviders:   make(map[uint64][]recordDomain.ConfigItem),
 		directoriesBackEnd: make(map[uint64]map[string]string),
+		customNodeBuilders: make(map[recordDomain.SubStyle]recordDomain.NodeBuilderFunc),
 	}
 
 	for _, opt := range opts {
@@ -218,7 +227,7 @@ func (r *recordServiceImpl) populateSubRecords(
 			}
 		}
 
-		convertSubContentToNodes, err := r.convertSubContentToNodes(sub.Content.Sub, directoriesBackEnd, translations)
+		convertSubContentToNodes, err := r.convertSubContentToNodes(ctx, sub.Content.Sub, directoriesBackEnd, translations)
 		if err != nil {
 			return err
 		}
@@ -260,6 +269,7 @@ func (r *recordServiceImpl) buildSingleMainRecord(
 
 // convertSubContentToNodes 將 []*SubContentNode 遞迴轉換為回應用的 DTOContentNode 陣列
 func (r *recordServiceImpl) convertSubContentToNodes(
+	ctx context.Context,
 	subs []*recordDomain.SubContentNode,
 	directoriesBackEnd, translations map[string]string,
 ) ([]*recordDomain.DTOContentNode, error) {
@@ -317,9 +327,16 @@ func (r *recordServiceImpl) convertSubContentToNodes(
 			}
 		default:
 			// 優先查詢外部登記的 custom style 節點建構器
-			if builder := recordDomain.LookupNodeBuilder(sub.Style); builder != nil {
-				node = builder(sub.Content, directoriesBackEnd, translations, translateLogValue)
-				break
+			if builder, ok := r.customNodeBuilders[sub.Style]; ok {
+				bNode, bErr := builder(ctx, sub.Content, directoriesBackEnd, translations, translateLogValue)
+				if bErr != nil {
+					return nil, bErr
+				}
+
+				node = bNode
+				nodes = append(nodes, node)
+
+				continue
 			}
 
 			// 通用 fallback：標準 title / before / after 渲染
@@ -328,7 +345,7 @@ func (r *recordServiceImpl) convertSubContentToNodes(
 			node.Before = translateLogValue(sub.Content.GetBefore(), directoriesBackEnd, translations)
 			node.After = translateLogValue(sub.Content.GetAfter(), directoriesBackEnd, translations)
 
-			subNodes, subErr := r.convertSubContentToNodes(sub.Sub, directoriesBackEnd, translations)
+			subNodes, subErr := r.convertSubContentToNodes(ctx, sub.Sub, directoriesBackEnd, translations)
 			if subErr != nil {
 				return nil, subErr
 			}
