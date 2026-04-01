@@ -317,9 +317,5 @@ func (r *RecordRepository) GetUsers(
 		return []acc.UserInfo{}, err
 	}
 
-	if len(user) == 0 {
-		return []acc.UserInfo{}, model.ErrNotFound
-	}
-
 	return user, nil
 }
