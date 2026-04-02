@@ -15,12 +15,12 @@ type Base struct {
 
 // GetRecordInput 取得記錄輸入
 type GetRecordInput struct {
-	HallID        uint64
-	Func          uint64
-	OperatorID    uint64
-	TargetID      uint64
-	ActionType    uint64
-	OperatorTier  uint64 // OperatorTier 操作者層級(0:控端, 1:廳主, 2:大股東, 3:股東, 4:總代理, 5:代理, 6:會員)
+	HallID     uint64
+	Func       uint64
+	OperatorID uint64
+	TargetID   uint64
+	ActionType uint64
+	// OperatorTier  uint64 // OperatorTier 操作者層級(0:控端, 1:廳主, 2:大股東, 3:股東, 4:總代理, 5:代理, 6:會員)
 	Page          uint64
 	PageSize      uint64
 	StartDate     string
@@ -48,6 +48,8 @@ type ListItem struct {
 	Operator      string           `json:"operator"`   // 操作者
 	OperatorIP    string           `json:"operatorIP"` // 操作者 IP
 	DTOContentSub []*DTOContentSub `json:"contentSub"` // 次分類列表
+	OperatorLevel string           `json:"-"`
+	OperatorID    uint64           `json:"-"`
 }
 
 // DTOContentSub 每筆操作的次分類

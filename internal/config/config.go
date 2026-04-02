@@ -54,5 +54,6 @@ type RecordConfig struct {
 	// api 的相關設定
 	API struct {
 		Acc api.BaseAPIConf
+		BM  api.BaseAPIConf
 	}
 }

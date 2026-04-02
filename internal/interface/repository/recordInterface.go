@@ -28,4 +28,7 @@ type RecordRepository interface {
 
 	// GetUsers 取得使用者資訊
 	GetUsers(ctx context.Context, ids []uint64) ([]acc.UserInfo, error)
+
+	// GetTopAg 取得最高管理者
+	GetTopAg(ctx context.Context, ids []uint64) ([]uint64, error)
 }

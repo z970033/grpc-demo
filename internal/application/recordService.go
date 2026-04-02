@@ -7,7 +7,6 @@ import (
 	"grpc-demo/internal/interface/application"
 	"grpc-demo/internal/interface/repository"
 	"grpc-demo/pkg/user"
-	"net"
 	"strconv"
 	"strings"
 	"time"
@@ -106,21 +105,6 @@ func (r *recordServiceImpl) GetRecord(
 	in *recordDomain.GetRecordInput,
 	translations map[string]string,
 ) (*recordDomain.GetRecordOutput, error) {
-	// TODO 權限 限制查看資料
-	operatorLevel, err := r.getOperatorLevel(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	in.OperatorLevel = operatorLevel
-
-	operatorIP, err := r.getOperatorIP(in.OperatorIP)
-	if err != nil {
-		return nil, err
-	}
-
-	in.OperatorIP = operatorIP
-
 	total, err := r.repo.CountMainRecords(ctx, in)
 	if err != nil {
 		return nil, err
@@ -142,42 +126,116 @@ func (r *recordServiceImpl) GetRecord(
 		return nil, err
 	}
 
-	if err := r.populateSubRecords(ctx, mainListItems, translations, directoriesBackEnd); err != nil {
+	if populateErr := r.populateSubRecords(ctx, mainListItems, translations, directoriesBackEnd); populateErr != nil {
+		return nil, populateErr
+	}
+
+	// 目前操作者權限與 ID
+	operatorLevel, currentOperatorID, err := r.getOperatorLevel(ctx)
+	if err != nil {
 		return nil, err
 	}
 
+	// 收集所有需要判斷最高管理者的 ID (批次處理以優化效能)
+	subAccountIDs := make([]uint64, 0)
+
+	// 若目前操作者為子帳號，也一併加入批次查詢
+	if operatorLevel == recordDomain.OperatorLevelTypeSubAccount {
+		subAccountIDs = append(subAccountIDs, currentOperatorID)
+	}
+
 	for _, item := range mainListItems {
+		if item.OperatorLevel == recordDomain.OperatorLevelTypeSubAccount {
+			subAccountIDs = append(subAccountIDs, item.OperatorID)
+		}
+	}
+
+	topManagerMap := make(map[uint64]bool)
+
+	if len(subAccountIDs) > 0 {
+		topIDs, err := r.repo.GetTopAg(ctx, recordDomain.Unique(subAccountIDs))
+		if err != nil {
+			return nil, err
+		}
+
+		for _, id := range topIDs {
+			topManagerMap[id] = true
+		}
+	}
+
+	// 判斷目前操作者是否為最高管理者權限
+	if operatorLevel == recordDomain.OperatorLevelTypeSubAccount && topManagerMap[currentOperatorID] {
+		// 如果子帳號是最高管理者權限，等同於廳主權限
+		operatorLevel = recordDomain.OperatorLevelTypeHall
+	}
+
+	for _, item := range mainListItems {
+		// 權限判斷：是否能看到操作者資訊
+		if !r.canViewOperator(operatorLevel, currentOperatorID, item.OperatorLevel, item.OperatorID) {
+			item.Operator = ""
+			item.OperatorIP = "--"
+		}
+
+		// 決定顯示名稱的翻譯 Key
+		var labelKey string
+
+		switch item.OperatorLevel {
+		case recordDomain.OperatorLevelTypeSystem:
+			labelKey = "S_SYSTEM_1"
+		case recordDomain.OperatorLevelTypeControl:
+			labelKey = "S_ADMIN"
+		case recordDomain.OperatorLevelTypeHall:
+			labelKey = "S_HALL"
+		case recordDomain.OperatorLevelTypeSubAccount:
+			if topManagerMap[item.OperatorID] {
+				labelKey = "S_TOP_MANGER"
+			} else {
+				labelKey = "S_HALL_SUB"
+			}
+		}
+
+		if labelKey != "" {
+			operatorName := item.Operator
+			if operatorName != "" {
+				operatorName = " " + item.Operator
+			}
+
+			item.Operator = translate(labelKey, translations) + operatorName
+		}
+
 		output.List = append(output.List, item)
 	}
 
 	return output, nil
 }
 
-// getOperatorIP 取得查詢用的操作者 IP。若是 IPv6 則只取前面的四個區段
-func (r *recordServiceImpl) getOperatorIP(inIP string) (string, error) {
-	if inIP == "" {
-		return "", nil
+// canViewOperator 判斷是否能顯示操作者名稱與 IP
+func (r *recordServiceImpl) canViewOperator(operatorLevel string, currentOperatorID uint64, itemOperatorLevel string, itemOperatorID uint64) bool {
+	switch operatorLevel {
+	case recordDomain.OperatorLevelTypeSystem, recordDomain.OperatorLevelTypeControl:
+		// 全部顯示
+		return true
+	case recordDomain.OperatorLevelTypeHall: // 廳主
+		// 不能看到上層與其他廳主名稱
+		if itemOperatorLevel == recordDomain.OperatorLevelTypeSystem ||
+			itemOperatorLevel == recordDomain.OperatorLevelTypeControl {
+			return false
+		}
+
+		return true
+	case recordDomain.OperatorLevelTypeSubAccount: // 子帳號
+		// 不能看到上層與其他廳主與其他子帳號
+		if itemOperatorLevel == recordDomain.OperatorLevelTypeSystem ||
+			itemOperatorLevel == recordDomain.OperatorLevelTypeControl ||
+			itemOperatorLevel == recordDomain.OperatorLevelTypeHall ||
+			(itemOperatorLevel == recordDomain.OperatorLevelTypeSubAccount && itemOperatorID != currentOperatorID) {
+			return false
+		}
+
+		return true
 	}
 
-	ip := net.ParseIP(inIP)
-	if ip == nil {
-		return "", fmt.Errorf("ip 格式錯誤")
-	}
-
-	// 判斷 IPv4 或是 IPv6
-	if ip.To4() != nil {
-		return inIP, nil
-	}
-
-	// 當是 IPv6 那取前面四個 IP (區段)
-	expanded := recordDomain.ExpandIPv6(inIP)
-
-	parts := strings.Split(expanded, ":")
-	if len(parts) >= 4 {
-		return strings.Join(parts[:4], ":"), nil
-	}
-
-	return expanded, nil
+	return false
 }
 
 func (r *recordServiceImpl) buildMainRecords(
@@ -252,11 +310,16 @@ func (r *recordServiceImpl) buildSingleMainRecord(
 		DateTime:      mainData.CreateAt.In(recordDomain.GetESTLocation()).Format(recordDomain.DateTimeUse), // 異動為美東時區
 		Item:          translateWithBackEnd(directoriesBackEnd, translations, mainData.Item),
 		Exist:         true,
-		Operator:      mainData.Operator,
-		OperatorIP:    mainData.OperatorIP,
 		Content:       contentResult,
 		DTOContentSub: []*recordDomain.DTOContentSub{},
+
+		OperatorLevel: mainData.OperatorLevel, // 用於後續判斷，不顯示出去
+		OperatorID:    mainData.OperatorID,    // 用於後續判斷，不顯示出去
 	}
+
+	// 確認權限
+	listItem.Operator = mainData.Operator
+	listItem.OperatorIP = mainData.OperatorIP
 
 	if mainData.TargetID == 0 {
 		listItem.TargetID = "-"
@@ -305,7 +368,7 @@ func (r *recordServiceImpl) convertSubContentToNodes(
 					}
 
 					// 取得操作者資訊
-					userInfos, err := r.repo.GetUsers(context.Background(), userIDs)
+					userInfos, err := r.repo.GetUsers(ctx, userIDs)
 					if err != nil {
 						// TODO 要記錄Log
 						return nil, err
@@ -532,24 +595,24 @@ func (r *recordServiceImpl) SetRecord(
 	return nil
 }
 
-// getOperatorLevel 從 context 取得當前操作者等級
-func (r *recordServiceImpl) getOperatorLevel(ctx context.Context) (string, error) {
+// getOperatorLevel 從 context 取得當前操作者等級與 ID
+func (r *recordServiceImpl) getOperatorLevel(ctx context.Context) (string, uint64, error) {
 	userService, err := user.GetFromContext(ctx)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 
 	operatorID, err := strconv.ParseUint(userService.ID(), 10, 64)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 
 	operatorLevel, _, err := r.setOperatorLevelAndTier(ctx, userService.Level(), operatorID)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 
-	return operatorLevel, nil
+	return operatorLevel, operatorID, nil
 }
 
 // setOperatorLevelAndTier 依據使用者等級取得 OperatorLevel 與 OperatorTier

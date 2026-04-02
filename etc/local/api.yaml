@@ -6,3 +6,10 @@ Api:
     Host: "gcp.pid.rd5"
     Headers:
       test: aaa
+  BM:
+    Name: BM
+    Url: https://api.vir888.com
+    Host: "api.vir888.com"
+    Headers:
+      Route: PIDInterface
+      Authenticate-Key: PIDIdg3kfuwmWyF

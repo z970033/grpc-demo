@@ -34,3 +34,20 @@ func CompressIPv6(ipStr string) string {
 
 	return ip.String()
 }
+
+// Unique 去除重複
+func Unique[T comparable](items []T) []T {
+	seen := make(map[T]struct{}, len(items))
+	result := make([]T, 0, len(items))
+
+	for _, item := range items {
+		if _, ok := seen[item]; ok {
+			continue
+		}
+
+		seen[item] = struct{}{}
+		result = append(result, item)
+	}
+
+	return result
+}

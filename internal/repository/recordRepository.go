@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"grpc-demo/internal/external/acc"
+	"grpc-demo/internal/external/bm"
 	"grpc-demo/internal/model"
 
 	recordDomain "grpc-demo/internal/domain/record"
@@ -23,6 +24,7 @@ var _ repoInterface.RecordRepository = (*RecordRepository)(nil)
 // RecordRepository 操作記錄資料層結構
 type RecordRepository struct {
 	accAPI          *acc.Client
+	bmAPI           *bm.Client
 	recordMainModel model.Message2ManagementRecordMainModel
 	recordSubModel  model.Message2ManagementRecordSubModel
 }
@@ -30,12 +32,14 @@ type RecordRepository struct {
 // NewRecordionRepository 建立語系資料層
 func NewRecordionRepository(
 	accAPI *acc.Client,
+	bmAPI *bm.Client,
 	recordMainModel model.Message2ManagementRecordMainModel,
 	recordSubModel model.Message2ManagementRecordSubModel,
 ) *RecordRepository {
 	// 回傳語系資料層實例
 	return &RecordRepository{
 		accAPI:          accAPI,
+		bmAPI:           bmAPI,
 		recordMainModel: recordMainModel,
 		recordSubModel:  recordSubModel,
 	}
@@ -55,7 +59,6 @@ func (r *RecordRepository) CountMainRecords(
 			Operator:      in.Operator,
 			OperatorID:    strconv.FormatUint(in.OperatorID, 10),
 			OperatorIP:    in.OperatorIP,
-			OperatorTier:  in.OperatorTier,
 			OperatorLevel: in.OperatorLevel,
 			StartDate:     in.StartDate,
 			EndDate:       in.EndDate,
@@ -83,7 +86,6 @@ func (r *RecordRepository) GetRecordMain(
 			Operator:      in.Operator,
 			OperatorID:    strconv.FormatUint(in.OperatorID, 10),
 			OperatorIP:    in.OperatorIP,
-			OperatorTier:  in.OperatorTier,
 			OperatorLevel: in.OperatorLevel,
 			StartDate:     in.StartDate,
 			EndDate:       in.EndDate,
@@ -315,6 +317,19 @@ func (r *RecordRepository) GetUsers(
 	})
 	if err != nil {
 		return []acc.UserInfo{}, err
+	}
+
+	return user, nil
+}
+
+// GetTopAg 取最高管理者
+func (r *RecordRepository) GetTopAg(
+	ctx context.Context,
+	ids []uint64,
+) ([]uint64, error) {
+	user, err := r.bmAPI.GetTopAg(ctx, ids)
+	if err != nil {
+		return []uint64{}, err
 	}
 
 	return user, nil

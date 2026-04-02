@@ -8,6 +8,7 @@ import (
 	domainDemoRecord "grpc-demo/internal/domain/demorecord"
 	domainStruct "grpc-demo/internal/domain/record"
 	"grpc-demo/internal/external/acc"
+	"grpc-demo/internal/external/bm"
 	appInterace "grpc-demo/internal/interface/application"
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
@@ -34,10 +35,11 @@ func NewRecordServiceContext(c config.RecordConfig) *RecordServiceContext {
 	// 操作記錄 DI
 	message2ManagementRecordMainModel := model.NewMessage2ManagementRecordMainModel(csMemDBConn)
 	message2ManagementRecordSubModel := model.NewMessage2ManagementRecordSubModel(csMemDBConn)
-	recordionRepository := repository.NewRecordionRepository(acc.NewClient(c.API.Acc), message2ManagementRecordMainModel, message2ManagementRecordSubModel)
+	recordionRepository := repository.NewRecordionRepository(acc.NewClient(c.API.Acc), bm.NewClient(c.API.BM), message2ManagementRecordMainModel, message2ManagementRecordSubModel)
 
 	// 其他Domain 注入設定檔地方
 	configProviders := []domainStruct.SetListProvider{
+		&domainStruct.DefaultConfigProvider{},
 		&domainDemoRecord.RecordConfigProvider{},
 	}
 
