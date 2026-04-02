@@ -9,31 +9,46 @@ import (
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
 )
 
-var _ Message2ManagementRecordMainModel = (*customMessage2ManagementRecordMainModel)(nil)
+var _ ShowRecordMainModel = (*customShowRecordMainModel)(nil)
 
 type (
-	// Message2ManagementRecordMainModel is an interface to be customized, add more methods here,
-	// and implement the added methods in customMessage2ManagementRecordMainModel.
-	Message2ManagementRecordMainModel interface {
-		message2ManagementRecordMainModel
-		withSession(session sqlx.Session) Message2ManagementRecordMainModel
+	// ShowRecordMainModel is an interface to be customized, add more methods here,
+	// and implement the added methods in customShowRecordMainModel.
+	ShowRecordMainModel interface {
+		showRecordMainModel
+		withSession(session sqlx.Session) ShowRecordMainModel
+
 		FindMainRecords(
 			ctx context.Context,
-			in *FindMessage2ManagementRecordMainRequest,
-		) ([]*Message2ManagementRecordMain, error)
+			in *FindShowRecordMainRequest,
+		) ([]*ShowRecordMain, error)
 
 		CountMainRecords(
 			ctx context.Context,
-			in *CountMessage2ManagementRecordMainRequest,
+			in *CountShowRecordMainRequest,
 		) (int64, error)
 
-		InsertRecordMain(ctx context.Context, data *CountMessage2ManagementRecordMainRequest) (sql.Result, error)
+		InsertRecordMain(
+			ctx context.Context,
+			in *CountShowRecordMainRequest,
+		) (sql.Result, error)
 	}
 
-	customMessage2ManagementRecordMainModel struct {
-		*defaultMessage2ManagementRecordMainModel
+	customShowRecordMainModel struct {
+		*defaultShowRecordMainModel
 	}
 )
+
+// NewShowRecordMainModel returns a model for the database table.
+func NewShowRecordMainModel(conn sqlx.SqlConn) ShowRecordMainModel {
+	return &customShowRecordMainModel{
+		defaultShowRecordMainModel: newShowRecordMainModel(conn),
+	}
+}
+
+func (m *customShowRecordMainModel) withSession(session sqlx.Session) ShowRecordMainModel {
+	return NewShowRecordMainModel(sqlx.NewSqlConnFromSession(session))
+}
 
 const (
 	queryAndItem          = " AND item = ?"
@@ -47,19 +62,8 @@ const (
 	queryAndTargetIDJson  = " AND target_id = ?"
 )
 
-// NewMessage2ManagementRecordMainModel returns a model for the database table.
-func NewMessage2ManagementRecordMainModel(conn sqlx.SqlConn) Message2ManagementRecordMainModel {
-	return &customMessage2ManagementRecordMainModel{
-		defaultMessage2ManagementRecordMainModel: newMessage2ManagementRecordMainModel(conn),
-	}
-}
-
-func (m *customMessage2ManagementRecordMainModel) withSession(session sqlx.Session) Message2ManagementRecordMainModel {
-	return NewMessage2ManagementRecordMainModel(sqlx.NewSqlConnFromSession(session))
-}
-
-// CountMessage2ManagementRecordMainRequest 操作記錄主表搜尋條件
-type CountMessage2ManagementRecordMainRequest struct {
+// CountShowRecordMainRequest 操作記錄主表搜尋條件
+type CountShowRecordMainRequest struct {
 	HallID        uint64 // 廳主ID
 	Func          uint64 // 功能頁籤
 	Item          string // 操作項目
@@ -74,9 +78,9 @@ type CountMessage2ManagementRecordMainRequest struct {
 	TargetID      uint64 // 目標ID
 }
 
-func (m *customMessage2ManagementRecordMainModel) InsertRecordMain(
+func (m *customShowRecordMainModel) InsertRecordMain(
 	ctx context.Context,
-	data *CountMessage2ManagementRecordMainRequest,
+	data *CountShowRecordMainRequest,
 ) (sql.Result, error) {
 	const insertColumns = "`hall_id`,`func`,`item`,`target_id`,`content`,`operator`,`operator_id`,`operator_ip`,`operator_tier`,`operator_level`"
 
@@ -86,13 +90,13 @@ func (m *customMessage2ManagementRecordMainModel) InsertRecordMain(
 	return ret, err
 }
 
-func (m *customMessage2ManagementRecordMainModel) CountMainRecords(
+func (m *customShowRecordMainModel) CountMainRecords(
 	ctx context.Context,
-	in *CountMessage2ManagementRecordMainRequest,
+	in *CountShowRecordMainRequest,
 ) (int64, error) {
 	query := `
 		SELECT COUNT(1)
-		FROM message2_management_record_main
+		FROM show_record_main
 		WHERE created_at BETWEEN ? AND ?
 	`
 	args := []any{
@@ -168,8 +172,8 @@ func (m *customMessage2ManagementRecordMainModel) CountMainRecords(
 	return count, nil
 }
 
-// FindMessage2ManagementRecordMainRequest 操作記錄主表搜尋條件
-type FindMessage2ManagementRecordMainRequest struct {
+// FindShowRecordMainRequest 操作記錄主表搜尋條件
+type FindShowRecordMainRequest struct {
 	HallID        uint64 // 廳主ID
 	Func          uint64 // 功能頁籤
 	Item          string // 操作項目
@@ -186,13 +190,13 @@ type FindMessage2ManagementRecordMainRequest struct {
 	Offset        uint64 // 偏移
 }
 
-func (m *customMessage2ManagementRecordMainModel) FindMainRecords(
+func (m *customShowRecordMainModel) FindMainRecords(
 	ctx context.Context,
-	in *FindMessage2ManagementRecordMainRequest,
-) ([]*Message2ManagementRecordMain, error) {
+	in *FindShowRecordMainRequest,
+) ([]*ShowRecordMain, error) {
 	query := `
 		SELECT *
-		FROM message2_management_record_main
+		FROM show_record_main
 		WHERE created_at BETWEEN ? AND ?
 	`
 	args := []any{in.StartDate + " 00:00:00", in.EndDate + " 23:59:59"}
@@ -276,12 +280,12 @@ func (m *customMessage2ManagementRecordMainModel) FindMainRecords(
 		args = append(args, in.Offset)
 	}
 
-	var resp []Message2ManagementRecordMain
+	var resp []ShowRecordMain
 	if err := m.conn.QueryRowsCtx(ctx, &resp, query, args...); err != nil {
 		return nil, err
 	}
 
-	result := make([]*Message2ManagementRecordMain, len(resp))
+	result := make([]*ShowRecordMain, len(resp))
 	for i := range resp {
 		result[i] = &resp[i]
 	}

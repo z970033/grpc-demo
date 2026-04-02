@@ -33,9 +33,9 @@ func NewRecordServiceContext(c config.RecordConfig) *RecordServiceContext {
 	csMemDBConn := sqlx.NewBaseMysqlConn(c.DataBase.CsMemM).WithSlave(c.DataBase.CsMemS)
 
 	// 操作記錄 DI
-	message2ManagementRecordMainModel := model.NewMessage2ManagementRecordMainModel(csMemDBConn)
-	message2ManagementRecordSubModel := model.NewMessage2ManagementRecordSubModel(csMemDBConn)
-	recordionRepository := repository.NewRecordionRepository(acc.NewClient(c.API.Acc), bm.NewClient(c.API.BM), message2ManagementRecordMainModel, message2ManagementRecordSubModel)
+	showRecordMainModel := model.NewShowRecordMainModel(csMemDBConn)
+	showRecordSubModel := model.NewShowRecordSubModel(csMemDBConn)
+	recordionRepository := repository.NewRecordionRepository(acc.NewClient(c.API.Acc), bm.NewClient(c.API.BM), showRecordMainModel, showRecordSubModel)
 
 	// 其他Domain 注入設定檔地方
 	configProviders := []domainStruct.SetListProvider{

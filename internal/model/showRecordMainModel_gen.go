@@ -17,26 +17,26 @@ import (
 )
 
 var (
-	message2ManagementRecordMainFieldNames          = builder.RawFieldNames(&Message2ManagementRecordMain{})
-	message2ManagementRecordMainRows                = strings.Join(message2ManagementRecordMainFieldNames, ",")
-	message2ManagementRecordMainRowsExpectAutoSet   = strings.Join(stringx.Remove(message2ManagementRecordMainFieldNames, "`id`", "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), ",")
-	message2ManagementRecordMainRowsWithPlaceHolder = strings.Join(stringx.Remove(message2ManagementRecordMainFieldNames, "`id`", "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), "=?,") + "=?"
+	showRecordMainFieldNames          = builder.RawFieldNames(&ShowRecordMain{})
+	showRecordMainRows                = strings.Join(showRecordMainFieldNames, ",")
+	showRecordMainRowsExpectAutoSet   = strings.Join(stringx.Remove(showRecordMainFieldNames, "`id`", "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), ",")
+	showRecordMainRowsWithPlaceHolder = strings.Join(stringx.Remove(showRecordMainFieldNames, "`id`", "`create_at`", "`create_time`", "`created_at`", "`update_at`", "`update_time`", "`updated_at`"), "=?,") + "=?"
 )
 
 type (
-	message2ManagementRecordMainModel interface {
-		Insert(ctx context.Context, data *Message2ManagementRecordMain) (sql.Result, error)
-		FindOne(ctx context.Context, id uint64) (*Message2ManagementRecordMain, error)
-		Update(ctx context.Context, data *Message2ManagementRecordMain) error
+	showRecordMainModel interface {
+		Insert(ctx context.Context, data *ShowRecordMain) (sql.Result, error)
+		FindOne(ctx context.Context, id uint64) (*ShowRecordMain, error)
+		Update(ctx context.Context, data *ShowRecordMain) error
 		Delete(ctx context.Context, id uint64) error
 	}
 
-	defaultMessage2ManagementRecordMainModel struct {
+	defaultShowRecordMainModel struct {
 		conn  sqlx.SqlConn
 		table string
 	}
 
-	Message2ManagementRecordMain struct {
+	ShowRecordMain struct {
 		Id            uint64    `db:"id"`              // 流水號
 		HallId        uint64    `db:"hall_id"`         // 廳主ID
 		Func          uint64    `db:"func"`            // 功能頁籤
@@ -54,22 +54,22 @@ type (
 	}
 )
 
-func newMessage2ManagementRecordMainModel(conn sqlx.SqlConn) *defaultMessage2ManagementRecordMainModel {
-	return &defaultMessage2ManagementRecordMainModel{
+func newShowRecordMainModel(conn sqlx.SqlConn) *defaultShowRecordMainModel {
+	return &defaultShowRecordMainModel{
 		conn:  conn,
-		table: "`message2_management_record_main`",
+		table: "`show_record_main`",
 	}
 }
 
-func (m *defaultMessage2ManagementRecordMainModel) Delete(ctx context.Context, id uint64) error {
+func (m *defaultShowRecordMainModel) Delete(ctx context.Context, id uint64) error {
 	query := fmt.Sprintf("delete from %s where `id` = ?", m.table)
 	_, err := m.conn.ExecCtx(ctx, query, id)
 	return err
 }
 
-func (m *defaultMessage2ManagementRecordMainModel) FindOne(ctx context.Context, id uint64) (*Message2ManagementRecordMain, error) {
-	query := fmt.Sprintf("select %s from %s where `id` = ? limit 1", message2ManagementRecordMainRows, m.table)
-	var resp Message2ManagementRecordMain
+func (m *defaultShowRecordMainModel) FindOne(ctx context.Context, id uint64) (*ShowRecordMain, error) {
+	query := fmt.Sprintf("select %s from %s where `id` = ? limit 1", showRecordMainRows, m.table)
+	var resp ShowRecordMain
 	err := m.conn.QueryRowCtx(ctx, &resp, query, id)
 	switch err {
 	case nil:
@@ -81,18 +81,18 @@ func (m *defaultMessage2ManagementRecordMainModel) FindOne(ctx context.Context, 
 	}
 }
 
-func (m *defaultMessage2ManagementRecordMainModel) Insert(ctx context.Context, data *Message2ManagementRecordMain) (sql.Result, error) {
-	query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", m.table, message2ManagementRecordMainRowsExpectAutoSet)
+func (m *defaultShowRecordMainModel) Insert(ctx context.Context, data *ShowRecordMain) (sql.Result, error) {
+	query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", m.table, showRecordMainRowsExpectAutoSet)
 	ret, err := m.conn.ExecCtx(ctx, query, data.HallId, data.Func, data.Item, data.TargetId, data.Content, data.Operator, data.OperatorId, data.OperatorIp, data.OperatorIpBin, data.OperatorTier, data.OperatorLevel)
 	return ret, err
 }
 
-func (m *defaultMessage2ManagementRecordMainModel) Update(ctx context.Context, data *Message2ManagementRecordMain) error {
-	query := fmt.Sprintf("update %s set %s where `id` = ?", m.table, message2ManagementRecordMainRowsWithPlaceHolder)
+func (m *defaultShowRecordMainModel) Update(ctx context.Context, data *ShowRecordMain) error {
+	query := fmt.Sprintf("update %s set %s where `id` = ?", m.table, showRecordMainRowsWithPlaceHolder)
 	_, err := m.conn.ExecCtx(ctx, query, data.HallId, data.Func, data.Item, data.TargetId, data.Content, data.Operator, data.OperatorId, data.OperatorIp, data.OperatorIpBin, data.OperatorTier, data.OperatorLevel, data.Id)
 	return err
 }
 
-func (m *defaultMessage2ManagementRecordMainModel) tableName() string {
+func (m *defaultShowRecordMainModel) tableName() string {
 	return m.table
 }

@@ -25,16 +25,16 @@ var _ repoInterface.RecordRepository = (*RecordRepository)(nil)
 type RecordRepository struct {
 	accAPI          *acc.Client
 	bmAPI           *bm.Client
-	recordMainModel model.Message2ManagementRecordMainModel
-	recordSubModel  model.Message2ManagementRecordSubModel
+	recordMainModel model.ShowRecordMainModel
+	recordSubModel  model.ShowRecordSubModel
 }
 
 // NewRecordionRepository 建立語系資料層
 func NewRecordionRepository(
 	accAPI *acc.Client,
 	bmAPI *bm.Client,
-	recordMainModel model.Message2ManagementRecordMainModel,
-	recordSubModel model.Message2ManagementRecordSubModel,
+	recordMainModel model.ShowRecordMainModel,
+	recordSubModel model.ShowRecordSubModel,
 ) *RecordRepository {
 	// 回傳語系資料層實例
 	return &RecordRepository{
@@ -52,7 +52,7 @@ func (r *RecordRepository) CountMainRecords(
 ) (int64, error) {
 	recordCount, err := r.recordMainModel.CountMainRecords(
 		ctx,
-		&model.CountMessage2ManagementRecordMainRequest{
+		&model.CountShowRecordMainRequest{
 			HallID:        in.HallID,
 			Func:          in.Func,
 			Item:          in.Item,
@@ -79,7 +79,7 @@ func (r *RecordRepository) GetRecordMain(
 ) ([]*recordDomain.Main, error) {
 	records, err := r.recordMainModel.FindMainRecords(
 		ctx,
-		&model.FindMessage2ManagementRecordMainRequest{
+		&model.FindShowRecordMainRequest{
 			HallID:        in.HallID,
 			Func:          in.Func,
 			Item:          in.Item,
@@ -101,7 +101,7 @@ func (r *RecordRepository) GetRecordMain(
 	return toDomainRecordMainList(records)
 }
 
-func toDomainRecordMainList(list []*model.Message2ManagementRecordMain) ([]*recordDomain.Main, error) {
+func toDomainRecordMainList(list []*model.ShowRecordMain) ([]*recordDomain.Main, error) {
 	result := make([]*recordDomain.Main, 0, len(list))
 
 	for _, m := range list {
@@ -116,7 +116,7 @@ func toDomainRecordMainList(list []*model.Message2ManagementRecordMain) ([]*reco
 	return result, nil
 }
 
-func toDomainRecordMain(m *model.Message2ManagementRecordMain) (*recordDomain.Main, error) {
+func toDomainRecordMain(m *model.ShowRecordMain) (*recordDomain.Main, error) {
 	operatorID, err := strconv.ParseUint(m.OperatorId, 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("operator_id 轉換失敗: %w", err)
@@ -157,7 +157,7 @@ func (r *RecordRepository) GetRecordSub(
 }
 
 // toDomainRecordSubList 轉換為 domain
-func toDomainRecordSubList(list []*model.Message2ManagementRecordSub) ([]*recordDomain.Sub, error) {
+func toDomainRecordSubList(list []*model.ShowRecordSub) ([]*recordDomain.Sub, error) {
 	result := make([]*recordDomain.Sub, 0, len(list))
 
 	for _, m := range list {
@@ -173,7 +173,7 @@ func toDomainRecordSubList(list []*model.Message2ManagementRecordSub) ([]*record
 }
 
 // toDomainRecordSub 轉換為 domain
-func toDomainRecordSub(m *model.Message2ManagementRecordSub) (*recordDomain.Sub, error) {
+func toDomainRecordSub(m *model.ShowRecordSub) (*recordDomain.Sub, error) {
 	contentMap, err := parseNullableJSONMap(m.Content)
 	if err != nil {
 		return nil, fmt.Errorf("content 解析失敗: %w", err)
@@ -212,7 +212,7 @@ func (r *RecordRepository) SetRecordMain(
 		return 0, err
 	}
 
-	record, err := r.recordMainModel.InsertRecordMain(ctx, &model.CountMessage2ManagementRecordMainRequest{
+	record, err := r.recordMainModel.InsertRecordMain(ctx, &model.CountShowRecordMainRequest{
 		HallID:        recordData.HallID,
 		Func:          recordData.Func,
 		Item:          recordData.Item,
@@ -245,7 +245,7 @@ func (r *RecordRepository) SetRecordSub(
 	ctx context.Context,
 	recordData *recordDomain.Sub,
 ) error {
-	data := model.Message2ManagementRecordSub{
+	data := model.ShowRecordSub{
 		Id:      recordData.ID,
 		MainId:  recordData.MainID,
 		Title:   recordData.Title,
