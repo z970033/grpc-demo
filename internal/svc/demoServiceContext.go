@@ -1,6 +1,8 @@
 package svc
 
 import (
+	"context"
+	"grpc-demo/base/cache"
 	"grpc-demo/base/notice"
 	"grpc-demo/base/redis"
 	"grpc-demo/base/sqlx"
@@ -11,6 +13,9 @@ import (
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
 	"grpc-demo/pkg/i18nlang"
+
+	"github.com/maypok86/otter/v2"
+	"github.com/zeromicro/go-zero/core/logc"
 )
 
 type (
@@ -19,6 +24,7 @@ type (
 		Config       config.DemoConfig // 服務的設定資訊
 		DemoService  appInterace.DemoService
 		I18nLangTool *i18nlang.Tool // 提供給 logic 層的字典檔工具
+		CacheManager *cache.Manager
 	}
 
 	// RedisGroup redis群組
@@ -51,7 +57,7 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 	agCommRoundModel := model.NewAgCommRoundModel(commissionDBConn)
 
 	// 初始化 Redis
-	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.LocalM)
+	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.FeedbackM)
 	telegramRedis := redis.BaseMustNewRedis(c.RedisCfg.TelegramM)
 
 	// 初始化 API
@@ -66,9 +72,21 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 	// 初始化 Telegram 通知
 	notice.Init(notice.NewRedisPublisher(telegramRedis))
 
+	memory := otter.Must(&otter.Options[string, *cache.OtterItem]{
+		// MaximumWeight: 100 * 1024 * 1024,
+		MaximumSize:      100,
+		ExpiryCalculator: cache.ExpiryCalculator{},
+		OnDeletion: func(entry otter.DeletionEvent[string, *cache.OtterItem]) {
+			logc.Infof(context.Background(), "key=%s 被刪除，原因=%s\n", entry.Key, entry.Cause)
+		},
+	})
+
+	cacheManager := cache.NewManager().WithMemory(cache.NewMemory(memory))
+
 	return &DemoServiceContext{
 		Config:       c,
 		DemoService:  demoService,
 		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具
+		CacheManager: cacheManager,
 	}
 }
