@@ -27,16 +27,16 @@ var (
 type (
 	// Conn 定義 Redis 連線基本操作介面
 	Conn interface {
-		SetCtx(ctx context.Context, key, value string) error
+		SetCtx(ctx context.Context, key, value string, ttl ...time.Duration) error
 		GetCtx(ctx context.Context, key string) (string, error)
 		DelCtx(ctx context.Context, keys ...string) (int, error)
 		TxPipeline() (pipe redis.Pipeliner, err error)
 		GetOptions() (*red.Options, error)
-		HmsetCtx(ctx context.Context, key string, values map[string]interface{}) error
-		HsetCtx(ctx context.Context, key, field, value string) error
+		HsetCtx(ctx context.Context, key string, ttl time.Duration, values ...interface{}) error
 		HgetCtx(ctx context.Context, key, field string) (string, error)
 		HgetallCtx(ctx context.Context, key string) (map[string]string, error)
 		RPushCtx(ctx context.Context, key string, values ...interface{}) error
+		IsNotFound(err error) bool
 	}
 
 	// BaseOption 定義自訂 Redis 參數的函數類型

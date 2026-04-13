@@ -1,7 +1,6 @@
 package svc
 
 import (
-	"context"
 	"grpc-demo/base/cache"
 	"grpc-demo/base/notice"
 	"grpc-demo/base/redis"
@@ -13,9 +12,6 @@ import (
 	"grpc-demo/internal/model"
 	"grpc-demo/internal/repository"
 	"grpc-demo/pkg/i18nlang"
-
-	"github.com/maypok86/otter/v2"
-	"github.com/zeromicro/go-zero/core/logc"
 )
 
 type (
@@ -72,16 +68,10 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 	// 初始化 Telegram 通知
 	notice.Init(notice.NewRedisPublisher(telegramRedis))
 
-	memory := otter.Must(&otter.Options[string, *cache.OtterItem]{
-		// MaximumWeight: 100 * 1024 * 1024,
-		MaximumSize:      100,
-		ExpiryCalculator: cache.ExpiryCalculator{},
-		OnDeletion: func(entry otter.DeletionEvent[string, *cache.OtterItem]) {
-			logc.Infof(context.Background(), "key=%s 被刪除，原因=%s\n", entry.Key, entry.Cause)
-		},
-	})
-
-	cacheManager := cache.NewManager().WithMemory(cache.NewMemory(memory))
+	cacheRedis := map[string]redis.MSConn{
+		"feedback": feedbackRedis,
+	}
+	cacheManager := cache.NewManager().WithMemory(cache.NewMemory(100)).WithRedis(cacheRedis)
 
 	return &DemoServiceContext{
 		Config:       c,

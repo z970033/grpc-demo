@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync/atomic"
+	"time"
 
 	red "github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -101,13 +102,18 @@ func (s *MS) checkConn(source redisRole) (redis.RedisNode, error) {
 }
 
 // SetCtx 設定 key 的值，支援 context
-func (s *MS) SetCtx(ctx context.Context, key, value string) error {
+func (s *MS) SetCtx(ctx context.Context, key, value string, ttl ...time.Duration) error {
 	conn, err := s.autoSwitch(roleMaster)
 	if err != nil {
 		return err
 	}
 
-	return conn.Set(ctx, key, value, 0).Err()
+	var expiration time.Duration // 預設就是 0
+	if len(ttl) > 0 {
+		expiration = ttl[0]
+	}
+
+	return conn.Set(ctx, key, value, expiration).Err()
 }
 
 // GetCtx 取得 key 的值，支援 context
@@ -118,10 +124,6 @@ func (s *MS) GetCtx(ctx context.Context, key string) (string, error) {
 	}
 
 	val, err := conn.Get(ctx, key).Result()
-	if errors.Is(err, red.Nil) {
-		return "", nil
-	}
-
 	if err != nil {
 		return "", err
 	}
@@ -175,24 +177,28 @@ func (s *MS) HgetallCtx(ctx context.Context, key string) (map[string]string, err
 	return conn.HGetAll(ctx, key).Result()
 }
 
-// HsetCtx 寫入單一[hash]value
-func (s *MS) HsetCtx(ctx context.Context, key, hashKey, value string) error {
+// HsetCtx 支援單一欄位或多個欄位
+// 用法1: HSetCtx(ctx, key, "field", "value")
+// 用法2: HSetCtx(ctx, key, map[string]interface{}{...})
+// 用法3: HSetCtx(ctx, key, someStruct)
+func (s *MS) HsetCtx(ctx context.Context, key string, ttl time.Duration, values ...interface{}) error {
 	conn, err := s.autoSwitch(roleMaster)
 	if err != nil {
 		return err
 	}
 
-	return conn.HSet(ctx, key, hashKey, value).Err()
-}
+	// 用 Pipeline 確保兩個指令一起執行
+	_, err = conn.Pipelined(ctx, func(pipe redis.Pipeliner) error {
+		pipe.HSet(ctx, key, values...)
 
-// HmsetCtx 一次寫入多個[hash]value
-func (s *MS) HmsetCtx(ctx context.Context, key string, values map[string]interface{}) error {
-	conn, err := s.autoSwitch(roleMaster)
-	if err != nil {
-		return err
-	}
+		if ttl > 0 {
+			pipe.Expire(ctx, key, ttl)
+		}
 
-	return conn.HSet(ctx, key, values).Err()
+		return nil
+	})
+
+	return err
 }
 
 // HgetCtx 取得單一[hash]value
@@ -218,4 +224,9 @@ func (s *MS) RPushCtx(ctx context.Context, key string, values ...interface{}) er
 	}
 
 	return conn.RPush(ctx, key, values...).Err()
+}
+
+// IsNotFound 判斷錯誤是否為 Redis 的空結果 (Key 不存在)
+func (s *MS) IsNotFound(err error) bool {
+	return errors.Is(err, redis.Nil)
 }

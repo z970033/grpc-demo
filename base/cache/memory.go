@@ -18,7 +18,7 @@ type (
 	MemoryCache interface {
 		Take(ctx context.Context, option Option, loader func() (any, error)) (any, error)
 		Get(option Option) (any, bool)
-		Set(option Option, value any) (any, bool)
+		Set(option Option, value any) bool
 		Delete(option Option) bool
 	}
 
@@ -37,10 +37,20 @@ type (
 	ExpiryCalculator struct{}
 )
 
+var _ MemoryCache = (*Memory)(nil)
+
 // NewMemory 初始化 Memory 結構體
-func NewMemory(mem *otter.Cache[string, *OtterItem]) *Memory {
+func NewMemory(limit int) *Memory {
+	memory := otter.Must(&otter.Options[string, *OtterItem]{
+		MaximumSize:      limit,
+		ExpiryCalculator: ExpiryCalculator{},
+		OnDeletion: func(entry otter.DeletionEvent[string, *OtterItem]) {
+			logc.Infof(context.Background(), "key=%s 被刪除，原因=%s\n", entry.Key, entry.Cause)
+		},
+	})
+
 	return &Memory{
-		cache: mem,
+		cache: memory,
 	}
 }
 
@@ -78,17 +88,13 @@ func (m *Memory) Get(option Option) (any, bool) {
 }
 
 // Set 強制寫入或更新快取項目
-func (m *Memory) Set(option Option, value any) (any, bool) {
-	set, ok := m.cache.Set(option.Key, &OtterItem{
+func (m *Memory) Set(option Option, value any) bool {
+	_, ok := m.cache.Set(option.Key, &OtterItem{
 		Data:   value,
 		Expire: option.TTL,
 	})
 
-	if !ok {
-		return nil, false
-	}
-
-	return set.Data, ok
+	return ok
 }
 
 // Delete 主動讓特定的快取項目失效
