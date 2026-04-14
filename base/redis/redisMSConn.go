@@ -201,6 +201,46 @@ func (s *MS) HsetCtx(ctx context.Context, key string, ttl time.Duration, values 
 	return err
 }
 
+// HmGetCtx 取得 Redis hash 多個欄位，並轉為 map 回傳
+func (s *MS) HmGetCtx(ctx context.Context, key string, fields ...string) (map[string]string, error) {
+	if len(fields) == 0 {
+		return map[string]string{}, nil
+	}
+
+	conn, err := s.autoSwitch(roleSlave)
+	if err != nil {
+		return nil, err
+	}
+
+	vals, err := conn.HMGet(ctx, key, fields...).Result()
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[string]string, len(fields))
+	hasValue := false
+
+	for i, v := range vals {
+		if v == nil {
+			continue
+		}
+
+		str, ok := v.(string)
+		if !ok {
+			continue
+		}
+
+		result[fields[i]] = str
+		hasValue = true
+	}
+
+	if !hasValue {
+		return nil, redis.Nil
+	}
+
+	return result, nil
+}
+
 // HgetCtx 取得單一[hash]value
 func (s *MS) HgetCtx(ctx context.Context, key, field string) (string, error) {
 	conn, err := s.autoSwitch(roleSlave)
@@ -209,9 +249,6 @@ func (s *MS) HgetCtx(ctx context.Context, key, field string) (string, error) {
 	}
 
 	val, err := conn.HGet(ctx, key, field).Result()
-	if errors.Is(err, red.Nil) {
-		return "", nil
-	}
 
 	return val, err
 }

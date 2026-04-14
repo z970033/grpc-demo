@@ -13,7 +13,9 @@ type (
 	RedisCache interface {
 		redis.MSConn
 		TakeCtx(ctx context.Context, option Option, loader func() (string, error)) (string, error)
-		HTakeCtx(ctx context.Context, option Option, loader func() (map[string]interface{}, error)) (map[string]string, error)
+		HGetTakeCtx(ctx context.Context, option Option, field string, loader func() (string, error)) (string, error)
+		HMGetTakeCtx(ctx context.Context, option Option, fields []string, loader func() (map[string]string, error)) (map[string]string, error)
+		HGetAllTakeCtx(ctx context.Context, option Option, loader func() (map[string]interface{}, error)) (map[string]string, error)
 	}
 
 	// RedisMs 實作了 RedisCache 介面，封裝了常用的快取保護機制
@@ -73,8 +75,90 @@ func (r *RedisMs) TakeCtx(ctx context.Context, option Option, loader func() (str
 	return "", err
 }
 
-// HTakeCtx 是針對 Hash 結構的快取存取實作
-func (r *RedisMs) HTakeCtx(ctx context.Context, option Option, loader func() (map[string]interface{}, error)) (map[string]string, error) {
+// HGetTakeCtx 針對 Hash 中的「單一欄位」進行快取存取
+func (r *RedisMs) HGetTakeCtx(ctx context.Context, option Option, field string, loader func() (string, error)) (string, error) {
+	// 1. 只拿一個 field
+	val, err := r.HgetCtx(ctx, option.Key, field)
+
+	if !r.IsNotFound(err) && err == nil {
+		return val, nil
+	}
+
+	v, err, _ := r.sf.Do(fmt.Sprintf("%s:%s", option.Key, field), func() (any, error) {
+		// Double Check
+		iVal, iErr := r.HgetCtx(ctx, option.Key, field)
+		if iErr == nil {
+			return iVal, nil
+		}
+
+		data, lErr := loader()
+		if lErr != nil {
+			return "", lErr
+		}
+
+		// 寫入單個 field
+		// 注意：這裡 HsetCtx 的 data 傳入 map[string]interface{}{field: data}
+		if sErr := r.HsetCtx(ctx, option.Key, option.TTL, map[string]interface{}{field: data}); sErr != nil {
+			return data, sErr
+		}
+
+		return data, nil
+	})
+
+	if v == nil {
+		return "", err
+	}
+
+	if res, ok := v.(string); ok {
+		return res, err
+	}
+
+	return "", err
+}
+
+// HMGetTakeCtx 針對 Hash 中的「多個特定欄位」進行快取存取
+func (r *RedisMs) HMGetTakeCtx(ctx context.Context, option Option, fields []string, loader func() (map[string]string, error)) (map[string]string, error) {
+	// 先嘗試從快取讀取
+	val, err := r.HmGetCtx(ctx, option.Key, fields...)
+	if err == nil {
+		return val, nil
+	}
+
+	// Singleflight
+	v, err, _ := r.sf.Do(option.Key, func() (any, error) {
+		// Double Check
+		iVal, iErr := r.HmGetCtx(ctx, option.Key, fields...)
+		if iErr == nil {
+			return iVal, nil
+		}
+
+		// 執行 loader
+		data, lErr := loader()
+		if lErr != nil {
+			return nil, lErr
+		}
+
+		// 寫入快取
+		if sErr := r.HsetCtx(ctx, option.Key, option.TTL, data); sErr != nil {
+			return data, sErr
+		}
+
+		return data, nil
+	})
+
+	if v == nil {
+		return nil, err
+	}
+
+	if res, ok := v.(map[string]string); ok {
+		return res, err
+	}
+
+	return nil, err
+}
+
+// HGetAllTakeCtx 是針對 Hash 結構的快取存取實作 (獲取全部欄位)
+func (r *RedisMs) HGetAllTakeCtx(ctx context.Context, option Option, loader func() (map[string]interface{}, error)) (map[string]string, error) {
 	val, err := r.HgetallCtx(ctx, option.Key)
 	if !r.IsNotFound(err) && err == nil && len(val) > 0 {
 		return val, nil

@@ -34,6 +34,7 @@ type (
 		GetOptions() (*red.Options, error)
 		HsetCtx(ctx context.Context, key string, ttl time.Duration, values ...interface{}) error
 		HgetCtx(ctx context.Context, key, field string) (string, error)
+		HmGetCtx(ctx context.Context, key string, fields ...string) (map[string]string, error)
 		HgetallCtx(ctx context.Context, key string) (map[string]string, error)
 		RPushCtx(ctx context.Context, key string, values ...interface{}) error
 		IsNotFound(err error) bool
