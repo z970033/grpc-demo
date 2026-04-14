@@ -46,12 +46,12 @@ type SetRecordSub struct {
 }
 
 // BuildSetRecordSub 建立操作記錄副資訊
-func BuildSetRecordSub(title string, content *SubContentNode) *SetRecordSub {
+func BuildSetRecordSub(title string, content ...*SubContentNode) *SetRecordSub {
 	return &SetRecordSub{
 		Title: TitleStyle,
 		Content: TitleL(
 			[]LogSegment{{Text: title}},
-			content,
+			content...,
 		),
 	}
 }
