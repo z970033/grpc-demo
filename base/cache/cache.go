@@ -8,4 +8,10 @@ type (
 		Key string
 		TTL time.Duration // 零值 = 用預設
 	}
+
+	// MixOption 專用於混合快取模式 (Memory + Redis)
+	MixOption struct {
+		Option
+		RedisName string // 指定要與哪一個 Redis 實體混合使用
+	}
 )
