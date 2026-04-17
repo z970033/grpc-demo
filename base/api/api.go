@@ -389,7 +389,7 @@ func (b *BaseClient) CheckResponse(resp *resty.Response, body RespBody, handler 
 			return handler[0](body) // 使用 handler 判斷
 		}
 
-		return apperr.New(body.ErrCode(), body.ErrMsg())
+		return apperr.TargetCodeReplMsg(body.ErrCode(), body.ErrMsg())
 	}
 
 	return nil

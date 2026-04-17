@@ -84,7 +84,7 @@ func main() {
 		// 權限檢查
 		interceptor.PermissionInterceptor(ctx.DemoService, permission.ModuleDemo),
 		// 回傳 API資料
-		interceptor.ReturnInterceptor(),
+		interceptor.ReturnInterceptor(ctx.I18nLangTool),
 	)
 
 	defer s.Stop()

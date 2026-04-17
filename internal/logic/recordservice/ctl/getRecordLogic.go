@@ -8,6 +8,7 @@ import (
 	recordDomain "grpc-demo/internal/domain/record"
 	"grpc-demo/internal/svc"
 	"grpc-demo/pb/record/ctl"
+	"grpc-demo/pkg/apperr"
 	pkgValidation "grpc-demo/pkg/validation"
 	"net"
 	"unicode/utf8"
@@ -34,7 +35,10 @@ func NewGetRecordLogic(ctx context.Context, svcCtx *svc.RecordServiceContext) *G
 // GetRecord 取得操作記錄
 func (l *GetRecordLogic) GetRecord(in *ctl.GetRecordRequest) (*ctl.GetRecordResponse, error) {
 	if err := l.validate(in); err != nil {
-		return nil, err
+		if ve, ok := err.(*pkgValidation.Error); ok {
+			// 回傳驗證失敗error code、msg
+			return nil, apperr.TargetCodeReplMsg(ve.Code, ve.Msg)
+		}
 	}
 
 	translations := l.svcCtx.I18nLangTool.GetTranslationsByKeys(

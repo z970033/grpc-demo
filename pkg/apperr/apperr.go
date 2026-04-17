@@ -2,15 +2,14 @@
 // 設計目標：
 // 1) 在業務層用統一格式(code,msg)表達錯誤。
 // 2) 在 gRPC 層轉為標準的 status + errdetails（ErrorInfo.Reason 裝業務碼）。
-// 3)（可選）用 ResErrToPanic() 以「型別化 panic」快速中止流程，交由攔截器統一處理。
 
 package apperr
 
 import (
 	"errors"
 	"fmt"
+	"grpc-demo/internal/domain/errorcode"
 	"runtime"
-	"runtime/debug"
 
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
@@ -22,44 +21,37 @@ type Error struct {
 	Code string // 錯誤代碼
 	Msg  string // 錯誤訊息
 	// 錯誤位置
-	File string // ★新增
-	Line int    // ★新增
-	// ★可選：完整 stack
-	Stack []byte
+	File  string // 檔案
+	Line  int    // 行數
+	Stack []byte // 呼叫路徑
+	// 替代字元
+	ParseString []any
 }
 
 // Error 實作 error 介面；回傳訊息字串
 func (e *Error) Error() string { return e.Msg }
 
-// New 一個應用層錯誤
-func New(code, msg string) error {
+// TargetCode 回傳方式：帶入已定義error code，回傳對應的字典檔msg
+func TargetCode(code string) error {
+	_, file, line, _ := runtime.Caller(1) // 建構點上一層
+	return &Error{Code: code, File: file, Line: line}
+}
+
+// TargetCodeReplMsg 回傳方式：回傳error code + 預設msg (僅將acc err msg紀錄log) (套用位置ex.外單位api、帶入參數驗證)
+func TargetCodeReplMsg(code, msg string) error {
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
 	return &Error{Code: code, Msg: msg, File: file, Line: line}
 }
 
-// ResErrToPanic New 一個應用層錯誤 + panic 中斷
-// 以「客制化 panic」的方式中止流程，交由攔截器 recover 後統一轉換
-// ⚠️ 注意：不要在獨立 goroutine 中使用（攔截器接不到該 panic）
-// ⚠️ 建議在 logic層 ~ domain 層之間使用，連線底層核心不使用
-func ResErrToPanic(code, msg string) {
+// TargetCodeParseMsg 回傳方式：帶入要轉換%s的字串
+func TargetCodeParseMsg(parseErrocode string, parseString []any) error {
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
-	panic(Error{Code: code, Msg: msg, File: file, Line: line, Stack: debug.Stack()})
+	return &Error{Code: parseErrocode, ParseString: parseString, File: file, Line: line}
 }
 
-// ExtractHandlerErr 解析 「handler服務」 的 error code/message錯誤：
-func ExtractHandlerErr(err error) (code, msg, file string, line int) {
-	var e *Error
-	if errors.As(err, &e) {
-		return e.Code, e.Msg, e.File, e.Line
-	}
-
-	// 未取得error code msg
-	return "---錯誤代碼 客製err 01---", err.Error(), "", 0
-}
-
-// ExtractOtherRPCErr 解析 「來自其他 RPC」 的 error code/message錯誤：
+// ExtractOtherRPCErr 回傳方式：解析 「來自其他 RPC」 的 error code/message錯誤：
 func ExtractOtherRPCErr(err error) (code, msg string) {
-	code = "---錯誤代碼 客製err 02---"
+	code = errorcode.OtherGrpcErr
 
 	// 無法解析其他rpc回傳err，回傳預設
 	st, ok := status.FromError(err)
@@ -81,7 +73,24 @@ func ExtractOtherRPCErr(err error) (code, msg string) {
 	return code, msg
 }
 
-// ToGrpcStatus 轉成 gRPC status -> gateway接收用
+// New 一個應用層錯誤 (⚠️僅供攔截器流程使用)
+func New(code, msg string) error {
+	_, file, line, _ := runtime.Caller(1) // 建構點上一層
+	return &Error{Code: code, Msg: msg, File: file, Line: line}
+}
+
+// ExtractHandlerErr 取得錯誤相關資訊  (⚠️僅供攔截器流程使用)
+func ExtractHandlerErr(err error) (code, msg, file string, line int, parse []any) {
+	var e *Error
+	if errors.As(err, &e) {
+		return e.Code, e.Msg, e.File, e.Line, e.ParseString
+	}
+
+	// 未取得error code msg
+	return errorcode.UnErr, "", "", 0, nil
+}
+
+// ToGrpcStatus 轉成 gRPC status -> gateway接收用  (⚠️僅供攔截器流程使用)
 /*
   呼叫grpcurl回傳範例：
 	ERROR:
@@ -94,32 +103,28 @@ func ExtractOtherRPCErr(err error) (code, msg string) {
 	    	}
 */
 func ToGrpcStatus(err error, fallback codes.Code) error {
-	// 若已是 gRPC status，保留rpc回傳的code/message/details
-	// if st, ok := status.FromError(err); ok {
-	// 	return st.Err()
-	// }
-
-	// 我們自家的 Error：帶 Reason 及 metadata(file/line)
+	// 若是定義 Error
 	var e *Error
 	if errors.As(err, &e) {
-		// 要給gateway的錯誤資訊
-		// error msg
+		// 建立一個新的 gRPC Status
+		// Message 放入錯誤訊息
 		st := status.New(fallback, e.Msg)
-		// 把 Code 塞進 ErrorInfo.Reason
+
+		// error code（ex. 115200208）塞入 Reason
 		di := &errdetails.ErrorInfo{
 			Reason: e.Code,
-			// Metadata: map[string]string{
-			// 	"file": e.File,
-			// 	"line": strconv.Itoa(e.Line),
-			// },
 		}
+
+		// 將 error cdoe 寫入 gRPC 在錯誤中攜帶「詳細資訊（Details）」
 		if with, werr := st.WithDetails(di); werr == nil {
 			st = with
 		}
 
+		//nolint:wrapcheck // need to return grpc status directly
 		return st.Err()
 	}
 
-	// 其他一般 error
+	// 非自定義 or 原生 error
+	//nolint:wrapcheck // need to return grpc status directly
 	return status.New(fallback, err.Error()).Err()
 }

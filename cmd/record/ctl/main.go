@@ -81,7 +81,7 @@ func main() {
 		// log 初始化
 		interceptor.LoggingInterceptor(),
 		// 回傳 API資料
-		interceptor.ReturnInterceptor(),
+		interceptor.ReturnInterceptor(ctx.I18nLangTool),
 		// 驗證使用者
 		interceptor.AuthInterceptor(),
 	)

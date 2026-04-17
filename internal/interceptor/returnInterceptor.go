@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"runtime/debug"
 
+	"grpc-demo/internal/domain/errorcode"
 	"grpc-demo/pkg/apperr"
+	"grpc-demo/pkg/i18nlang"
 
 	// 攔截共用錯誤回傳格式
 	"github.com/zeromicro/go-zero/core/logc"
@@ -14,7 +16,7 @@ import (
 )
 
 // ReturnInterceptor gRPC 回傳攔截器
-func ReturnInterceptor() grpc.UnaryServerInterceptor {
+func ReturnInterceptor(i18n *i18nlang.Tool) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req interface{},
@@ -24,27 +26,10 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 		// 客製panic、未預期panic
 		defer func() {
 			if r := recover(); r != nil {
-				// ★ 用 type switch 分流「預期性的業務中止」與「非預期系統異常」
-				switch v := r.(type) {
-				// 回傳：轉成 gRPC status（後續再由 gateway 轉固定 JSON）
-				case apperr.Error:
-					// ★ 預期的「業務中止」
-					logc.Error(ctx, "Interceptor (internal) panic 捕獲  error code:", v.Code, ", 錯誤訊息:", v.Msg, ", 錯誤位置:", fmt.Sprintf("%s:%d", v.File, v.Line))
+				logc.Error(ctx, "Interceptor (exception) Panic 捕獲:", r, ", 詳情:\n", string(debug.Stack()))
 
-					resp = nil
-
-					// 錯誤返回gateway
-					err = apperr.ToGrpcStatus(apperr.New(v.Code, v.Msg), codes.InvalidArgument)
-
-				default:
-					// ★ 非預期錯誤 panic
-					logc.Error(ctx, "Interceptor (exception) Panic 捕獲:", r, ", 詳情:\n", string(debug.Stack()))
-
-					resp = nil
-
-					// 錯誤返回gateway
-					err = apperr.ToGrpcStatus(apperr.New("---錯誤代碼 攔截器 01---", fmt.Sprintf("系統錯誤: %s", fmt.Sprint(r))), codes.Internal)
-				}
+				resp = nil
+				err = apperr.ToGrpcStatus(apperr.TargetCodeReplMsg(errorcode.PanicErr, fmt.Sprintf("系統錯誤: %s", fmt.Sprint(r))), codes.Internal)
 			}
 		}()
 
@@ -55,17 +40,38 @@ func ReturnInterceptor() grpc.UnaryServerInterceptor {
 
 		// rpc服務 回傳了 error，統一攔截與處理
 		if err != nil {
-			// 紀錄LOG
-			code, msg, File, Line := apperr.ExtractHandlerErr(err)
-			logc.Error(ctx, "Interceptor (handler) err 捕獲:", err, ", error code:", code, ", 錯誤訊息:", msg, ", 錯誤位置:", fmt.Sprintf("%s:%d", File, Line), " 詳情:", err.Error())
+			// 取得錯誤相關資訊
+			code, otherMsg, File, Line, ParseString := apperr.ExtractHandlerErr(err)
+
+			resp = nil
+
+			realMsg := ""
+			if ParseString != nil {
+				// %s 轉換
+				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[code], ParseString...)
+			} else {
+				// 找字典檔
+				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[code])
+			}
+
+			// 未撈到字典檔
+			if realMsg == "" {
+				// 套用：預設msg
+				realMsg = i18n.Translate(ctx, "S_SYSTEM_ERROR") // 系統錯誤，請聯絡客服。
+
+				// 若有外部帶入錯誤訊息，紀錄log
+				if otherMsg != "" {
+					logc.Error(ctx, "捕獲 error code:", code, ", 錯誤訊息:", otherMsg, ", 錯誤位置:", fmt.Sprintf("%s:%d", File, Line), " 詳情:", err.Error())
+				}
+			}
 
 			// 錯誤返回gateway
-			return nil, apperr.ToGrpcStatus(apperr.New(code, msg), codes.InvalidArgument)
+			return nil, apperr.ToGrpcStatus(apperr.TargetCodeReplMsg(code, realMsg), codes.InvalidArgument)
 		}
 
 		logc.Info(ctx, "退出 Interceptor")
 
 		// 成功結果到gateway
-		return resp, err
+		return resp, nil
 	}
 }
