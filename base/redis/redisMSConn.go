@@ -177,10 +177,10 @@ func (s *MS) HgetallCtx(ctx context.Context, key string) (map[string]string, err
 	return conn.HGetAll(ctx, key).Result()
 }
 
-// HsetCtx 支援單一欄位或多個欄位
-// 用法1: HSetCtx(ctx, key, "field", "value")
-// 用法2: HSetCtx(ctx, key, map[string]interface{}{...})
-// 用法3: HSetCtx(ctx, key, someStruct)
+// HsetCtx 支援單一欄位、Map 或 Struct 寫入，並設定該 Key 的過期時間
+// 用法1: HSetCtx(ctx, key, ttl, "field", "value")
+// 用法2: HSetCtx(ctx, key, ttl, map[string]interface{}{...})
+// 用法3: HSetCtx(ctx, key, ttl, someStruct)
 func (s *MS) HsetCtx(ctx context.Context, key string, ttl time.Duration, values ...interface{}) error {
 	conn, err := s.autoSwitch(roleMaster)
 	if err != nil {
