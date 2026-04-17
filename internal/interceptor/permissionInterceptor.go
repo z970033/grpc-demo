@@ -2,6 +2,7 @@ package interceptor
 
 import (
 	"context"
+	"fmt"
 	"grpc-demo/internal/domain/errorcode"
 	"grpc-demo/internal/domain/permission"
 	provider "grpc-demo/internal/interface"
@@ -16,9 +17,31 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// 定義需要略過的白名單
-// 範例："/{package}.{service}/{rpc}": {}
-var skippedMethods = map[string]struct{}{}
+type (
+	// 子權限
+	subPermission struct {
+		module    permission.Module
+		checkRead bool // 是否檢查 read
+		checkEdit bool // 是否檢查 edit
+	}
+)
+
+var (
+	// 定義需要略過的白名單
+	// 範例："/{package}.{service}/{rpc}": {}
+	skippedMethods = map[string]struct{}{}
+
+	// 子權限驗證
+	subCheckList = map[string]subPermission{}
+)
+
+func init() {
+	for method, sub := range subCheckList {
+		if !sub.checkRead && !sub.checkEdit {
+			panic(fmt.Sprintf("subCheckList[%s] 沒有設定 checkRead 或 checkEdit", method))
+		}
+	}
+}
 
 // PermissionInterceptor 權限攔截器
 func PermissionInterceptor(providerPermission provider.Permission, module permission.Module) grpc.UnaryServerInterceptor {
@@ -48,6 +71,16 @@ func PermissionInterceptor(providerPermission provider.Permission, module permis
 		data := permission.Query{
 			ID:   u.ID(),
 			List: map[permission.Module]string{module: permName},
+		}
+
+		// 根據請求檢查子權限
+		sub, isSubCheck := subCheckList[info.FullMethod]
+
+		if isSubCheck {
+			permName, ok := permission.AllList[sub.module]
+			if ok {
+				data.List[sub.module] = permName
+			}
 		}
 
 		// 根據來源直接獲取權限
@@ -81,6 +114,23 @@ func PermissionInterceptor(providerPermission provider.Permission, module permis
 
 		if !hasPermission {
 			return nil, apperr.ToGrpcStatus(apperr.New(errorcode.PermissionDenied, "權限不足"), codes.InvalidArgument)
+		}
+
+		// 檢查子權限
+		if isSubCheck {
+			// 權限檢查
+			perm, exists := permissionMap[sub.module]
+			if !exists {
+				return nil, apperr.ToGrpcStatus(apperr.New(errorcode.PermissionDenied, "權限不足"), codes.InvalidArgument)
+			}
+
+			if sub.checkRead && !perm.Read {
+				return nil, apperr.ToGrpcStatus(apperr.New(errorcode.PermissionDenied, "權限不足"), codes.InvalidArgument)
+			}
+
+			if sub.checkEdit && !perm.Edit {
+				return nil, apperr.ToGrpcStatus(apperr.New(errorcode.PermissionDenied, "權限不足"), codes.InvalidArgument)
+			}
 		}
 
 		// 權限通過，執行原始業務邏輯
