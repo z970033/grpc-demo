@@ -3,6 +3,7 @@ package i18nlang
 import (
 	"context"
 	"fmt"
+	"grpc-demo/base/cache"
 	"grpc-demo/pkg/user"
 	"strings"
 	"sync/atomic"
@@ -11,18 +12,26 @@ import (
 
 // ---------- 初始化----------
 
-// Service 是你 I18nService 需要符合的最小介面。
-// 你的 application.IService 只要有這個方法即可被注入。
-type Service interface {
-	GetI18NLanguage(ctx context.Context, logicMsg, lang string) string
-	GetTranslationsByKeys(ctx context.Context, keys []string, lang string) map[string]string
-}
+type (
+	// Service 是你 I18nService 需要符合的最小介面。
+	// 你的 application.IService 只要有這個方法即可被注入。
+	Service interface {
+		GetI18NLanguage(ctx context.Context, logicMsg, lang string) string
+		GetTranslationsByKeys(ctx context.Context, keys []string, lang string) map[string]string
+	}
 
-// Tool 是 i18nlang 的主要物件
-type Tool struct {
-	svc     Service
-	timeout time.Duration
-}
+	// Tool 是 i18nlang 的主要物件
+	Tool struct {
+		svc     Service
+		timeout time.Duration
+		cache   *cache.Manager
+	}
+)
+
+const (
+	cacheKey = "language"
+	cacheTTL = 10 * time.Minute
+)
 
 // New 初始化，預先注入 i18nService
 func New(svc Service, opts ...Option) *Tool {
@@ -67,6 +76,13 @@ type Option func(*Tool)
 
 // WithTimeout 設定 DB 存取的 timeout 時間
 func WithTimeout(d time.Duration) Option { return func(t *Tool) { t.timeout = d } }
+
+// WithCache 用來注入 Cache
+func WithCache(c *cache.Manager) Option {
+	return func(t *Tool) {
+		t.cache = c
+	}
+}
 
 // StrReplace 取字典檔，並做字串替換
 func (t *Tool) StrReplace(ctx context.Context, langKey string, parts ...[]string) string {
@@ -155,10 +171,42 @@ func strReplaceSequentialToken(subject string, tokens, replacements []string) st
 func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) string {
 	lang := t.getLang(ctx)
 
-	subject := t.svc.GetI18NLanguage(ctx, langKey, lang)
+	getSubject := func() string {
+		subject := t.svc.GetI18NLanguage(ctx, langKey, lang)
+		if subject == "" {
+			return langKey
+		}
 
-	if subject == "" {
-		return langKey
+		return subject
+	}
+
+	var subject string
+
+	if t.cache != nil {
+		cacheOption := cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL}
+
+		val, err := t.cache.Memory.Take(ctx, cacheOption, func() (any, error) {
+			// cache 完全沒有這個 key，初始化一個 map 存入
+			return map[string]string{langKey: getSubject()}, nil
+		})
+		if err == nil {
+			if cachedMap, ok := val.(map[string]string); ok {
+				if v, exists := cachedMap[langKey]; exists {
+					subject = v
+				} else {
+					// map 存在但沒有這個 langKey，補進去
+					subject = getSubject()
+					cachedMap[langKey] = subject
+					t.cache.Memory.Set(cacheOption, cachedMap)
+				}
+			} else {
+				subject = getSubject()
+			}
+		} else {
+			subject = getSubject()
+		}
+	} else {
+		subject = getSubject()
 	}
 
 	if len(args) == 0 {
@@ -170,13 +218,59 @@ func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) strin
 
 // GetTranslationsByKeys 批次取得翻譯
 func (t *Tool) GetTranslationsByKeys(ctx context.Context, keys []string) map[string]string {
-	lang := t.getLang(ctx)
-
 	if len(keys) == 0 {
 		return map[string]string{}
 	}
 
-	return t.svc.GetTranslationsByKeys(ctx, keys, lang)
+	lang := t.getLang(ctx)
+
+	// 沒設定快取，直接查db
+	if t.cache == nil {
+		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
+	}
+
+	cacheOption := cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL}
+
+	val, err := t.cache.Memory.Take(ctx, cacheOption, func() (any, error) {
+		return t.svc.GetTranslationsByKeys(ctx, keys, lang), nil
+	})
+	if err != nil {
+		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
+	}
+
+	cachedMap, ok := val.(map[string]string)
+	if !ok {
+		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
+	}
+
+	// 找出缺少的 keys
+	var missingKeys []string
+
+	for _, k := range keys {
+		if _, ok := cachedMap[k]; !ok {
+			missingKeys = append(missingKeys, k)
+		}
+	}
+
+	if len(missingKeys) == 0 {
+		return cachedMap
+	}
+
+	// 補齊缺少的 keys，複製一份新 map 避免 race condition
+	result := make(map[string]string, len(cachedMap)+len(missingKeys))
+	for k, v := range cachedMap {
+		result[k] = v
+	}
+
+	missData := t.svc.GetTranslationsByKeys(ctx, missingKeys, lang)
+	for k, v := range missData {
+		result[k] = v
+	}
+
+	// 更新快取
+	t.cache.Memory.Set(cacheOption, result)
+
+	return result
 }
 
 // 提取語系邏輯

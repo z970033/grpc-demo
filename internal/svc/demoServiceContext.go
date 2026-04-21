@@ -76,7 +76,7 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 	return &DemoServiceContext{
 		Config:       c,
 		DemoService:  demoService,
-		I18nLangTool: i18nlang.New(i18nRepo), // 將 Service 注入到 i18nlang 工具
+		I18nLangTool: i18nlang.New(i18nRepo, i18nlang.WithCache(cacheManager)), // 將 Service 注入到 i18nlang 工具
 		CacheManager: cacheManager,
 	}
 }

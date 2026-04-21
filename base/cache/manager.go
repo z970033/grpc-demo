@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"grpc-demo/base/redis"
 	"grpc-demo/pkg/apperr"
+	"strings"
 
 	"github.com/zeromicro/go-zero/core/logc"
 )
@@ -53,6 +54,11 @@ func (m *Manager) WithRedis(conns map[string]redis.MSConn) *Manager {
 func (m *Manager) Redis(name string) RedisCache {
 	// 呼叫端拿到後建議進行 nil 檢查
 	return m.redis[name]
+}
+
+// Key 組合快取的key
+func (m *Manager) Key(parts ...string) string {
+	return strings.Join(parts, ":")
 }
 
 // MixTakeCtx 提供一站式的混合快取解決方案。
