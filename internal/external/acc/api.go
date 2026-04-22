@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"grpc-demo/base/api"
+	"grpc-demo/internal/domain/errorcode"
 	"grpc-demo/pkg/apperr"
 	"net/url"
 	"strconv"
@@ -65,7 +66,17 @@ func (acc *Client) GetHallList(ctx context.Context, q HallListQuery) ([]HallInfo
 
 // customErrorHandler 自定義 共用 error handler
 func customErrorHandler(body api.RespBody) error {
-	return apperr.New(body.ErrCode(), body.ErrMsg())
+	switch body.ErrCode() {
+	case errorcode.ParseACCExampleCode:
+		// 回傳套用範例１：此acc回傳的code，換成指定code對應的字典檔訊息
+		return apperr.TargetCode(body.ErrCode())
+	case errorcode.ParseACCExampleParseCode:
+		// 回傳套用範例２：此acc回傳的code，要轉換成指定code和%s替代字元訊息
+		return apperr.TargetCodeParseMsg(errorcode.Example1, []any{"string1...", "string2...", "string3..."})
+	}
+
+	// 回傳套用範例３：直接回傳acc code + 預設msg (僅將acc err msg紀錄log)
+	return apperr.TargetCodeReplMsg(body.ErrCode(), body.ErrMsg())
 }
 
 // GetUser 取會員ID資料

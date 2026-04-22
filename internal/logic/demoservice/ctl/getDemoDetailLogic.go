@@ -40,17 +40,13 @@ func (l *GetDemoDetailLogic) GetDemoDetail(in *ctl.GetDemoDetailRequest) (*ctl.G
 		l.Error(l.ctx, err)
 	}
 
-	// 字典檔 套用範例1 (取字典檔，並帶入error response)
-	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOGIN_AGREEMENT")
-	// apperr.ResErrToPanic("自行輸入錯誤代碼", msg)
+	// 回傳錯誤訊息範例１ - 換成指定code對應的字典檔訊息
+	// return nil, apperr.TargetCode(errorcode.Example0)
 
-	// 字典檔 套用範例2 (取字典檔＋帶入%替代字元，並帶入error response)
-	// replacements := [][]string{
-	//  {"%s", "%e", "%s", "%e"},         // 替代字元
-	//  {"tag1", "tag2", "tag3", "tag4"}, // 替代字元
-	// }
-	// msg := l.svcCtx.I18nLangTool.StrReplace("S_LOTTERY_SHOW_EXPLAIN", replacements...)
-	// apperr.ResErrToPanic("自行輸入錯誤代碼", msg)
+	// 回傳錯誤訊息範例２ - 轉換成指定code和%s替代字元訊息
+	// replacements := []any{"string1...", "string2...", "string3..."}
+	// return nil, apperr.TargetCodeParseMsg(errorcode.Example1, replacements)
 
+	// 正常回傳
 	return &ctl.GetDemoDetailResponse{}, nil
 }
