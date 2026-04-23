@@ -48,6 +48,7 @@ type ListItem struct {
 	Operator      string           `json:"operator"`   // 操作者
 	OperatorIP    string           `json:"operatorIP"` // 操作者 IP
 	DTOContentSub []*DTOContentSub `json:"contentSub"` // 次分類列表
+	IsExpand      bool             `json:"isExpand"`   // 是否展開(預設false)
 	OperatorLevel string           `json:"-"`
 	OperatorID    uint64           `json:"-"`
 }

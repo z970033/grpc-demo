@@ -1,4 +1,4 @@
-// Version:0
+// Version:1
 
 syntax = "proto3";
 
@@ -82,6 +82,7 @@ message RecordItem {
   string operator_ip = 6;
   repeated RecordContentSub content_sub = 7;
   string target_id = 8;
+  bool is_expand = 9;
 }
 
 // contentSub[]

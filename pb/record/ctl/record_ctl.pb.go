@@ -476,6 +476,7 @@ type RecordItem struct {
 	OperatorIp    string                 `protobuf:"bytes,6,opt,name=operator_ip,json=operatorIp,proto3" json:"operator_ip,omitempty"`
 	ContentSub    []*RecordContentSub    `protobuf:"bytes,7,rep,name=content_sub,json=contentSub,proto3" json:"content_sub,omitempty"`
 	TargetId      string                 `protobuf:"bytes,8,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	IsExpand      bool                   `protobuf:"varint,9,opt,name=is_expand,json=isExpand,proto3" json:"is_expand,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -564,6 +565,13 @@ func (x *RecordItem) GetTargetId() string {
 		return x.TargetId
 	}
 	return ""
+}
+
+func (x *RecordItem) GetIsExpand() bool {
+	if x != nil {
+		return x.IsExpand
+	}
+	return false
 }
 
 // contentSub[]
@@ -747,7 +755,7 @@ const file_proto_record_ctl_record_ctl_proto_rawDesc = "" +
 	"\rGetRecordData\x12*\n" +
 	"\x04list\x18\x01 \x03(\v2\x16.record_ctl.RecordItemR\x04list\x12\x1f\n" +
 	"\vtotal_count\x18\x02 \x01(\x03R\n" +
-	"totalCount\"\x86\x02\n" +
+	"totalCount\"\xa3\x02\n" +
 	"\n" +
 	"RecordItem\x12\x1b\n" +
 	"\tdate_time\x18\x01 \x01(\tR\bdateTime\x12\x12\n" +
@@ -759,7 +767,8 @@ const file_proto_record_ctl_record_ctl_proto_rawDesc = "" +
 	"operatorIp\x12=\n" +
 	"\vcontent_sub\x18\a \x03(\v2\x1c.record_ctl.RecordContentSubR\n" +
 	"contentSub\x12\x1b\n" +
-	"\ttarget_id\x18\b \x01(\tR\btargetId\"Y\n" +
+	"\ttarget_id\x18\b \x01(\tR\btargetId\x12\x1b\n" +
+	"\tis_expand\x18\t \x01(\bR\bisExpand\"Y\n" +
 	"\x10RecordContentSub\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12/\n" +
 	"\x03sub\x18\x02 \x03(\v2\x1d.record_ctl.RecordContentNodeR\x03sub\"\xb2\x01\n" +

@@ -348,6 +348,7 @@ func (l *GetRecordLogic) toPbRecordItems(items []*recordDomain.ListItem) []*ctl.
 			OperatorIp: item.OperatorIP,
 			ContentSub: l.toPbRecordContentSubs(item.DTOContentSub),
 			TargetId:   item.TargetID,
+			IsExpand:   item.IsExpand,
 		})
 	}
 
