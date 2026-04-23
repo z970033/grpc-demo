@@ -290,16 +290,20 @@ func (r *recordServiceImpl) populateSubRecords(
 			return err
 		}
 
-		if len(convertSubContentToNodes) != 0 {
-			// 當 convertSubContentToNodes 內部style 有side 的話，則標題不預設展開
-			for _, v := range convertSubContentToNodes {
-				if v.Style == recordDomain.SideStyle {
-					mainListItems[sub.MainID].IsExpand = true
-					break
+		if len(convertSubContentToNodes) > 0 {
+			item := mainListItems[sub.MainID]
+
+			// 當子記錄 style 有 side 的話，則標題不預設展開
+			if !item.IsExpand {
+				for _, v := range convertSubContentToNodes {
+					if v.Style == recordDomain.SideStyle {
+						item.IsExpand = true
+						break
+					}
 				}
 			}
 
-			mainListItems[sub.MainID].DTOContentSub = append(mainListItems[sub.MainID].DTOContentSub, &recordDomain.DTOContentSub{
+			item.DTOContentSub = append(item.DTOContentSub, &recordDomain.DTOContentSub{
 				Title: title,
 				Sub:   convertSubContentToNodes,
 			})
