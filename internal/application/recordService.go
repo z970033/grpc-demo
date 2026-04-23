@@ -290,10 +290,12 @@ func (r *recordServiceImpl) populateSubRecords(
 			return err
 		}
 
-		mainListItems[sub.MainID].DTOContentSub = append(mainListItems[sub.MainID].DTOContentSub, &recordDomain.DTOContentSub{
-			Title: title,
-			Sub:   convertSubContentToNodes,
-		})
+		if len(convertSubContentToNodes) != 0 {
+			mainListItems[sub.MainID].DTOContentSub = append(mainListItems[sub.MainID].DTOContentSub, &recordDomain.DTOContentSub{
+				Title: title,
+				Sub:   convertSubContentToNodes,
+			})
+		}
 	}
 
 	return nil
