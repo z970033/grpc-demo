@@ -523,7 +523,7 @@ func appendContent(current, val string) string {
 		return val
 	}
 
-	return current + "," + val
+	return current + val
 }
 
 // SetRecordByUser 寫入操作記錄（含操作者資訊）

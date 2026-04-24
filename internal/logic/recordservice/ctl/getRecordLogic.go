@@ -75,7 +75,9 @@ func (l *GetRecordLogic) SetRecord() {
 			ActionType: 2,
 			Content: []map[string]string{
 				{demorecordDomain.ItemAdd: ""},
+				{",": ""}, // 自定義區間符號
 				{demorecordDomain.ItemUpdate: ""},
+				{",": ""}, // 自定義區間符號
 				{"自定義%s": "test2"},
 			},
 		},
