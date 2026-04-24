@@ -41,17 +41,17 @@ func ReturnInterceptor(i18n *i18nlang.Tool) grpc.UnaryServerInterceptor {
 		// rpc服務 回傳了 error，統一攔截與處理
 		if err != nil {
 			// 取得錯誤相關資訊
-			code, otherMsg, File, Line, ParseString := apperr.ExtractHandlerErr(err)
+			errObj := apperr.ExtractHandlerErr(err)
 
 			resp = nil
 
 			realMsg := ""
-			if ParseString != nil {
+			if errObj.ParseString != nil {
 				// %s 轉換
-				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[code], ParseString...)
+				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[errObj.Code], errObj.ParseString...)
 			} else {
 				// 找字典檔
-				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[code])
+				realMsg = i18n.Translate(ctx, errorcode.ErrorMapping[errObj.Code])
 			}
 
 			// 未撈到字典檔
@@ -60,13 +60,18 @@ func ReturnInterceptor(i18n *i18nlang.Tool) grpc.UnaryServerInterceptor {
 				realMsg = i18n.Translate(ctx, "S_SYSTEM_ERROR") // 系統錯誤，請聯絡客服。
 
 				// 若有外部帶入錯誤訊息，紀錄log
-				if otherMsg != "" {
-					logc.Error(ctx, "捕獲 error code:", code, ", 錯誤訊息:", otherMsg, ", 錯誤位置:", fmt.Sprintf("%s:%d", File, Line), " 詳情:", err.Error())
+				if errObj.Msg != "" {
+					logc.Error(ctx, "捕獲 error code:", errObj.Code, ", 錯誤訊息:", errObj.Msg, ", 錯誤位置:", fmt.Sprintf("%s:%d", errObj.File, errObj.Line), " 詳情:", err.Error())
+
+					// 是否顯示外部帶入msg
+					if errObj.ShowMsg {
+						realMsg = errObj.Msg
+					}
 				}
 			}
 
 			// 錯誤返回gateway
-			return nil, apperr.ToGrpcStatus(apperr.TargetCodeReplMsg(code, realMsg), codes.InvalidArgument)
+			return nil, apperr.ToGrpcStatus(apperr.TargetCodeReplMsg(errObj.Code, realMsg), codes.InvalidArgument)
 		}
 
 		logc.Info(ctx, "退出 Interceptor")

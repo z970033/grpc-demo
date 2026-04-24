@@ -21,11 +21,12 @@ type Error struct {
 	Code string // 錯誤代碼
 	Msg  string // 錯誤訊息
 	// 錯誤位置
-	File  string // 檔案
-	Line  int    // 行數
-	Stack []byte // 呼叫路徑
+	File string // 檔案
+	Line int    // 行數
 	// 替代字元
 	ParseString []any
+	// 是否顯示外部帶入msg
+	ShowMsg bool
 }
 
 // Error 實作 error 介面；回傳訊息字串
@@ -34,19 +35,25 @@ func (e *Error) Error() string { return e.Msg }
 // TargetCode 回傳方式：帶入已定義error code，回傳對應的字典檔msg
 func TargetCode(code string) error {
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
-	return &Error{Code: code, File: file, Line: line}
+	return &Error{Code: code, File: file, Line: line, ShowMsg: false}
 }
 
 // TargetCodeReplMsg 回傳方式：回傳error code + 預設msg (僅將acc err msg紀錄log) (套用位置ex.外單位api、帶入參數驗證)
-func TargetCodeReplMsg(code, msg string) error {
+func TargetCodeReplMsg(code, msg string, show ...bool) error {
+	defaultShow := false
+	if len(show) > 0 {
+		defaultShow = show[0]
+	}
+
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
-	return &Error{Code: code, Msg: msg, File: file, Line: line}
+
+	return &Error{Code: code, Msg: msg, File: file, Line: line, ShowMsg: defaultShow}
 }
 
 // TargetCodeParseMsg 回傳方式：帶入要轉換%s的字串
 func TargetCodeParseMsg(parseErrocode string, parseString []any) error {
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
-	return &Error{Code: parseErrocode, ParseString: parseString, File: file, Line: line}
+	return &Error{Code: parseErrocode, ParseString: parseString, File: file, Line: line, ShowMsg: false}
 }
 
 // ExtractOtherRPCErr 回傳方式：解析 「來自其他 RPC」 的 error code/message錯誤：
@@ -76,18 +83,32 @@ func ExtractOtherRPCErr(err error) (code, msg string) {
 // New 一個應用層錯誤 (⚠️僅供攔截器流程使用)
 func New(code, msg string) error {
 	_, file, line, _ := runtime.Caller(1) // 建構點上一層
-	return &Error{Code: code, Msg: msg, File: file, Line: line}
+	return &Error{Code: code, Msg: msg, File: file, Line: line, ShowMsg: false}
 }
 
 // ExtractHandlerErr 取得錯誤相關資訊  (⚠️僅供攔截器流程使用)
-func ExtractHandlerErr(err error) (code, msg, file string, line int, parse []any) {
+func ExtractHandlerErr(err error) *Error {
 	var e *Error
 	if errors.As(err, &e) {
-		return e.Code, e.Msg, e.File, e.Line, e.ParseString
+		return &Error{
+			Code:        e.Code,
+			Msg:         e.Msg,
+			File:        e.File,
+			Line:        e.Line,
+			ParseString: e.ParseString,
+			ShowMsg:     e.ShowMsg,
+		}
 	}
 
 	// 未取得error code msg
-	return errorcode.UnErr, "", "", 0, nil
+	return &Error{
+		Code:        errorcode.UnErr,
+		Msg:         "",
+		File:        "",
+		Line:        0,
+		ParseString: nil,
+		ShowMsg:     false,
+	}
 }
 
 // ToGrpcStatus 轉成 gRPC status -> gateway接收用  (⚠️僅供攔截器流程使用)
