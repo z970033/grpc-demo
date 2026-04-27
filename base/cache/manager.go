@@ -90,8 +90,8 @@ func (m *Manager) MixTakeCtx(ctx context.Context, opt MixOption, loader func() (
 	// 回填 L1，使用獨立的 MemoryTTL
 	memOpt := opt.Option
 
-	// redis 不設時間
-	opt.TTL = 0
+	// 設定 Redis 時間
+	opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
 
 	// Singleflight 保護 Memory 未命中
 	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
@@ -165,9 +165,6 @@ func (m *Manager) MixHMGetTakeCtx(ctx context.Context, opt MixOption, fields []s
 		return nil, apperr.New("待新增錯誤代碼", "Redis instance not found: "+opt.RedisName)
 	}
 
-	// 設定 redis ttl
-	opt.TTL = opt.RedisTTL
-
 	// 先排序，避免key不相同
 	sorted := append([]string(nil), fields...)
 	slices.Sort(sorted)
@@ -182,6 +179,9 @@ func (m *Manager) MixHMGetTakeCtx(ctx context.Context, opt MixOption, fields []s
 		if len(missing) == 0 {
 			return resultM, nil
 		}
+
+		// 設定 redis ttl
+		opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
 
 		// 呼叫 Redis 的 HMGetTakeCtx (L2 Redis) 只補遺漏的
 		l2Res, err := rCache.HMGetTakeCtx(ctx, opt.Option, missing, loader)
@@ -243,9 +243,6 @@ func (m *Manager) MixHGetAllTakeCtx(ctx context.Context, opt MixOption, loader f
 		logc.Errorf(ctx, "MixHGetAllTakeCtx Memory 型別斷言失敗, key: %s, val: %v", opt.Key, val)
 	}
 
-	// Redis 不設過期時間
-	opt.TTL = 0
-
 	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
 		// Double Check
 		if val, ok := m.Memory.Get(opt.Option); ok {
@@ -253,6 +250,9 @@ func (m *Manager) MixHGetAllTakeCtx(ctx context.Context, opt MixOption, loader f
 				return mapVal, nil
 			}
 		}
+
+		// 設定 redis ttl
+		opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
 
 		// 本地未命中，呼叫 Redis 的 HGetAllTakeCtx (L2 Redis)
 		val, err := rCache.HGetAllTakeCtx(ctx, opt.Option, loader)
@@ -312,4 +312,22 @@ func (m *Manager) calculateMemoryTTL(redisTTL, defaultTTL time.Duration) time.Du
 
 	// 規則 2: 如果有設定 RedisTTL，Memory 則為其一半
 	return redisTTL / 2
+}
+
+func (m *Manager) calculateRedisTTL(ttl time.Duration) time.Duration {
+	// TTL 為 0 表示永不過期，直接回傳
+	if ttl == 0 {
+		return 0
+	}
+
+	now := time.Now()
+
+	// 對齊到當前週期的起始點，再加上一個週期得到下一個過期時間點
+	// 例如 TTL 為 10min，現在是 17:14:15
+	// Truncate 後為 17:10:00，Add(ttl) 後為 17:20:00
+	next := now.Truncate(ttl).Add(ttl)
+
+	// 計算距離下一個週期的剩餘時間
+	// 例如 17:20:00 - 17:14:15 = 5分45秒
+	return next.Sub(now)
 }
