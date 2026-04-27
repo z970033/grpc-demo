@@ -11,6 +11,10 @@ import (
 const (
 	// defaultTTL 預設秒數
 	defaultTTL = 30 * time.Second
+
+	// LongTermTTL 長時間（設定為一年），用於模擬永不過期
+	// 若未來需求變動（例如改為兩年或更長），只需在此處修改
+	LongTermTTL = 24 * 365 * time.Hour
 )
 
 type (
@@ -106,35 +110,34 @@ func (m *Memory) Delete(option Option) bool {
 
 // ExpireAfterCreate 決定項目被創建時的過期時間
 func (ExpiryCalculator) ExpireAfterCreate(entry otter.Entry[string, *OtterItem]) time.Duration {
-	ttl := defaultTTL
-
-	if entry.Value.Expire > 0 {
-		ttl = entry.Value.Expire
-	}
-
-	// [時間對齊邏輯] 計算當前時間到下一個週期開始的剩餘時間
-	// 例如 TTL 為 30s，現在是 15:00:10，則會回傳 20s，讓它在 15:00:30 過期
-	now := time.Now().UnixNano()
-
-	// interval 轉成 nanosecond
-	i := int64(ttl)
-
-	// 計算剩餘時間
-	remain := i - (now % i)
-
-	return time.Duration(remain)
+	return calculateTTL(entry.Value.Expire)
 }
 
 // ExpireAfterUpdate 決定項目被更新後的新過期時間
-func (ExpiryCalculator) ExpireAfterUpdate(entry otter.Entry[string, *OtterItem], oldValue *OtterItem) time.Duration {
-	if ttl := entry.Value.Expire; ttl > 0 {
-		return ttl
-	}
-
-	return oldValue.Expire // 或 entry.ExpiresAfter() 保持舊 TTL
+func (ExpiryCalculator) ExpireAfterUpdate(entry otter.Entry[string, *OtterItem], _ *OtterItem) time.Duration {
+	return calculateTTL(entry.Value.Expire)
 }
 
 // ExpireAfterRead 決定項目每次被讀取後是否延長壽命 (這裡保持原樣，不延長)
 func (ExpiryCalculator) ExpireAfterRead(entry otter.Entry[string, *OtterItem]) time.Duration {
 	return entry.ExpiresAfter()
+}
+
+func calculateTTL(expire time.Duration) time.Duration {
+	// 預設使用 defaultTTL，若有設定則使用自訂 TTL
+	ttl := defaultTTL
+	if expire > 0 {
+		ttl = expire
+	}
+
+	now := time.Now()
+
+	// Truncate 對齊到當前週期的起始點
+	// 例如 TTL 為 1min，現在是 10:05:40，Truncate 後為 10:05:00
+	// Add(ttl) 後為 10:06:00，即下一個週期的起始點
+	next := now.Truncate(ttl).Add(ttl)
+
+	// 計算距離下一個週期的剩餘時間
+	// 例如 10:06:00 - 10:05:40 = 20s
+	return next.Sub(now)
 }

@@ -5,9 +5,13 @@ import (
 	"fmt"
 	"grpc-demo/base/redis"
 	"grpc-demo/pkg/apperr"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/zeromicro/go-zero/core/logc"
+	"github.com/zeromicro/go-zero/core/logx"
+	"golang.org/x/sync/singleflight"
 )
 
 type (
@@ -15,6 +19,7 @@ type (
 	Manager struct {
 		Memory MemoryCache
 		redis  map[string]RedisCache
+		sf     singleflight.Group
 	}
 )
 
@@ -88,57 +93,56 @@ func (m *Manager) MixTakeCtx(ctx context.Context, opt MixOption, loader func() (
 	// redis 不設時間
 	opt.TTL = 0
 
-	// 本地未命中，檢查 Redis (L2 Redis)
-	val, err := rCache.TakeCtx(ctx, opt.Option, loader)
+	// Singleflight 保護 Memory 未命中
+	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
+		// Double Check
+		if val, ok := m.Memory.Get(memOpt); ok {
+			if strVal, ok := val.(string); ok {
+				return strVal, nil
+			}
+		}
+
+		// 本地未命中，檢查 Redis (L2 Redis)
+		val, err := rCache.TakeCtx(ctx, opt.Option, loader)
+		if err != nil {
+			return "", err
+		}
+
+		// 回填本地快取 (L1 Memory)
+		if setOk := m.Memory.Set(memOpt, val); !setOk {
+			logc.Errorf(ctx, "MixTakeCtx 回填 Memory 失敗, key: %s", memOpt.Key)
+		}
+
+		return val, nil
+	})
 	if err != nil {
 		return "", err
 	}
 
-	// 回填本地快取 (L1 Memory)
-	m.Memory.Set(memOpt, val)
+	str, ok := v.(string)
+	if !ok {
+		return "", fmt.Errorf("value is not a string: %v", v)
+	}
 
-	return val, nil
+	return str, nil
 }
 
 // MixHGetTakeCtx 提供針對 Hash 結構單一欄位的混合快取解決方案
 // 流程：L1 (Memory) -> L2 (Redis HGet) -> Loader (資料來源)
 func (m *Manager) MixHGetTakeCtx(ctx context.Context, opt MixOption, field string, loader func() (string, error)) (string, error) {
-	if m.Memory == nil {
-		return "", apperr.New("待新增錯誤代碼", "Memory cache is not initialized")
-	}
-
-	rCache := m.Redis(opt.RedisName)
-	if rCache == nil {
-		return "", apperr.New("待新增錯誤代碼", "Redis instance not found: "+opt.RedisName)
-	}
-
-	// 構建 L1 專用的 Option (將 Key 與 Field 組合，避免衝突)
-	// 格式範例: "user_hash_key:field_name"
-	memOpt := opt.Option
-	memOpt.Key = fmt.Sprintf("%s:%s", opt.Key, field)
-
-	// 優先檢查本地記憶體 (L1 Memory)
-	if val, ok := m.Memory.Get(memOpt); ok {
-		if strVal, ok := val.(string); ok {
-			return strVal, nil
+	result, err := m.MixHMGetTakeCtx(ctx, opt, []string{field}, func() (map[string]string, error) {
+		val, err := loader()
+		if err != nil {
+			return nil, err
 		}
 
-		logc.Errorf(ctx, "MixHGetTakeCtx Memory 型別斷言失敗, key: %s, val: %v", memOpt.Key, val)
-	}
-
-	// Redis 不設過期時間
-	opt.TTL = 0
-
-	// 本地未命中，呼叫 Redis 的 HGetTakeCtx (L2 Redis)
-	val, err := rCache.HGetTakeCtx(ctx, opt.Option, field, loader)
+		return map[string]string{field: val}, nil
+	})
 	if err != nil {
 		return "", err
 	}
 
-	// 回填本地快取 (L1 Memory)
-	m.Memory.Set(memOpt, val)
-
-	return val, nil
+	return result[field], nil
 }
 
 // MixHMGetTakeCtx 提供針對 Hash 結構多個欄位的混合快取解決方案。
@@ -148,52 +152,71 @@ func (m *Manager) MixHMGetTakeCtx(ctx context.Context, opt MixOption, fields []s
 		return nil, apperr.New("待新增錯誤代碼", "Memory cache is not initialized")
 	}
 
+	memOpt := opt.Option
+
+	// 優先從 L1 Memory 撈取
+	result, missing, _ := m.getFromMemoryMap(memOpt, fields)
+	if len(missing) == 0 {
+		return result, nil
+	}
+
 	rCache := m.Redis(opt.RedisName)
 	if rCache == nil {
 		return nil, apperr.New("待新增錯誤代碼", "Redis instance not found: "+opt.RedisName)
 	}
 
-	memOpt := opt.Option
-	result := make(map[string]string)
-	missingFields := make([]string, 0, len(fields))
+	// 設定 redis ttl
+	opt.TTL = opt.RedisTTL
 
-	// 優先從 L1 Memory 撈取
-	for _, f := range fields {
-		tempOpt := memOpt
-		tempOpt.Key = fmt.Sprintf("%s:%s", memOpt.Key, f)
+	// 先排序，避免key不相同
+	sorted := append([]string(nil), fields...)
+	slices.Sort(sorted)
 
-		if val, ok := m.Memory.Get(tempOpt); ok {
-			if strVal, ok := val.(string); ok {
-				result[f] = strVal
-				continue
-			}
+	// 設定獨一lkey
+	sfKey := m.Key(memOpt.Key, strings.Join(sorted, ","))
+
+	v, err, _ := m.sf.Do(sfKey, func() (any, error) {
+		// Double Check
+		resultM, missing, mapVal := m.getFromMemoryMap(memOpt, fields)
+
+		if len(missing) == 0 {
+			return resultM, nil
 		}
-		// 如果 Memory 沒中，加入待補齊清單
-		missingFields = append(missingFields, f)
-	}
 
-	// 如果 Memory 全部命中，直接回傳
-	if len(missingFields) == 0 {
-		return result, nil
-	}
+		// 呼叫 Redis 的 HMGetTakeCtx (L2 Redis) 只補遺漏的
+		l2Res, err := rCache.HMGetTakeCtx(ctx, opt.Option, missing, loader)
+		if err != nil {
+			return nil, err
+		}
 
-	// 呼叫 Redis 的 HMGetTakeCtx (L2 Redis) 補齊缺少的欄位
-	opt.TTL = 0
+		// 補遺漏的進 mapVal，已存在的不覆蓋
+		// 複製舊的 mapVal，不直接修改原始參考
+		newMap := make(map[string]string, len(mapVal)+len(l2Res))
+		for k, v := range mapVal {
+			newMap[k] = v
+		}
 
-	l2Res, err := rCache.HMGetTakeCtx(ctx, opt.Option, missingFields, loader)
+		for k, v := range l2Res {
+			newMap[k] = v
+			resultM[k] = v
+		}
+
+		// 合併結果並回填 L1 Memory
+		memOpt.TTL = m.calculateMemoryTTL(opt.RedisTTL, memOpt.TTL)
+
+		if setOk := m.Memory.Set(memOpt, newMap); !setOk {
+			logc.Errorf(ctx, "MixHMGetTakeCtx 回填 Memory 失敗, key: %s, fields: %v", memOpt.Key, fields)
+		}
+
+		return resultM, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	// 合併結果並回填 L1 Memory
-	for f, val := range l2Res {
-		result[f] = val
-
-		// 回填 Memory
-		fillOpt := memOpt
-		fillOpt.Key = fmt.Sprintf("%s:%s", memOpt.Key, f)
-
-		m.Memory.Set(fillOpt, val)
+	result, ok := v.(map[string]string)
+	if !ok {
+		return nil, fmt.Errorf("MixHMGetTakeCtx value is not a map[string]string: %v", v)
 	}
 
 	return result, nil
@@ -223,14 +246,70 @@ func (m *Manager) MixHGetAllTakeCtx(ctx context.Context, opt MixOption, loader f
 	// Redis 不設過期時間
 	opt.TTL = 0
 
-	// 本地未命中，呼叫 Redis 的 HGetAllTakeCtx (L2 Redis)
-	val, err := rCache.HGetAllTakeCtx(ctx, opt.Option, loader)
+	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
+		// Double Check
+		if val, ok := m.Memory.Get(opt.Option); ok {
+			if mapVal, ok := val.(map[string]string); ok {
+				return mapVal, nil
+			}
+		}
+
+		// 本地未命中，呼叫 Redis 的 HGetAllTakeCtx (L2 Redis)
+		val, err := rCache.HGetAllTakeCtx(ctx, opt.Option, loader)
+		if err != nil {
+			return nil, err
+		}
+
+		// 回填 L1 Memory
+		if setOk := m.Memory.Set(opt.Option, val); !setOk {
+			logc.Errorf(ctx, "MixHGetAllTakeCtx 回填 Memory 失敗, key: %s", opt.Key)
+		}
+
+		return val, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	// 回填 L1 Memory
-	m.Memory.Set(opt.Option, val)
+	mapVal, ok := v.(map[string]string)
+	if !ok {
+		return nil, fmt.Errorf("MixHGetAllTakeCtx value is not a map[string]string: %v", v)
+	}
 
-	return val, nil
+	return mapVal, nil
+}
+
+func (m *Manager) getFromMemoryMap(memOpt Option, fields []string) (result map[string]string, missing []string, mapVal map[string]string) {
+	result = make(map[string]string, len(fields))
+
+	val, exists := m.Memory.Get(memOpt)
+	if !exists {
+		return result, fields, nil
+	}
+
+	mapVal, ok := val.(map[string]string)
+	if !ok {
+		logx.Errorf("Memory 型別斷言失敗, key: %s", memOpt.Key)
+		return nil, fields, nil
+	}
+
+	for _, f := range fields {
+		if v, exists := mapVal[f]; exists {
+			result[f] = v
+		} else {
+			missing = append(missing, f)
+		}
+	}
+
+	return result, missing, mapVal
+}
+
+func (m *Manager) calculateMemoryTTL(redisTTL, defaultTTL time.Duration) time.Duration {
+	// 規則 1: 如果 RedisTTL 沒有設定 (等於 0)，則使用預設的 Option.TTL
+	if redisTTL == 0 {
+		return defaultTTL
+	}
+
+	// 規則 2: 如果有設定 RedisTTL，Memory 則為其一半
+	return redisTTL / 2
 }
