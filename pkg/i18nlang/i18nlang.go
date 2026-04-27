@@ -30,7 +30,7 @@ type (
 
 const (
 	cacheKey = "language"
-	cacheTTL = 10 * time.Minute
+	cacheTTL = 30 * time.Minute
 )
 
 // New 初始化，預先注入 i18nService
