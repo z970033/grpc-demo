@@ -342,15 +342,16 @@ func (l *GetRecordLogic) toPbRecordItems(items []*recordDomain.ListItem) []*ctl.
 		}
 
 		result = append(result, &ctl.RecordItem{
-			DateTime:   item.DateTime,
-			Item:       item.Item,
-			Content:    item.Content,
-			Exist:      item.Exist,
-			Operator:   item.Operator,
-			OperatorIp: item.OperatorIP,
-			ContentSub: l.toPbRecordContentSubs(item.DTOContentSub),
-			TargetId:   item.TargetID,
-			IsExpand:   item.IsExpand,
+			DateTime:     item.DateTime,
+			Item:         item.Item,
+			Content:      item.Content,
+			Exist:        item.Exist,
+			OperatorName: item.OperatorName,
+			OperatorRole: item.OperatorRole,
+			OperatorIp:   item.OperatorIP,
+			ContentSub:   l.toPbRecordContentSubs(item.DTOContentSub),
+			TargetId:     item.TargetID,
+			IsExpand:     item.IsExpand,
 		})
 	}
 

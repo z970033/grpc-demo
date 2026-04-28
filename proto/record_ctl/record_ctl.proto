@@ -1,4 +1,4 @@
-// Version:1
+// Version:2
 
 syntax = "proto3";
 
@@ -78,11 +78,12 @@ message RecordItem {
   string item = 2;
   string content = 3;
   bool exist = 4;
-  string operator = 5;
   string operator_ip = 6;
   repeated RecordContentSub content_sub = 7;
   string target_id = 8;
   bool is_expand = 9;
+  string operator_name = 10; // 操作者名稱
+  string operator_role = 11; // 操作者角色
 }
 
 // contentSub[]

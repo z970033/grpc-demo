@@ -40,15 +40,16 @@ type GetRecordOutput struct {
 
 // ListItem 每筆操作紀錄
 type ListItem struct {
-	DateTime      string           `json:"dateTime"`   // 操作時間
-	Item          string           `json:"item"`       // 操作名稱
-	Content       string           `json:"content"`    // 主要內容
-	TargetID      string           `json:"targetID"`   // 目標ID
-	Exist         bool             `json:"exist"`      // 是否存在
-	Operator      string           `json:"operator"`   // 操作者
-	OperatorIP    string           `json:"operatorIP"` // 操作者 IP
-	DTOContentSub []*DTOContentSub `json:"contentSub"` // 次分類列表
-	IsExpand      bool             `json:"isExpand"`   // 是否展開(預設false)
+	DateTime      string           `json:"dateTime"`     // 操作時間
+	Item          string           `json:"item"`         // 操作名稱
+	Content       string           `json:"content"`      // 主要內容
+	TargetID      string           `json:"targetID"`     // 目標ID
+	Exist         bool             `json:"exist"`        // 是否存在
+	OperatorName  string           `json:"operatorName"` // 操作者名稱
+	OperatorRole  string           `json:"operatorRole"` // 操作者角色
+	OperatorIP    string           `json:"operatorIP"`   // 操作者 IP
+	DTOContentSub []*DTOContentSub `json:"contentSub"`   // 次分類列表
+	IsExpand      bool             `json:"isExpand"`     // 是否展開(預設false)
 	OperatorLevel string           `json:"-"`
 	OperatorID    uint64           `json:"-"`
 }

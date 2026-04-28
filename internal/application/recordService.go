@@ -172,7 +172,8 @@ func (r *recordServiceImpl) GetRecord(
 	for _, item := range mainListItems {
 		// 權限判斷：是否能看到操作者資訊
 		if !r.canViewOperator(operatorLevel, currentOperatorID, item.OperatorLevel, item.OperatorID) {
-			item.Operator = ""
+			item.OperatorName = ""
+			item.OperatorRole = ""
 			item.OperatorIP = "--"
 		}
 
@@ -195,12 +196,7 @@ func (r *recordServiceImpl) GetRecord(
 		}
 
 		if labelKey != "" {
-			operatorName := item.Operator
-			if operatorName != "" {
-				operatorName = " " + item.Operator
-			}
-
-			item.Operator = translate(labelKey, translations) + operatorName
+			item.OperatorRole = translate(labelKey, translations)
 		}
 
 		output.List = append(output.List, item)
@@ -332,7 +328,7 @@ func (r *recordServiceImpl) buildSingleMainRecord(
 	}
 
 	// 確認權限
-	listItem.Operator = mainData.Operator
+	listItem.OperatorName = mainData.Operator
 	listItem.OperatorIP = mainData.OperatorIP
 
 	if mainData.TargetID == 0 {
