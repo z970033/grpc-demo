@@ -32,6 +32,7 @@ const (
 	cacheKey        = "language"
 	cacheTTL        = 30 * time.Minute
 	dictionaryRedis = "feedback" // 待調整
+	checkKey        = "check:" + cacheKey
 )
 
 // New 初始化，預先注入 i18nService
@@ -187,6 +188,7 @@ func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) strin
 		mixCacheOption := cache.MixOption{
 			Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
 			RedisName: dictionaryRedis,
+			CheckKey:  checkKey,
 		}
 
 		val, err := t.cache.MixHGetTakeCtx(ctx, mixCacheOption, langKey, func() (string, error) {
@@ -224,6 +226,7 @@ func (t *Tool) GetTranslationsByKeys(ctx context.Context, keys []string) map[str
 	mixCacheOption := cache.MixOption{
 		Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
 		RedisName: dictionaryRedis,
+		CheckKey:  checkKey,
 	}
 
 	val, err := t.cache.MixHMGetTakeCtx(ctx, mixCacheOption, keys, func() (map[string]string, error) {

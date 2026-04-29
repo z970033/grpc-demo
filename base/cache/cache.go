@@ -12,6 +12,7 @@ type (
 	// MixOption 專用於混合快取模式 (Memory + Redis)
 	MixOption struct {
 		Option
+		CheckKey  string        // 要檢查的key
 		RedisName string        // 指定要與哪一個 Redis 實體混合使用
 		RedisTTL  time.Duration // Redis TTL
 	}

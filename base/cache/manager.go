@@ -87,20 +87,23 @@ func (m *Manager) MixTakeCtx(ctx context.Context, opt MixOption, loader func() (
 		logc.Errorf(ctx, "MixTakeCtx Memory 型別斷言失敗, key: %s, val: %v", opt.Key, val)
 	}
 
-	// 回填 L1，使用獨立的 MemoryTTL
-	memOpt := opt.Option
-
-	// 設定 Redis 時間
-	opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
-
 	// Singleflight 保護 Memory 未命中
 	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
+		// 回填 L1，使用獨立的 MemoryTTL
+		memOpt := opt.Option
+
 		// Double Check
 		if val, ok := m.Memory.Get(memOpt); ok {
 			if strVal, ok := val.(string); ok {
 				return strVal, nil
 			}
 		}
+
+		// 看是否有需要檢查的key
+		m.applyCheckKeyTTL(ctx, rCache, opt, &memOpt)
+
+		// 設定 Redis 時間
+		opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
 
 		// 本地未命中，檢查 Redis (L2 Redis)
 		val, err := rCache.TakeCtx(ctx, opt.Option, loader)
@@ -180,6 +183,9 @@ func (m *Manager) MixHMGetTakeCtx(ctx context.Context, opt MixOption, fields []s
 			return resultM, nil
 		}
 
+		// 看是否有需要檢查的key
+		m.applyCheckKeyTTL(ctx, rCache, opt, &memOpt)
+
 		// 設定 redis ttl
 		opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
 
@@ -244,12 +250,17 @@ func (m *Manager) MixHGetAllTakeCtx(ctx context.Context, opt MixOption, loader f
 	}
 
 	v, err, _ := m.sf.Do(opt.Key, func() (any, error) {
+		memOpt := opt.Option
+
 		// Double Check
-		if val, ok := m.Memory.Get(opt.Option); ok {
+		if val, ok := m.Memory.Get(memOpt); ok {
 			if mapVal, ok := val.(map[string]string); ok {
 				return mapVal, nil
 			}
 		}
+
+		// 看是否有需要檢查的key
+		m.applyCheckKeyTTL(ctx, rCache, opt, &memOpt)
 
 		// 設定 redis ttl
 		opt.TTL = m.calculateRedisTTL(opt.RedisTTL)
@@ -261,7 +272,7 @@ func (m *Manager) MixHGetAllTakeCtx(ctx context.Context, opt MixOption, loader f
 		}
 
 		// 回填 L1 Memory
-		if setOk := m.Memory.Set(opt.Option, val); !setOk {
+		if setOk := m.Memory.Set(memOpt, val); !setOk {
 			logc.Errorf(ctx, "MixHGetAllTakeCtx 回填 Memory 失敗, key: %s", opt.Key)
 		}
 
@@ -330,4 +341,24 @@ func (m *Manager) calculateRedisTTL(ttl time.Duration) time.Duration {
 	// 計算距離下一個週期的剩餘時間
 	// 例如 17:20:00 - 17:14:15 = 5分45秒
 	return next.Sub(now)
+}
+
+// applyCheckKeyTTL 檢查是否有 CheckKey 並動態調整 memOpt.TTL
+func (m *Manager) applyCheckKeyTTL(ctx context.Context, rCache RedisCache, opt MixOption, memOpt *Option) {
+	if opt.CheckKey == "" {
+		return
+	}
+
+	check, err := rCache.GetCtx(ctx, opt.CheckKey)
+
+	// redis.Nil 表示 key 不存在（背景已刷新完成），不需要降級
+	if err != nil && !rCache.IsNotFound(err) {
+		memOpt.TTL = 3 * time.Second
+		return
+	}
+
+	// key 存在表示背景還在刷新中，降級
+	if check != "" {
+		memOpt.TTL = 3 * time.Second
+	}
 }
