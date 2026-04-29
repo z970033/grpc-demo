@@ -29,8 +29,9 @@ type (
 )
 
 const (
-	cacheKey = "language"
-	cacheTTL = 30 * time.Minute
+	cacheKey        = "language"
+	cacheTTL        = 30 * time.Minute
+	dictionaryRedis = "feedback" // 待調整
 )
 
 // New 初始化，預先注入 i18nService
@@ -183,25 +184,16 @@ func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) strin
 	var subject string
 
 	if t.cache != nil {
-		cacheOption := cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL}
+		mixCacheOption := cache.MixOption{
+			Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
+			RedisName: dictionaryRedis,
+		}
 
-		val, err := t.cache.Memory.Take(ctx, cacheOption, func() (any, error) {
-			// cache 完全沒有這個 key，初始化一個 map 存入
-			return map[string]string{langKey: getSubject()}, nil
+		val, err := t.cache.MixHGetTakeCtx(ctx, mixCacheOption, langKey, func() (string, error) {
+			return getSubject(), nil
 		})
 		if err == nil {
-			if cachedMap, ok := val.(map[string]string); ok {
-				if v, exists := cachedMap[langKey]; exists {
-					subject = v
-				} else {
-					// map 存在但沒有這個 langKey，補進去
-					subject = getSubject()
-					cachedMap[langKey] = subject
-					t.cache.Memory.Set(cacheOption, cachedMap)
-				}
-			} else {
-				subject = getSubject()
-			}
+			subject = val
 		} else {
 			subject = getSubject()
 		}
@@ -229,48 +221,19 @@ func (t *Tool) GetTranslationsByKeys(ctx context.Context, keys []string) map[str
 		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
 	}
 
-	cacheOption := cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL}
+	mixCacheOption := cache.MixOption{
+		Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
+		RedisName: dictionaryRedis,
+	}
 
-	val, err := t.cache.Memory.Take(ctx, cacheOption, func() (any, error) {
+	val, err := t.cache.MixHMGetTakeCtx(ctx, mixCacheOption, keys, func() (map[string]string, error) {
 		return t.svc.GetTranslationsByKeys(ctx, keys, lang), nil
 	})
 	if err != nil {
 		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
 	}
 
-	cachedMap, ok := val.(map[string]string)
-	if !ok {
-		return t.svc.GetTranslationsByKeys(ctx, keys, lang)
-	}
-
-	// 找出缺少的 keys
-	var missingKeys []string
-
-	for _, k := range keys {
-		if _, ok := cachedMap[k]; !ok {
-			missingKeys = append(missingKeys, k)
-		}
-	}
-
-	if len(missingKeys) == 0 {
-		return cachedMap
-	}
-
-	// 補齊缺少的 keys，複製一份新 map 避免 race condition
-	result := make(map[string]string, len(cachedMap)+len(missingKeys))
-	for k, v := range cachedMap {
-		result[k] = v
-	}
-
-	missData := t.svc.GetTranslationsByKeys(ctx, missingKeys, lang)
-	for k, v := range missData {
-		result[k] = v
-	}
-
-	// 更新快取
-	t.cache.Memory.Set(cacheOption, result)
-
-	return result
+	return val
 }
 
 // 提取語系邏輯
