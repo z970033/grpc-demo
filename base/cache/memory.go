@@ -2,10 +2,13 @@ package cache
 
 import (
 	"context"
+	"grpc-demo/base/cache/monitor"
 	"time"
 
 	"github.com/maypok86/otter/v2"
 	"github.com/zeromicro/go-zero/core/logc"
+	"github.com/zeromicro/go-zero/core/logx"
+	"golang.org/x/sync/singleflight"
 )
 
 const (
@@ -28,7 +31,9 @@ type (
 
 	// Memory 實作 MemoryCache 介面，底層使用高效能的 Otter 套件
 	Memory struct {
-		cache *otter.Cache[string, *OtterItem]
+		cache   *otter.Cache[string, *OtterItem]
+		monitor monitor.Monitor
+		sf      singleflight.Group
 	}
 
 	// OtterItem 封裝存入快取的資料結構，包含原始資料與該項目的自定義 TTL
@@ -54,31 +59,41 @@ func NewMemory(limit int) *Memory {
 	})
 
 	return &Memory{
-		cache: memory,
+		cache:   memory,
+		monitor: monitor.NewMonitor(),
 	}
 }
 
 // Take 嘗試取得快取，若發生 Cache Miss 則執行 loader 並將結果回填至快取
 func (m *Memory) Take(ctx context.Context, option Option, loader func() (any, error)) (any, error) {
-	val, err := m.cache.Get(ctx, option.Key, otter.LoaderFunc[string, *OtterItem](
-		func(_ context.Context, _ string) (*OtterItem, error) {
-			data, err := loader()
-			if err != nil {
-				return nil, err
-			}
+	if val, ok := m.Get(option); ok {
+		return val, nil
+	}
 
-			return &OtterItem{
-				Data:   data,
-				Expire: option.TTL,
-			}, nil
-		},
-	))
+	// Singleflight 防止快取擊穿
+	v, err, _ := m.sf.Do(option.Key, func() (any, error) {
+		// Double Check
+		if val, ok := m.Get(option); ok {
+			return val, nil
+		}
+
+		data, err := loader()
+		if err != nil {
+			return nil, err
+		}
+
+		if setOk := m.Set(option, data); !setOk {
+			logc.Errorf(ctx, "Take 回填 Memory 失敗, key: %s", option.Key)
+		}
+
+		return data, nil
+	})
 	if err != nil {
 		logc.Errorf(ctx, "MemoryCache Take Error [Key: %s]: %v", option.Key, err)
 		return nil, err
 	}
 
-	return val.Data, nil
+	return v, nil
 }
 
 // Get 僅查詢快取是否存在
@@ -93,6 +108,17 @@ func (m *Memory) Get(option Option) (any, bool) {
 
 // Set 強制寫入或更新快取項目
 func (m *Memory) Set(option Option, value any) bool {
+	if m.monitor.IsEnabled() {
+		over, err := m.monitor.IsOverThreshold()
+		if err != nil {
+			logx.Errorf("記憶體監控失敗: %v", err)
+		}
+
+		if over {
+			return false
+		}
+	}
+
 	_, ok := m.cache.Set(option.Key, &OtterItem{
 		Data:   value,
 		Expire: option.TTL,
