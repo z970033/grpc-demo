@@ -301,7 +301,7 @@ func (m *Manager) getFromMemoryMap(memOpt Option, fields []string) (result map[s
 	mapVal, ok := val.(map[string]string)
 	if !ok {
 		logx.Errorf("Memory 型別斷言失敗, key: %s", memOpt.Key)
-		return nil, fields, nil
+		return make(map[string]string), fields, nil
 	}
 
 	for _, f := range fields {
@@ -353,7 +353,10 @@ func (m *Manager) applyCheckKeyTTL(ctx context.Context, rCache RedisCache, opt M
 
 	// redis.Nil 表示 key 不存在（背景已刷新完成），不需要降級
 	if err != nil && !rCache.IsNotFound(err) {
+		logc.Infof(ctx, "applyCheckKeyTTL 背景刷新中，降級 TTL, key: %s", opt.CheckKey)
+
 		memOpt.TTL = 3 * time.Second
+
 		return
 	}
 

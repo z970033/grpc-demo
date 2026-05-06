@@ -19,8 +19,8 @@ func (m *noopMonitor) IsEnabled() bool {
 	return false
 }
 
-// IsOverThreshold 非 Linux 平台永遠回傳 false
+// GetUsage 非 Linux 平台永遠回傳 0
 // 不影響快取正常寫入
-func (m *noopMonitor) IsOverThreshold() (bool, error) {
-	return false, nil
+func (m *noopMonitor) GetUsage() (float64, error) {
+	return 0, nil
 }

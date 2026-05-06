@@ -29,6 +29,7 @@ func SetProjectName(name string) {
 // Send 發送訊息至telegram群組
 func (g GroupName) Send(ctx context.Context, function string, value any) {
 	if publisher == nil {
+		logc.Errorf(ctx, "[Telegram] 傳送失敗: publisher 未初始化")
 		return
 	}
 

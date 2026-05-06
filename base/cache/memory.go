@@ -2,7 +2,11 @@ package cache
 
 import (
 	"context"
+	"fmt"
 	"grpc-demo/base/cache/monitor"
+	"grpc-demo/base/notice"
+	"os"
+	"sync"
 	"time"
 
 	"github.com/maypok86/otter/v2"
@@ -18,7 +22,24 @@ const (
 	// LongTermTTL 長時間（設定為一年），用於模擬永不過期
 	// 若未來需求變動（例如改為兩年或更長），只需在此處修改
 	LongTermTTL = 24 * 365 * time.Hour
+
+	// 50% 停止寫入
+	memoryWarningThreshold = 0.5
+
+	// 80% 強制寫入時告警
+	memoryCriticalThreshold = 0.8
 )
+
+// getHostname 取得當前主機名稱
+var getHostname = sync.OnceValue(func() string {
+	hostname, err := os.Hostname()
+	if err != nil {
+		logx.Errorf("getHostname err:%s", err.Error())
+		hostname = "取不到主機名"
+	}
+
+	return hostname
+})
 
 type (
 	// MemoryCache 定義標準快取行為介面，便於未來替換不同底層套件
@@ -109,13 +130,20 @@ func (m *Memory) Get(option Option) (any, bool) {
 // Set 強制寫入或更新快取項目
 func (m *Memory) Set(option Option, value any) bool {
 	if m.monitor.IsEnabled() {
-		over, err := m.monitor.IsOverThreshold()
+		usage, err := m.monitor.GetUsage()
 		if err != nil {
 			logx.Errorf("記憶體監控失敗: %v", err)
-		}
-
-		if over {
-			return false
+		} else {
+			if option.ForceWrite {
+				// 強制寫入，但超過 80% 發送告警
+				if usage >= memoryCriticalThreshold {
+					// 發送 TG 告警
+					notice.Warning.Send(context.Background(), "Memory 記憶體告警", fmt.Sprintf("Pod: %s，記憶體使用率已達 %.1f%%，強制寫入 key: %s", getHostname(), usage*100, option.Key))
+				}
+			} else if usage >= memoryWarningThreshold {
+				// 非強制，超過 50% 拒絕寫入
+				return false
+			}
 		}
 	}
 
