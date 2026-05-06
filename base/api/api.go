@@ -124,6 +124,11 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 	client.OnAfterResponse(func(_ *resty.Client, r *resty.Response) error {
 		ctx := r.Request.Context()
 
+		// 未開啟自動流線記錄，跳過所有計算
+		if !log.IsAutoTrace(ctx) {
+			return nil
+		}
+
 		cost := time.Since(r.Request.Time) // 請求花費時間
 
 		var params string

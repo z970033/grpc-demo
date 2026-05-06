@@ -116,9 +116,16 @@ func (conn *BaseMysqlSqlxConn) withDBLog(
 	args []any,
 	fn func() (any, error),
 ) (any, error) {
+	// 未開啟自動流線記錄，直接執行查詢不記錄
+	if !log.IsAutoTrace(ctx) {
+		return fn()
+	}
+
 	startTime := timex.Now()
-	caller := callerInfo()
 	res, err := fn()
+
+	// callerInfo 放在 fn() 後面，不影響查詢執行時間計算
+	caller := callerInfo()
 
 	dsn := conn.masterDsn.Masked
 	if conn.source == roleSlave {

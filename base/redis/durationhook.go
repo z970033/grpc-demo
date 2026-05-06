@@ -89,6 +89,11 @@ func (h durationHook) ProcessPipelineHook(next red.ProcessPipelineHook) red.Proc
 }
 
 func (h durationHook) logRedis(ctx context.Context, cmds []red.Cmder, duration time.Duration, skip int) {
+	// 未開啟自動流線記錄，跳過所有計算
+	if !log.IsAutoTrace(ctx) {
+		return
+	}
+
 	if len(cmds) == 0 {
 		return
 	}

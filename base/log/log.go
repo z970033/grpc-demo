@@ -60,10 +60,22 @@ type APIEntry struct {
 
 // ---- Context 管理 ----
 type logKey struct{}
+type autoTraceKey struct{} // 流線自動記錄開關
 
 // WithLogCollector 會在 context 中建立一個用來收集 log 的容器
 func WithLogCollector(ctx context.Context) context.Context {
 	return context.WithValue(ctx, logKey{}, &[]Entry{})
+}
+
+// WithAutoTrace 開啟自動流線記錄（api、redis、db 核心使用）
+func WithAutoTrace(ctx context.Context) context.Context {
+	return context.WithValue(ctx, autoTraceKey{}, true)
+}
+
+// IsAutoTrace 是否開啟自動流線記錄
+func IsAutoTrace(ctx context.Context) bool {
+	v, ok := ctx.Value(autoTraceKey{}).(bool)
+	return ok && v
 }
 
 // AddLog 將新的 log 寫入 context 的收集器中
