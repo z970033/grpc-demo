@@ -68,7 +68,12 @@ type (
 	RequestOption func(*resty.Request)
 )
 
-var _ Client = (*BaseClient)(nil)
+var (
+	_ Client = (*BaseClient)(nil)
+
+	// headerMaskList 需要遮罩的 header 白名單
+	headerMaskList = map[string]struct{}{}
+)
 
 // NewBase 建立新的 BaseClient 實例，並依據 BaseAPIConf 初始化連線與設定
 //
@@ -178,6 +183,8 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 			caller = fmt.Sprintf("%s:%d", file, line)
 		}
 
+		logc.Infof(ctx, "header:%+v", r.Request.Header)
+
 		entry := &log.APIEntry{
 			BaseLogEntry: log.BaseLogEntry{
 				Type:        "Api",
@@ -185,11 +192,12 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 				Timestamp:   time.Now(),
 				DurationSec: cost.Seconds(),
 			},
-			Name:   cfg.Name,
-			URL:    r.Request.URL,
-			Status: r.StatusCode(),
-			Param:  params,
-			Caller: caller,
+			Name:    cfg.Name,
+			URL:     r.Request.URL,
+			Status:  r.StatusCode(),
+			Param:   params,
+			Caller:  caller,
+			Headers: buildHeaders(r.Request.Header),
 		}
 
 		log.AddLog(ctx, entry)
@@ -426,4 +434,34 @@ func WithHeaders(headers map[string]string) RequestOption {
 	return func(r *resty.Request) {
 		r.SetHeaders(headers)
 	}
+}
+
+// maskHeader 將 header 值保留前三碼，其餘以 ****** 遮罩
+// 例如：12345678 → 123***
+// 例如：ab       → ****** （小於三碼全部遮罩）
+func maskHeader(value string) string {
+	runes := []rune(value)
+	if len(runes) <= 3 {
+		return "******"
+	}
+
+	return string(runes[:3]) + "***"
+}
+
+// buildHeaders 整理 header，白名單內的值進行遮罩
+func buildHeaders(header http.Header) map[string]string {
+	result := make(map[string]string, len(header))
+	for k, v := range header {
+		if len(v) == 0 {
+			continue
+		}
+
+		if _, ok := headerMaskList[k]; ok {
+			result[k] = maskHeader(v[0])
+		} else {
+			result[k] = v[0]
+		}
+	}
+
+	return result
 }
