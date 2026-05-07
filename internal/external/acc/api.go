@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"grpc-demo/base/api"
+	"grpc-demo/base/log"
 	"grpc-demo/internal/domain/errorcode"
 	"grpc-demo/pkg/apperr"
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type (
@@ -47,6 +49,9 @@ func (acc *Client) GetHallList(ctx context.Context, q HallListQuery) ([]HallInfo
 	if q.Enable != nil {
 		query["enable"] = strconv.FormatBool(*q.Enable)
 	}
+
+	// 單獨設定該支api slow log 閾值
+	ctx = log.WithSlowLogThreshold(ctx, 1*time.Millisecond)
 
 	// 呼叫封裝的 GET
 	resp, reqErr := acc.Get(ctx, path, query)

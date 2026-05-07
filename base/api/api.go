@@ -35,6 +35,8 @@ type (
 		Proxy string `json:",optional,default="` // 預設空字串，不走 proxy
 		//nolint:staticcheck // 同上
 		TLSInsecure bool `json:",default=true"` // 預設跳過憑證驗證
+		//nolint:staticcheck // 同上
+		SlowLogThreshold time.Duration `json:",default=1s"` // 慢請求閾值，超過此時間記錄 slow log
 	}
 
 	// BaseClient 封裝 resty.Client，提供統一的 API 呼叫介面與設定
@@ -129,45 +131,36 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 	client.OnAfterResponse(func(_ *resty.Client, r *resty.Response) error {
 		ctx := r.Request.Context()
 
+		cost := time.Since(r.Request.Time) // 請求花費時間
+
+		params, encryptErr := log.EncryptData(extractParams(r), []byte(log.EncryptKey))
+		if encryptErr != nil {
+			params = ""
+
+			logc.Error(ctx, "Api參數加密失敗：", encryptErr)
+		}
+
+		// slow log 不受 AutoTrace 控制，直接記錄
+		threshold := log.GetSlowLogThreshold(ctx, cfg.SlowLogThreshold)
+		if threshold > 0 && cost >= threshold {
+			// logc.Slowf(ctx, "API [%s] %s 耗時: %.3fs (閾值: %.3fs)", r.Request.Method, r.Request.URL, cost.Seconds(), threshold.Seconds())
+			slowEntry := log.APISlowLogEntry{
+				BaseSlowLogEntry: log.BaseSlowLogEntry{
+					Type:    "Api",
+					Content: fmt.Sprintf("耗時: %.3fs (閾值: %.3fs)", cost.Seconds(), threshold.Seconds()),
+				},
+				Name:   cfg.Name,
+				Method: r.Request.Method,
+				URL:    r.Request.URL,
+				Params: params,
+			}
+
+			log.AddSlowLog(ctx, slowEntry)
+		}
+
 		// 未開啟自動流線記錄，跳過所有計算
 		if !log.IsAutoTrace(ctx) {
 			return nil
-		}
-
-		cost := time.Since(r.Request.Time) // 請求花費時間
-
-		var params string
-		// GET 的 query 參數
-		if r.Request.Method == http.MethodGet {
-			params = r.Request.RawRequest.URL.RawQuery
-		} else {
-			// POST/PUT/PATCH 的 body
-			if r.Request.Body != nil {
-				switch b := r.Request.Body.(type) {
-				case []byte:
-					params = string(b)
-				case string:
-					params = b
-				default:
-					// 嘗試轉 JSON
-					if jsonBytes, err := json.Marshal(b); err == nil {
-						params = string(jsonBytes)
-					}
-				}
-			} else if len(r.Request.FormData) > 0 {
-				// 當使用 SetFormData() 時
-				formMap := make(map[string]string)
-
-				for k, v := range r.Request.FormData {
-					if len(v) > 0 {
-						formMap[k] = v[0]
-					}
-				}
-
-				if jsonBytes, err := json.Marshal(formMap); err == nil {
-					params = string(jsonBytes)
-				}
-			}
 		}
 
 		// 這邊取 Content-Type header
@@ -182,8 +175,6 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 		if ok {
 			caller = fmt.Sprintf("%s:%d", file, line)
 		}
-
-		logc.Infof(ctx, "header:%+v", r.Request.Header)
 
 		entry := &log.APIEntry{
 			BaseLogEntry: log.BaseLogEntry{
@@ -464,4 +455,42 @@ func buildHeaders(header http.Header) map[string]string {
 	}
 
 	return result
+}
+
+// extractParams 從 resty request 取出請求參數
+func extractParams(r *resty.Response) string {
+	if r.Request.Method == http.MethodGet {
+		return r.Request.RawRequest.URL.RawQuery
+	}
+
+	// POST/PUT/PATCH 的 body
+	if r.Request.Body != nil {
+		switch b := r.Request.Body.(type) {
+		case []byte:
+			return string(b)
+		case string:
+			return b
+		default:
+			// 嘗試轉 JSON
+			if jsonBytes, err := json.Marshal(b); err == nil {
+				return string(jsonBytes)
+			}
+		}
+	}
+
+	// 當使用 SetFormData() 時
+	if len(r.Request.FormData) > 0 {
+		formMap := make(map[string]string, len(r.Request.FormData))
+		for k, v := range r.Request.FormData {
+			if len(v) > 0 {
+				formMap[k] = v[0]
+			}
+		}
+
+		if jsonBytes, err := json.Marshal(formMap); err == nil {
+			return string(jsonBytes)
+		}
+	}
+
+	return ""
 }

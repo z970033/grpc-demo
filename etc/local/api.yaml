@@ -6,6 +6,7 @@ Api:
     Host: "gcp.pid.rd5"
     Headers:
       test: aaa
+    SlowLogThreshold: 2s  # 選填，預設 1s
   BM:
     Name: BM
     Url: https://api.vir888.com
