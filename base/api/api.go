@@ -135,8 +135,6 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 
 		params, encryptErr := log.EncryptData(extractParams(r), []byte(log.EncryptKey))
 		if encryptErr != nil {
-			params = ""
-
 			logc.Error(ctx, "Api參數加密失敗：", encryptErr)
 		}
 

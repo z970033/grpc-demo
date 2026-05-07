@@ -15,16 +15,18 @@ import (
 )
 
 type durationHook struct {
-	endpoint string
-	db       int
-	source   redisRole
+	endpoint      string
+	db            int
+	source        redisRole
+	slowThreshold time.Duration
 }
 
-func newDurationHook(endpoint string, db int, source redisRole) *durationHook {
+func newDurationHook(endpoint string, db int, source redisRole, threshold time.Duration) *durationHook {
 	return &durationHook{
-		endpoint: endpoint,
-		db:       db,
-		source:   source,
+		endpoint:      endpoint,
+		db:            db,
+		source:        source,
+		slowThreshold: threshold,
 	}
 }
 
@@ -48,15 +50,15 @@ func (h durationHook) ProcessHook(next red.ProcessHook) red.ProcessHook {
 
 		duration := timex.Since(start)
 
-		// TODO 可以針對慢秒去做通知或警告
-		if duration > slowThreshold.Load() {
-			_ = duration // 靜態檢查用的佔位，避免空 block
-		}
+		cmds := []red.Cmder{cmd}
 
-		h.logRedis(ctx, []red.Cmder{cmd}, duration, 6)
+		// 檢查是否超過慢日誌門檻
+		h.addSlowLog(ctx, cmds, duration)
+
+		h.logRedis(ctx, cmds, duration, 6)
 
 		// 共用錯誤紀錄
-		logRedisErrors(ctx, []red.Cmder{cmd})
+		logRedisErrors(ctx, cmds)
 
 		return err
 	}
@@ -74,10 +76,8 @@ func (h durationHook) ProcessPipelineHook(next red.ProcessPipelineHook) red.Proc
 
 		duration := timex.Since(start)
 
-		// TODO 可以針對慢秒去做通知或警告
-		if duration > slowThreshold.Load()*time.Duration(len(cmds)) {
-			_ = duration // 靜態檢查用的佔位，避免空 block
-		}
+		// 檢查是否超過慢日誌門檻
+		h.addSlowLog(ctx, cmds, duration)
 
 		h.logRedis(ctx, cmds, duration, 5)
 
@@ -120,17 +120,7 @@ func (h durationHook) logRedis(ctx context.Context, cmds []red.Cmder, duration t
 		return
 	}
 
-	var content string
-	if len(filtered) == 1 {
-		content = filtered[0].String()
-	} else {
-		var cmdNames []string
-		for _, cmd := range filtered {
-			cmdNames = append(cmdNames, cmd.String())
-		}
-
-		content = fmt.Sprintf("pipeline(%d cmds): %s", len(filtered), strings.Join(cmdNames, ", "))
-	}
+	content := filterCmds(filtered)
 
 	_, file, line, ok := runtime.Caller(skip)
 	caller := "unknown:0"
@@ -154,10 +144,48 @@ func (h durationHook) logRedis(ctx context.Context, cmds []red.Cmder, duration t
 	log.AddLog(ctx, entry)
 }
 
+func (h *durationHook) addSlowLog(ctx context.Context, cmds []red.Cmder, duration time.Duration) {
+	// 檢查是否超過慢日誌門檻
+	if h.slowThreshold > 0 && duration >= h.slowThreshold {
+		slowEntry := log.RedisSlowLogEntry{
+			BaseSlowLogEntry: log.BaseSlowLogEntry{
+				Type: "Redis",
+				Content: fmt.Sprintf("耗時: %.3fs (閾值: %.3fs)",
+					duration.Seconds(), h.slowThreshold.Seconds()),
+			},
+			Endpoint: fmt.Sprintf("%s(%s)", h.endpoint, h.source),
+			DB:       h.db,
+			Cmd:      filterCmds(cmds),
+		}
+
+		log.AddSlowLog(ctx, slowEntry)
+	}
+}
+
 func logRedisErrors(ctx context.Context, cmds []red.Cmder) {
 	for _, cmd := range cmds {
 		if cmd.Err() != nil && cmd.Err() != red.Nil {
 			logc.Errorf(ctx, "[Redis ERROR] cmd=%s err=%v", cmd.String(), cmd.Err())
 		}
 	}
+}
+
+// filterCmds 過濾掉忽略清單中的指令，並回傳格式化後的內容字串。
+func filterCmds(cmds []red.Cmder) string {
+	if len(cmds) == 0 {
+		return ""
+	}
+
+	// 格式化輸出內容
+	if len(cmds) == 1 {
+		return cmds[0].String()
+	}
+
+	cmdStrings := make([]string, 0, len(cmds))
+
+	for _, cmd := range cmds {
+		cmdStrings = append(cmdStrings, cmd.String())
+	}
+
+	return fmt.Sprintf("pipeline(%d cmds): %s", len(cmds), strings.Join(cmdStrings, ", "))
 }

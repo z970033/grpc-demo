@@ -10,18 +10,12 @@ import (
 	"github.com/zeromicro/go-zero/core/errorx"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/redis"
-	"github.com/zeromicro/go-zero/core/syncx"
 )
 
 const (
-	defaultSlowThreshold           = time.Millisecond * 100
-	defaultPingTimeout             = time.Second
-	roleMaster           redisRole = "master"
-	roleSlave            redisRole = "slave"
-)
-
-var (
-	slowThreshold = syncx.ForAtomicDuration(defaultSlowThreshold)
+	defaultPingTimeout           = time.Second
+	roleMaster         redisRole = "master"
+	roleSlave          redisRole = "slave"
 )
 
 type (
@@ -48,26 +42,29 @@ type (
 		redis.RedisConf
 		//nolint:staticcheck // optional 是 go-zero 框架使用
 		DB int `json:",optional"` // 新增 DB 欄位
+		//nolint:staticcheck // 同上
+		SlowLogThreshold time.Duration `json:",default=1s"` // 慢請求閾值，超過此時間記錄 slow log
 	}
 
 	// BaseRedis 封裝 Redis 連線配置與狀態
 	BaseRedis struct {
-		Addr   string
-		Type   string
-		User   string
-		Pass   string
-		DB     int
-		Source redisRole
-		tls    bool
-		brk    breaker.Breaker
-		hooks  []redis.Hook
+		Addr             string
+		Type             string
+		User             string
+		Pass             string
+		DB               int
+		SlowLogThreshold time.Duration
+		Source           redisRole
+		tls              bool
+		brk              breaker.Breaker
+		hooks            []redis.Hook
 	}
 
 	redisRole string
 )
 
 // BaseMustNewRedis 建立 Redis Master 連線，發生錯誤時直接 panic
-func BaseMustNewRedis(conf BaseRedisConf, opts ...BaseOption) *MS {
+func BaseMustNewRedis(conf *BaseRedisConf, opts ...BaseOption) *MS {
 	redisM, err := BaseNewRedis(conf, opts...)
 	logx.Must(err)
 
@@ -81,7 +78,7 @@ func BaseMustNewRedis(conf BaseRedisConf, opts ...BaseOption) *MS {
 }
 
 // BaseMustNewSlaveRedis 建立 Redis Slave 連線，發生錯誤時直接 panic
-func BaseMustNewSlaveRedis(conf BaseRedisConf, opts ...BaseOption) *MS {
+func BaseMustNewSlaveRedis(conf *BaseRedisConf, opts ...BaseOption) *MS {
 	redisS, err := BaseNewRedis(conf, opts...)
 	logx.Must(err)
 
@@ -95,7 +92,7 @@ func BaseMustNewSlaveRedis(conf BaseRedisConf, opts ...BaseOption) *MS {
 }
 
 // BaseNewRedis 建立一個 BaseRedis 連線，可自訂選項，並檢查連線是否成功
-func BaseNewRedis(conf BaseRedisConf, opts ...BaseOption) (*BaseRedis, error) {
+func BaseNewRedis(conf *BaseRedisConf, opts ...BaseOption) (*BaseRedis, error) {
 	if err := conf.Validate(); err != nil {
 		return nil, err
 	}
@@ -117,6 +114,7 @@ func BaseNewRedis(conf BaseRedisConf, opts ...BaseOption) (*BaseRedis, error) {
 	}
 
 	opts = append([]BaseOption{WithDB(conf.DB)}, opts...)
+	opts = append([]BaseOption{WithSlowLogThreshold(conf.SlowLogThreshold)}, opts...)
 
 	rds := baseNewRedis(conf.Host, opts...)
 	if !conf.NonBlock {
@@ -181,6 +179,13 @@ func WithHook(hook redis.Hook) BaseOption {
 func WithDB(db int) BaseOption {
 	return func(r *BaseRedis) {
 		r.DB = db
+	}
+}
+
+// WithSlowLogThreshold 設定 Redis 操作的慢日誌耗時門檻
+func WithSlowLogThreshold(d time.Duration) BaseOption {
+	return func(r *BaseRedis) {
+		r.SlowLogThreshold = d
 	}
 }
 

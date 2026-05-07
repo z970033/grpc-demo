@@ -41,7 +41,7 @@ func getClient(r *BaseRedis) (*red.Client, error) {
 			DisableIdentity: true, // 關閉 CLIENT SETINFO
 		})
 
-		hooks := append([]red.Hook{newDurationHook(r.Addr, r.DB, r.Source), breakerHook{
+		hooks := append([]red.Hook{newDurationHook(r.Addr, r.DB, r.Source, r.SlowLogThreshold), breakerHook{
 			brk: r.brk,
 		}}, r.hooks...)
 		for _, hook := range hooks {

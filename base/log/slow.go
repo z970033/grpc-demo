@@ -28,6 +28,14 @@ type (
 		URL    string
 		Params string
 	}
+
+	// RedisSlowLogEntry 定義了 Redis 專用的慢日誌結構
+	RedisSlowLogEntry struct {
+		BaseSlowLogEntry
+		Endpoint string
+		DB       int
+		Cmd      string
+	}
 )
 
 // WithSlowLogThreshold 設定此次請求的 slow log 閾值

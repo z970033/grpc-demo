@@ -33,7 +33,7 @@ type (
 )
 
 // WithSlave 設置 Slave Redis，並啟用自動切換
-func (s *MS) WithSlave(conf BaseRedisConf, opts ...BaseOption) *MS {
+func (s *MS) WithSlave(conf *BaseRedisConf, opts ...BaseOption) *MS {
 	if s.master == nil {
 		panic("尚未設置master，不能使用此func")
 	}

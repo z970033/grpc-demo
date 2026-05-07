@@ -1,9 +1,10 @@
 # redis 設定
 RedisCfg:
     FeedbackM:
-      Host: 35.201.197.213:9383
+      Host: 35.201.197.213:9330
       DB: 5
       NonBlock: false
+      SlowLogThreshold: 2s  # 選填，預設 1s
     TelegramM:
       Host: 35.201.197.213:9357
       DB: 5
