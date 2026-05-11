@@ -29,9 +29,10 @@ type (
 )
 
 const (
-	cacheKey        = "language"
-	cacheTTL        = 30 * time.Minute
-	dictionaryRedis = "feedback" // 待調整
+	cacheKey = "language"
+	cacheTTL = 30 * time.Minute
+	// DictionaryRedis 字典檔使用得redis
+	DictionaryRedis = "dictionary"
 	checkKey        = "check:" + cacheKey
 )
 
@@ -187,7 +188,7 @@ func (t *Tool) Translate(ctx context.Context, langKey string, args ...any) strin
 	if t.cache != nil {
 		mixCacheOption := cache.MixOption{
 			Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
-			RedisName: dictionaryRedis,
+			RedisName: DictionaryRedis,
 			CheckKey:  checkKey,
 		}
 
@@ -225,7 +226,7 @@ func (t *Tool) GetTranslationsByKeys(ctx context.Context, keys []string) map[str
 
 	mixCacheOption := cache.MixOption{
 		Option:    cache.Option{Key: t.cache.Key(cacheKey, lang), TTL: cacheTTL},
-		RedisName: dictionaryRedis,
+		RedisName: DictionaryRedis,
 		CheckKey:  checkKey,
 	}
 
