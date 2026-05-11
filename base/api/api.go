@@ -139,6 +139,10 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 			logc.Error(ctx, "Api參數加密失敗：", encryptErr)
 		}
 
+		u := *r.Request.RawRequest.URL
+		u.RawQuery = "" // 抹除參數，防止加密前的參數外洩
+		u.Fragment = ""
+
 		// slow log 不受 AutoTrace 控制，直接記錄
 		threshold := log.GetSlowLogThreshold(ctx, cfg.Name+":"+r.Request.RawRequest.URL.Path, cfg.SlowLogThreshold)
 		if threshold > 0 && cost >= threshold {
@@ -149,7 +153,7 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 				},
 				Name:   cfg.Name,
 				Method: r.Request.Method,
-				URL:    r.Request.URL,
+				URL:    u.String(), // 乾淨的 URL (只有 Scheme + Host + Path),
 				Params: params,
 			}
 
@@ -173,10 +177,6 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 		if ok {
 			caller = fmt.Sprintf("%s:%d", file, line)
 		}
-
-		u := *r.Request.RawRequest.URL
-		u.RawQuery = "" // 抹除參數，防止加密前的參數外洩
-		u.Fragment = ""
 
 		entry := &log.APIEntry{
 			BaseLogEntry: log.BaseLogEntry{
