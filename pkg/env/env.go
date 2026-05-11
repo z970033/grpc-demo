@@ -23,7 +23,7 @@ func Get() string {
 func IsDev() bool { return current == "dev" }
 
 // IsQA 返回環境
-func IsQA() bool { return current == "qa" }
+func IsQA() bool { return current == "qatest" }
 
 // IsStaging 返回環境
 func IsStaging() bool { return current == "staging" }
