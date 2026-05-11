@@ -8,7 +8,9 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"grpc-demo/base/log"
 	"strings"
+	"time"
 
 	"github.com/zeromicro/go-zero/core/stores/builder"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
@@ -64,6 +66,10 @@ func (m *defaultAgCommRoundModel) Delete(ctx context.Context, id uint64) error {
 
 func (m *defaultAgCommRoundModel) FindOne(ctx context.Context, id uint64) (*AgCommRound, error) {
 	query := fmt.Sprintf("select %s from %s where `id` = ? limit 1", agCommRoundRows, m.table)
+
+	// 單一設定slow log 秒數
+	ctx = log.WithDBSlowLogThreshold(ctx, 2*time.Millisecond)
+
 	var resp AgCommRound
 	err := m.conn.QueryRowCtx(ctx, &resp, query, id)
 	switch err {

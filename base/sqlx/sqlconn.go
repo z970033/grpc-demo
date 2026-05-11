@@ -24,12 +24,19 @@ type (
 	rowCount int64
 	dbRole   string
 
+	// BaseDBConf DB 相關設定
+	BaseDBConf struct {
+		DNS string
+		//nolint:staticcheck // optional、default 是 go-zero 框架使用
+		SlowLogThreshold time.Duration `json:",default=1s"` // 慢請求閾值，超過此時間記錄 slow log
+	}
+
 	// BaseMysqlSqlxConn 包含 嵌入 go-zero 原生sqlx.SqlConn 與 自定義 Master/Slave 切換管理
 	BaseMysqlSqlxConn struct {
 		sqlx.SqlConn
 		slave            sqlx.SqlConn // Slave 連線
-		masterDsn        dsnInfo      // Master 資料庫 DSN 資訊
-		slaveDsn         dsnInfo      // Slave 資料庫 DSN 資訊
+		masterInfo       dbInfo       // Master 資料庫 資訊
+		slaveInfo        dbInfo       // Slave 資料庫 資訊
 		onlySlave        bool         // 是否只使用 Slave
 		source           dbRole       // "master" / "slave"，紀錄目前用哪個
 		enableAutoSwitch bool         // 是否啟用自動切換 master/slave(預設開啟)
@@ -37,9 +44,15 @@ type (
 		// key              string       // 取DB資訊的key
 	}
 
+	// DSN 資訊
 	dsnInfo struct {
 		Masked string // 例如: 127.0.0.1:3306/db_name
 		Full   string // 完整DSN: user:pass@tcp(127.0.0.1:3306)/db_name?charset=utf8mb4
+	}
+
+	dbInfo struct {
+		dsn              dsnInfo
+		slowLogThreshold time.Duration
 	}
 )
 
@@ -49,18 +62,21 @@ const (
 )
 
 // NewBaseMysqlConn 建立一個僅有 Master 的 BaseMysqlSqlxConn
-func NewBaseMysqlConn(dsn string) *BaseMysqlSqlxConn {
+func NewBaseMysqlConn(dbCfg BaseDBConf) *BaseMysqlSqlxConn {
 	// 先檢查 DSN 是否正確
-	cfg, err := mysql.ParseDSN(dsn)
+	cfg, err := mysql.ParseDSN(dbCfg.DNS)
 	logx.Must(err)
 
-	conn := sqlx.NewMysql(dsn)
+	conn := sqlx.NewMysql(dbCfg.DNS)
 
 	return &BaseMysqlSqlxConn{
 		SqlConn: conn,
-		masterDsn: dsnInfo{
-			Masked: cfg.Addr + "/" + cfg.DBName,
-			Full:   dsn,
+		masterInfo: dbInfo{
+			dsn: dsnInfo{
+				Masked: cfg.Addr + "/" + cfg.DBName,
+				Full:   dbCfg.DNS,
+			},
+			slowLogThreshold: dbCfg.SlowLogThreshold,
 		},
 		onlySlave:        false,
 		source:           roleMaster,
@@ -69,19 +85,22 @@ func NewBaseMysqlConn(dsn string) *BaseMysqlSqlxConn {
 }
 
 // NewBaseMysqlSlaveConn 建立一個僅有 Slave 的 BaseMysqlSqlxConn
-func NewBaseMysqlSlaveConn(dsn string) *BaseMysqlSqlxConn {
+func NewBaseMysqlSlaveConn(dbCfg BaseDBConf) *BaseMysqlSqlxConn {
 	// 先檢查 DSN 是否正確
-	cfg, err := mysql.ParseDSN(dsn)
+	cfg, err := mysql.ParseDSN(dbCfg.DNS)
 	logx.Must(err)
 
-	conn := sqlx.NewMysql(dsn)
+	conn := sqlx.NewMysql(dbCfg.DNS)
 
 	return &BaseMysqlSqlxConn{
 		SqlConn: conn,
 		slave:   conn,
-		slaveDsn: dsnInfo{
-			Masked: cfg.Addr + "/" + cfg.DBName,
-			Full:   dsn,
+		slaveInfo: dbInfo{
+			dsn: dsnInfo{
+				Masked: cfg.Addr + "/" + cfg.DBName,
+				Full:   dbCfg.DNS,
+			},
+			slowLogThreshold: dbCfg.SlowLogThreshold,
 		},
 		onlySlave:        true,
 		source:           roleSlave,
@@ -90,21 +109,25 @@ func NewBaseMysqlSlaveConn(dsn string) *BaseMysqlSqlxConn {
 }
 
 // WithSlave 為已建立的 Master 的 BaseMysqlSqlxConn 加入 Slave 連線
-func (conn *BaseMysqlSqlxConn) WithSlave(dsn string) *BaseMysqlSqlxConn {
+func (conn *BaseMysqlSqlxConn) WithSlave(dbCfg BaseDBConf) *BaseMysqlSqlxConn {
 	if conn.onlySlave {
 		panic("不可呼叫此func")
 	}
 
-	cfg, err := mysql.ParseDSN(dsn)
+	cfg, err := mysql.ParseDSN(dbCfg.DNS)
 	logx.Must(err)
 
-	connSlave := sqlx.NewMysql(dsn)
+	connSlave := sqlx.NewMysql(dbCfg.DNS)
 
 	conn.slave = connSlave
-	conn.slaveDsn = dsnInfo{
-		Masked: cfg.Addr + "/" + cfg.DBName,
-		Full:   dsn,
+	conn.slaveInfo = dbInfo{
+		dsn: dsnInfo{
+			Masked: cfg.Addr + "/" + cfg.DBName,
+			Full:   dbCfg.DNS,
+		},
+		slowLogThreshold: dbCfg.SlowLogThreshold,
 	}
+
 	conn.enableAutoSwitch = true // 有 slave，才啟用 auto switch
 
 	return conn
@@ -116,34 +139,58 @@ func (conn *BaseMysqlSqlxConn) withDBLog(
 	args []any,
 	fn func() (any, error),
 ) (any, error) {
-	// 未開啟自動流線記錄，直接執行查詢不記錄
-	if !log.IsAutoTrace(ctx) {
-		return fn()
-	}
-
 	startTime := timex.Now()
 	res, err := fn()
+	duration := timex.Since(startTime)
 
-	// callerInfo 放在 fn() 後面，不影響查詢執行時間計算
-	caller := callerInfo()
+	// callerInfo 提前，slow log 和 flow log 都需要
+	caller, funcName := callerInfo()
 
-	dsn := conn.masterDsn.Masked
+	dbInfo := conn.masterInfo
 	if conn.source == roleSlave {
-		dsn = conn.slaveDsn.Masked
+		dbInfo = conn.slaveInfo
+	}
+
+	fullDsn := fmt.Sprintf("%s(%s)", dbInfo.dsn.Masked, conn.source)
+
+	encryptedArgs, encryptErr := log.EncryptData(fmt.Sprintf("%v", args), []byte(log.EncryptKey))
+	if encryptErr != nil {
+		logc.Error(ctx, "DB 參數加密失敗：", encryptErr)
 	}
 
 	// 整理sql、參數
-	sqlStr := fmt.Sprintf("SQL: %s, args: %v", query, args)
+	sqlStr := fmt.Sprintf("SQL: %s, args: %v", query, encryptedArgs)
+
+	defaultThreshold := dbInfo.slowLogThreshold
+
+	threshold := log.GetSlowLogThreshold(ctx, funcName, defaultThreshold)
+	if threshold > 0 && duration >= threshold {
+		slowEntry := log.DBSlowLogEntry{
+			BaseSlowLogEntry: log.BaseSlowLogEntry{
+				Type:    "DB",
+				Content: fmt.Sprintf("耗時: %.3fs (閾值: %.3fs)", duration.Seconds(), threshold.Seconds()),
+			},
+			SQL: sqlStr,
+			DNS: fullDsn,
+		}
+
+		log.AddSlowLog(ctx, slowEntry)
+	}
+
+	// 未開啟自動流線記錄，直接執行查詢不記錄
+	if !log.IsAutoTrace(ctx) {
+		return res, err
+	}
 
 	entry := &log.DBEntry{
 		BaseLogEntry: log.BaseLogEntry{
 			Type:        "SQL",
 			Content:     sqlStr,
 			Timestamp:   time.Now(),
-			DurationSec: timex.Since(startTime).Seconds(),
+			DurationSec: duration.Seconds(),
 		},
 		Caller: caller,
-		Dsn:    fmt.Sprintf("%s(%s)", dsn, conn.source),
+		Dsn:    fullDsn,
 	}
 
 	// 計算執行成功的數量
@@ -175,14 +222,16 @@ func (conn *BaseMysqlSqlxConn) withDBLog(
 	return res, err
 }
 
-func callerInfo() string {
+func callerInfo() (string, string) {
 	// skip=3 抓到真正的呼叫者
-	_, file, line, ok := runtime.Caller(3)
+	pc, file, line, ok := runtime.Caller(3)
 	if !ok {
-		return "unknown:0"
+		return "unknown:0", ""
 	}
 
-	return fmt.Sprintf("%s:%d", file, line)
+	funcName := runtime.FuncForPC(pc).Name()
+
+	return fmt.Sprintf("%s:%d", file, line), funcName
 }
 
 // QueryRow (無 context)
@@ -396,7 +445,7 @@ func (conn *BaseMysqlSqlxConn) autoSwitch(query string) sqlx.SqlConn {
 				"非法語法: %s，isSlave: %t，DSN: %s",
 				query,
 				conn.onlySlave,
-				conn.slaveDsn.Masked,
+				conn.slaveInfo.dsn.Masked,
 			))
 		}
 	}

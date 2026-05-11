@@ -53,8 +53,8 @@ func NewDemoServiceContext(c config.DemoConfig) *DemoServiceContext {
 	agCommRoundModel := model.NewAgCommRoundModel(commissionDBConn)
 
 	// 初始化 Redis
-	feedbackRedis := redis.BaseMustNewRedis(c.RedisCfg.FeedbackM).WithSlave(c.RedisCfg.FeedbackM)
-	telegramRedis := redis.BaseMustNewRedis(c.RedisCfg.TelegramM)
+	feedbackRedis := redis.BaseMustNewRedis(&c.RedisCfg.FeedbackM).WithSlave(&c.RedisCfg.FeedbackM)
+	telegramRedis := redis.BaseMustNewRedis(&c.RedisCfg.TelegramM)
 
 	// 初始化 API
 	accAPI := acc.NewClient(c.API.Acc)

@@ -42,6 +42,7 @@ type (
 	// BaseClient 封裝 resty.Client，提供統一的 API 呼叫介面與設定
 	BaseClient struct {
 		client *resty.Client
+		name   string
 	}
 
 	// Client 定義 API 呼叫介面
@@ -139,9 +140,8 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 		}
 
 		// slow log 不受 AutoTrace 控制，直接記錄
-		threshold := log.GetSlowLogThreshold(ctx, cfg.SlowLogThreshold)
+		threshold := log.GetSlowLogThreshold(ctx, cfg.Name+":"+r.Request.RawRequest.URL.Path, cfg.SlowLogThreshold)
 		if threshold > 0 && cost >= threshold {
-			// logc.Slowf(ctx, "API [%s] %s 耗時: %.3fs (閾值: %.3fs)", r.Request.Method, r.Request.URL, cost.Seconds(), threshold.Seconds())
 			slowEntry := log.APISlowLogEntry{
 				BaseSlowLogEntry: log.BaseSlowLogEntry{
 					Type:    "Api",
@@ -194,7 +194,10 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 		return nil
 	})
 
-	return &BaseClient{client: client}
+	return &BaseClient{
+		client: client,
+		name:   cfg.Name,
+	}
 }
 
 // SetHeader 設定 BaseClient 的預設 HTTP Header
@@ -409,6 +412,11 @@ func (b *BaseClient) GetWithQueryString(ctx context.Context, targetURL, queryStr
 
 	//nolint:wrapcheck // 我需要保留原始錯誤以供上層判斷
 	return resp, err
+}
+
+// WithSlowLogThreshold 設定此次請求的 slow log 閾值
+func (b *BaseClient) WithSlowLogThreshold(ctx context.Context, path string, threshold time.Duration) context.Context {
+	return log.WithSlowLogThreshold(ctx, b.name+":"+path, threshold)
 }
 
 // WithHeader 設定單一 Header（只影響當次 request）

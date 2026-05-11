@@ -3,6 +3,7 @@ package config
 import (
 	"grpc-demo/base/api"
 	"grpc-demo/base/redis"
+	"grpc-demo/base/sqlx"
 
 	"github.com/zeromicro/go-zero/zrpc"
 )
@@ -14,10 +15,10 @@ type DemoConfig struct {
 
 	// DB 的相關設定
 	DataBase struct {
-		CommissionM string
-		CommissionS string
-		BbCommonM   string
-		BbCommonS   string
+		CommissionM sqlx.BaseDBConf
+		CommissionS sqlx.BaseDBConf
+		BbCommonM   sqlx.BaseDBConf
+		BbCommonS   sqlx.BaseDBConf
 	}
 
 	// redis 的相關設定
@@ -46,9 +47,9 @@ type RecordConfig struct {
 
 	// DB 的相關設定
 	DataBase struct {
-		BbCommonS string
-		CsMemM    string
-		CsMemS    string
+		BbCommonS sqlx.BaseDBConf
+		CsMemM    sqlx.BaseDBConf
+		CsMemS    sqlx.BaseDBConf
 	}
 
 	// api 的相關設定

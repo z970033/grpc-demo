@@ -1,8 +1,15 @@
 # 資料庫設定
 DataBase:
-  commissionM: root:root@tcp(127.0.0.1:3306)/CommissionDB?parseTime=true
-  commissionS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/CommissionDB?parseTime=true
-  bbCommonM: root:root@tcp(127.0.0.1:3306)/BB_Common?parseTime=true
-  bbCommonS: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/BB_Common?parseTime=true
-  csMemM: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true
-  csMemS: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true
+  commissionM:
+    Dns: Accroot:root@tcp(127.0.0.1:3306)/CommissionDB?parseTime=true
+  commissionS:
+    Dns: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/CommissionDB?parseTime=true
+    SlowLogThreshold: 2s  # 選填，預設 1s
+  bbCommonM:
+    Dns: root:root@tcp(127.0.0.1:3306)/BB_Common?parseTime=true
+  bbCommonS:
+    Dns: dustiness_ford_lalatina_dev:NoR19qCo4eZMsT@tcp(34.81.235.201:3308)/BB_Common?parseTime=true
+  csMemM:
+    Dns: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true
+  csMemS:
+    Dns: root:root@tcp(mysql:3306)/CS_MEM?parseTime=true
