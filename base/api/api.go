@@ -174,6 +174,10 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 			caller = fmt.Sprintf("%s:%d", file, line)
 		}
 
+		u := *r.Request.RawRequest.URL
+		u.RawQuery = "" // 抹除參數，防止加密前的參數外洩
+		u.Fragment = ""
+
 		entry := &log.APIEntry{
 			BaseLogEntry: log.BaseLogEntry{
 				Type:        "Api",
@@ -182,7 +186,7 @@ func NewBase(cfg BaseAPIConf) *BaseClient {
 				DurationSec: cost.Seconds(),
 			},
 			Name:    cfg.Name,
-			URL:     r.Request.URL,
+			URL:     u.String(), // 乾淨的 URL (只有 Scheme + Host + Path)
 			Status:  r.StatusCode(),
 			Param:   params,
 			Caller:  caller,
