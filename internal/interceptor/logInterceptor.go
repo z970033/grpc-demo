@@ -37,7 +37,7 @@ func LoggingInterceptor() grpc.UnaryServerInterceptor {
 		// 检查 metadata
 		md := metax.FromContext(ctx)
 
-		shouldLog := false
+		autoTraceLog := false
 
 		// 從 ctx 取出 metadata
 		from := md.GetXFrom()
@@ -47,32 +47,34 @@ func LoggingInterceptor() grpc.UnaryServerInterceptor {
 			// ---------- 1. 檢查 path 白名單 ----------
 			reqPath := md.GetGatewayHeader("path")
 			if reqPath != "" && paths[reqPath] {
-				shouldLog = true
+				autoTraceLog = true
 			}
 
 			// ---------- 2. 檢查 POST ----------
-			if !shouldLog {
+			if !autoTraceLog {
 				reqMethod := md.GetGatewayHeader("method")
 				if strings.EqualFold(reqMethod, http.MethodPost) {
-					shouldLog = true
+					autoTraceLog = true
 				}
 			}
 
 			// ---------- 3. 檢查 cookie ----------
-			if !shouldLog && md.Cookie("cmsLogSwitch") == "MjAyNGNtcw" {
-				shouldLog = true
+			if !autoTraceLog && md.Cookie("cmsLogSwitch") == "MjAyNGNtcw" {
+				autoTraceLog = true
 			}
 		} else {
-			shouldLog = true
+			autoTraceLog = true
+		}
+
+		if autoTraceLog {
+			ctx = log.WithAutoTrace(ctx)
 		}
 
 		// 呼叫下一層
 		resp, err = handler(ctx, req)
 
-		logs := log.GetLogs(ctx)
-
-		// 最後才紀錄log
-		if shouldLog {
+		// 只要判斷有沒有資料就好
+		if logs := log.GetLogs(ctx); logs != nil {
 			logc.Infow(ctx, "",
 				logx.Field("from", from),
 				logx.Field("method", info.FullMethod),
