@@ -75,16 +75,16 @@ func main() {
 
 	// 攔截器
 	s.AddUnaryInterceptors(
+		// log 初始化
+		interceptor.LoggingInterceptor(),
+		// 回傳 API資料
+		interceptor.ReturnInterceptor(ctx.I18nLangTool),
 		// 檢查 Metadata & 阻擋非法請求
 		interceptor.MetadataCheckInterceptor(),
 		// 檢查 Source & 阻擋來源錯誤請求
 		interceptor.SourceCheckInterceptor(cmdx.GetSource()),
-		// log 初始化
-		interceptor.LoggingInterceptor(),
 		// 權限檢查
 		interceptor.PermissionInterceptor(ctx.DemoService, permission.ModuleDemo),
-		// 回傳 API資料
-		interceptor.ReturnInterceptor(ctx.I18nLangTool),
 	)
 
 	defer s.Stop()
